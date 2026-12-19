@@ -1,0 +1,2533 @@
+/*
+ * @file watch.css
+ * @description Watch: the New grid, queue rows, the channel page, the video page (theater and default layouts), comments, and VideoHost's layer with our controls. Tokens only; the video's screen is black in every theme, as a screen is. Motion is the lift (--spring) and the fade (--lh-fade) and nothing else; reduced motion and e-ink switch at once. E-ink: two inks, 1.5 px outlines, grayscale pictures, no shadows, gradients or tints.
+ * Layering: VideoHost's layer is z-index 19, above the stage and under every floating layer (floating pane 30, phone header 30, tab bar 40, menus 300, modals 260-270, toasts 400).
+ * Used by: components/watch.
+ */
+
+/* ── Views ─────────────────────────────────────────────────── */
+/* The screen's inks, for the page and for the two picture layers that sit outside it (VideoHost, TvHost). */
+.wt-view,
+.wt-host,
+.tv-host {
+  --wt-gap: 18px;
+  --wt-r: 16px;
+  --wt-screen: black;
+  --wt-on-screen: var(--ed-on-pic);
+}
+.wt-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 22px 24px;
+  padding-top: calc(var(--under-bar, 0px) + 4px);
+  scroll-padding-top: var(--under-bar, 0px);
+  box-sizing: border-box;
+}
+.wt-empty {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.wt-phonebar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 4px;
+}
+.wt-quiet {
+  color: var(--ink-2);
+  font-size: 13px;
+  margin: 18px 2px;
+}
+.wt-quiet a {
+  color: var(--coral-ink);
+}
+.wt-pill {
+  height: 32px;
+  padding: 0 13px;
+  gap: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.wt-pill[aria-pressed='true'] {
+  background: var(--paper-3);
+  font-weight: 650;
+}
+.wt-pill:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.wt-ink,
+.wt-ink:hover,
+.wt-ink:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.wt-quietpill {
+  color: var(--ink-2);
+}
+a.wt-pill {
+  text-decoration: none;
+}
+.wt-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.wt-mode {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* ── Day groups and the grid ───────────────────────────────── */
+.wt-dayhead-n {
+  margin-left: 4px;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+/* The sponsor time New will skip, on the picture (VideoTile), so the line under the title stays one line. */
+.wt-sponsor {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 76px);
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--cap-bg-dark);
+  color: var(--wt-on-screen, var(--ed-on-pic));
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-tile:not([data-mode='list']) .wt-meta {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.wt-tile:not([data-mode='list']) .wt-meta > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-dayhead {
+  margin: 0;
+  padding: 20px 2px 10px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.wt-day:first-child .wt-dayhead {
+  padding-top: 12px;
+}
+.wt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px var(--wt-gap);
+}
+.wt-grid[data-mode='list'] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@container lh-stage (max-width: 860px) {
+  .wt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .wt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── A tile ────────────────────────────────────────────────── */
+.wt-tile {
+  position: relative;
+  min-width: 0;
+}
+.wt-open {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  cursor: pointer;
+  min-width: 0;
+  border-radius: var(--wt-r);
+}
+.wt-tile[data-mode='list'] .wt-open {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 6px;
+  border-radius: 18px;
+}
+.wt-tile[data-mode='list'] .wt-open:hover {
+  background: var(--paper-2);
+}
+.wt-open:focus-visible .wt-th {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--coral-line);
+}
+.wt-th {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--wt-r);
+  overflow: hidden;
+  background: var(--paper-3);
+  transition: transform 0.32s var(--spring), box-shadow var(--lh-fade);
+}
+.wt-tile[data-mode='list'] .wt-th {
+  border-radius: 12px;
+}
+.wt-tile:not([data-mode='list']):hover .wt-th,
+.wt-tile:not([data-mode='list']):focus-within .wt-th {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+.wt-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.wt-fallback {
+  display: grid;
+  place-items: center;
+}
+.wt-dur {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--cap-bg-dark);
+  color: var(--wt-on-screen, var(--ed-on-pic));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.wt-prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: color-mix(in srgb, var(--ed-on-pic) 45%, transparent);
+}
+.wt-prog b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--coral);
+}
+.wt-acts {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lh-fade), transform 0.32s var(--spring);
+}
+.wt-tile:not([data-mode='list']):hover .wt-acts,
+.wt-tile:not([data-mode='list']):focus-within .wt-acts {
+  transform: translateY(-3px);
+}
+.wt-tile[data-mode='list'] .wt-acts {
+  top: 50%;
+  right: 12px;
+  margin-top: -16px;
+}
+.wt-tile:hover .wt-acts,
+.wt-tile:focus-within .wt-acts {
+  opacity: 1;
+}
+.wt-tile:hover .wt-act,
+.wt-tile:focus-within .wt-act {
+  pointer-events: auto;
+}
+.wt-act {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--cap-bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-pill);
+}
+.wt-tile[data-mode='list'] .wt-act {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  box-shadow: none;
+}
+.wt-act:hover {
+  background: var(--paper);
+}
+.wt-act:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+@media (hover: none) {
+  .wt-acts {
+    opacity: 1;
+  }
+  .wt-act {
+    pointer-events: auto;
+  }
+}
+.wt-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.wt-text > .wt-avatar {
+  margin-top: 1px;
+}
+.wt-text-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.wt-tile[data-mode='list'] .wt-text-main {
+  padding-right: 84px;
+}
+.wt-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wt-tile[data-mode='list'] .wt-title {
+  font-size: 14px;
+}
+.wt-meta {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-2);
+  min-width: 0;
+}
+.wt-chan,
+.wt-note {
+  white-space: nowrap;
+}
+.wt-phonefoot {
+  text-align: center;
+}
+
+/* ── Rows (Watch later, History) ───────────────────────────── */
+.wt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+}
+.wt-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--wt-r);
+}
+.wt-row:hover,
+.wt-row:focus-within {
+  background: var(--paper-2);
+}
+.wt-row[data-dragging] {
+  opacity: 0.45;
+}
+/* Watch later: Up next's column and rows (listen.css .lh-listen-row), so the two queues read as one. A row lifts onto
+   the paper under the pointer; the handle and Remove show only then (or with focus inside). */
+.wt-queue > * {
+  max-width: 1010px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.wt-queue .wt-list {
+  padding-top: 18px;
+}
+.wt-queue .wt-row {
+  min-height: 80px;
+  padding: 8px 14px 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  transition: background-color var(--lh-fade), box-shadow var(--lh-fade);
+}
+.wt-queue .wt-row:hover,
+.wt-queue .wt-row:focus-within {
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: var(--shadow-pill);
+}
+.wt-queue .wt-handle,
+.wt-queue .wt-x {
+  opacity: 0;
+  transition: opacity var(--lh-fade);
+}
+.wt-queue .wt-row:hover :is(.wt-handle, .wt-x),
+.wt-queue .wt-row:focus-within :is(.wt-handle, .wt-x) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .wt-queue .wt-handle,
+  .wt-queue .wt-x {
+    opacity: 1;
+  }
+}
+.wt-row[data-drop-before]::before,
+.wt-row[data-drop-after]::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--coral);
+}
+.wt-row[data-drop-before]::before {
+  top: -2px;
+}
+.wt-row[data-drop-after]::after {
+  bottom: -2px;
+}
+.wt-handle {
+  flex: none;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: grab;
+  color: var(--ink-3, var(--ink-2));
+}
+.wt-handle i {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.wt-row-open {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.wt-row-open:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-row-th {
+  flex: none;
+  position: relative;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper-3);
+}
+.wt-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.wt-x {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.wt-x:hover,
+.wt-x:focus-visible {
+  background: var(--paper-3);
+  color: var(--ink);
+}
+
+/* ── Channels ──────────────────────────────────────────────── */
+.wt-avatar {
+  display: inline-block;
+  flex: none;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--paper-3);
+}
+.wt-hasnew::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  flex: none;
+  border-radius: 999px;
+  background: var(--coral);
+}
+.wt-chhead {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 24px 2px 18px;
+}
+.wt-chhead-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wt-chhead h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.wt-chhead-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.wt-chhead-desc {
+  margin: 6px 0 0;
+  max-width: 68ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.wt-chhead-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.wt-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+.wt-settings {
+  margin: 0 0 8px;
+}
+.wt-rules {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.wt-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+.wt-rule + .wt-rule {
+  border-top: 1px solid var(--line);
+}
+.wt-rule-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wt-rule-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.wt-rule-hint {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.wt-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.wt-step > span {
+  min-width: 48px;
+  text-align: center;
+}
+.wt-step button {
+  all: unset;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--ink);
+}
+.wt-step button:hover {
+  background: var(--paper-3);
+}
+.wt-step button:disabled {
+  color: var(--ink-3);
+  cursor: default;
+  background: none;
+}
+.wt-step button:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-switch {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--line-2);
+  position: relative;
+  cursor: pointer;
+}
+.wt-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--paper);
+}
+.wt-switch[data-on] {
+  background: var(--ink);
+}
+.wt-switch[data-on] i {
+  left: 19px;
+}
+.wt-switch:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-chrow {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 10px;
+  border-radius: var(--wt-r);
+  cursor: pointer;
+}
+.wt-chrow:hover,
+.wt-chrow:focus-visible {
+  background: var(--paper-2);
+}
+.wt-chrow-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wt-chrow-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-chrow-desc {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-chrow-count {
+  font-size: 12px;
+  color: var(--coral-ink);
+  font-weight: 650;
+}
+.wt-chev {
+  color: var(--ink-2);
+  flex: none;
+}
+.wt-chrow-history {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* ── The video page ────────────────────────────────────────── */
+.wt-vbar {
+  gap: 8px;
+}
+.wt-crumb {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.wt-crumb-link {
+  all: unset;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-crumb-link:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+.wt-crumb-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-vbody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  container: wt-video / size;
+  padding-top: var(--under-bar, 0px);
+  scroll-padding-top: var(--under-bar, 0px);
+}
+/* The theater: the frame spans the stage as TV's screen does, a rounded 16:9 card at most 74 % of the stage's height. */
+.wt-theater {
+  display: flex;
+  justify-content: center;
+  padding: 18px 24px 0;
+}
+/* The frame lets the ambient light (VideoAmbient) spill out round it; what is inside keeps the frame's corners. */
+.wt-frame {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: 18px;
+  flex: none;
+  width: min(100%, calc(74cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border-radius: var(--wt-r);
+  background: var(--wt-screen);
+}
+.wt-frame-poster,
+.wt-frame-off {
+  border-radius: inherit;
+  overflow: hidden;
+}
+.wt-frame-off {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--wt-on-screen);
+  font-size: 13px;
+}
+/* A video the engine does not have (put aside for a podcast, or the band was closed): its picture and one Play, resuming where it stopped. */
+.wt-frame-poster {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--wt-poster, none) center / cover no-repeat, var(--wt-screen);
+}
+.wt-frame-poster::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.12) 45%);
+}
+.wt-frame-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c1b1a;
+  box-shadow: var(--shadow-float);
+  transition: transform 0.16s var(--spring);
+}
+.wt-frame-play svg {
+  margin-left: 3px;
+}
+.wt-frame-poster:hover .wt-frame-play {
+  transform: scale(1.06);
+}
+.wt-frame-poster:focus-visible .wt-frame-play {
+  box-shadow: 0 0 0 3px var(--coral-line), var(--shadow-float);
+}
+.wt-frame-note {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-frame-play {
+    transition: none;
+  }
+}
+.wt-vinfo {
+  position: relative; /* above the ambient light's spill */
+  padding: 18px 28px 0;
+  max-width: 1360px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.wt-vtitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.wt-chanrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+.wt-chanlink {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 3px 12px 3px 3px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.wt-chanlink:hover {
+  background: var(--paper-2);
+}
+.wt-chanlink:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-chanlink-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.wt-chanlink-text b {
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-chanlink-text span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.wt-chanrow-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.wt-more {
+  border: 1px solid var(--line-2);
+}
+.wt-vcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 36px;
+  padding: 16px 28px 40px;
+  max-width: 1360px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  align-items: start;
+}
+.wt-vleft {
+  position: relative;
+  min-width: 0;
+}
+.wt-vside {
+  position: sticky;
+  top: calc(var(--under-bar, 0px) + 16px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.wt-side-none {
+  margin: 4px 2px;
+}
+@container wt-video (max-width: 860px) {
+  .wt-vcols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .wt-vside {
+    position: static;
+    order: -1;
+  }
+  .wt-vinfo,
+  .wt-vcols {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* The default layout: the video in a column, chapters and Next beside it. */
+.wt-vbody[data-layout='default'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  column-gap: 8px;
+}
+.wt-vbody[data-layout='default'] .wt-theater {
+  grid-column: 1;
+  background: none;
+  justify-content: flex-start;
+  padding: 18px 0 0 24px;
+}
+.wt-vbody[data-layout='default'] .wt-frame {
+  width: min(100%, calc(66cqh * 16 / 9));
+}
+.wt-vbody[data-layout='default'] .wt-vinfo {
+  grid-column: 1;
+  margin: 0;
+  max-width: none;
+  padding: 16px 0 0 24px;
+}
+.wt-vbody[data-layout='default'] .wt-vcols {
+  display: contents;
+}
+.wt-vbody[data-layout='default'] .wt-vleft {
+  grid-column: 1;
+  padding: 14px 0 40px 24px;
+}
+.wt-vbody[data-layout='default'] .wt-vside {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: start;
+  top: 0;
+  padding: 18px 18px 24px 8px;
+}
+@container wt-video (max-width: 860px) {
+  .wt-vbody[data-layout='default'] {
+    display: block;
+  }
+  .wt-vbody[data-layout='default'] .wt-theater,
+  .wt-vbody[data-layout='default'] .wt-vinfo,
+  .wt-vbody[data-layout='default'] .wt-vleft,
+  .wt-vbody[data-layout='default'] .wt-vside {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* The description: a quiet card, folded to four lines. */
+.wt-descbox {
+  position: relative;
+  padding: 12px 16px 12px;
+  border-radius: var(--wt-r);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+.wt-desc-meta {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wt-desc {
+  font-family: Literata, Georgia, serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.wt-descbox:not([data-open]) .wt-desc {
+  max-height: calc(1.6em * 4);
+  overflow: hidden;
+}
+.wt-descbox[data-long]:not([data-open]) .wt-desc {
+  cursor: pointer;
+}
+.wt-desc p {
+  margin: 0 0 0.7em;
+}
+.wt-desc a {
+  color: var(--coral-ink);
+}
+.wt-desc a.wt-ts,
+.wt-cm-text a.wt-ts {
+  font-family: var(--font-sans, inherit);
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wt-desc-more {
+  all: unset;
+  cursor: pointer;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+  border-radius: 6px;
+}
+.wt-desc-more:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-lock {
+  flex: none;
+  margin: 12px 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--wt-r);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.wt-lock button {
+  all: unset;
+  cursor: pointer;
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Chapters and Next */
+.wt-sec {
+  margin: 0;
+  padding: 0 10px 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.wt-sec-n {
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-left: 4px;
+}
+.wt-vsec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wt-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(420px, 60cqh);
+  overflow-y: auto;
+}
+.wt-ch {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.wt-ch:hover,
+.wt-ch:focus-visible {
+  background: var(--paper-2);
+}
+.wt-ch-t {
+  flex: none;
+  width: 40px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wt-ch-title {
+  min-width: 0;
+}
+.wt-ch[data-state='done'] {
+  color: var(--ink-2);
+}
+.wt-ch[data-state='on'] {
+  background: var(--coral-soft);
+  outline: 1px solid var(--coral-line);
+  font-weight: 600;
+}
+.wt-ch[data-state='on'] .wt-ch-t {
+  color: var(--coral-ink);
+}
+.wt-next {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 6px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.wt-next:hover,
+.wt-next:focus-visible {
+  background: var(--paper-2);
+}
+.wt-next-th {
+  flex: none;
+  position: relative;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper-3);
+}
+.wt-next-th .wt-dur {
+  right: 5px;
+  bottom: 5px;
+  padding: 3px 5px;
+  font-size: 10px;
+}
+.wt-next-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 1px;
+}
+.wt-next-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wt-cbars {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  min-width: 0;
+}
+.wt-cbar {
+  position: relative;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+.wt-cbar b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--ink);
+}
+
+/* ── Comments ──────────────────────────────────────────────── */
+.wt-comments {
+  margin-top: 28px;
+}
+.wt-cm-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.wt-cm-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wt-cm-sort {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.wt-cm-none {
+  margin: 8px 0;
+}
+.wt-cm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wt-cm {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+.wt-cm + .wt-cm {
+  border-top: 1px solid var(--line);
+}
+.wt-cm-av {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--paper-3);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+.wt-cm-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wt-cm-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.wt-cm-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.wt-cm-head b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.wt-cm-head b.wt-cm-creator {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper-3);
+}
+.wt-cm-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.wt-cm-text[data-folded] {
+  max-height: calc(1.5em * 5);
+  overflow: hidden;
+}
+.wt-cm-text a {
+  color: var(--coral-ink);
+}
+.wt-cm-more {
+  all: unset;
+  cursor: pointer;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+  border-radius: 6px;
+}
+.wt-cm-more:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-cm-foot {
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wt-cm-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wt-cm-ghost .wt-cm-body {
+  gap: 8px;
+  padding-top: 4px;
+}
+.wt-cm-ghost i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--paper-3);
+}
+.wt-cm-showmore {
+  margin-top: 8px;
+}
+
+/* ── The phone: one scroller (usePhoneHeader); the frame is full width and stays under the header row ── */
+.lh-media-phone .wt-body {
+  overflow: visible;
+  padding: 2px 16px 0;
+}
+.lh-media-phone .wt-vbody {
+  display: block;
+  overflow: visible;
+  container: none;
+}
+/* Sticky offsets count from the scroller's padding edge, which already clears the header row. */
+.lh-media-phone .wt-theater {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: var(--wt-screen);
+}
+.lh-media-phone .wt-frame {
+  width: 100%;
+  border-radius: 0;
+}
+.lh-media-phone .wt-vinfo {
+  padding: 14px 16px 0;
+}
+.lh-media-phone .wt-vtitle {
+  font-size: 18px;
+}
+.lh-media-phone .wt-chanrow-acts {
+  margin-left: 0;
+}
+.lh-media-phone .wt-vcols {
+  display: block;
+  padding: 14px 16px 8px;
+}
+.lh-media-phone .wt-vsec {
+  margin-top: 22px;
+}
+.lh-media-phone .wt-chapters {
+  max-height: none;
+}
+.lh-media-phone .wt-chhead {
+  gap: 16px;
+  padding-top: 8px;
+}
+/* A playlist's wide picture sits above its words on a phone, so the actions keep the full width. */
+.lh-media-phone .wt-chhead:has(.wt-plpic) {
+  flex-direction: column;
+  gap: 12px;
+}
+.lh-media-phone .wt-chhead h2 {
+  font-size: 21px;
+}
+.lh-media-phone .wt-rule {
+  flex-wrap: wrap;
+}
+
+/* ── VideoHost's layer ─────────────────────────────────────── */
+.wt-host {
+  --wt-screen: black;
+  --wt-on-screen: var(--ed-on-pic);
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--wt-host-radius, 0px);
+  overflow: hidden;
+  background: var(--wt-screen);
+  color: var(--wt-on-screen);
+}
+.wt-host[hidden] {
+  display: none;
+}
+.wt-host[data-target='none'],
+.wt-host[data-listen-only],
+.wt-host[data-covered] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.wt-host:fullscreen {
+  border-radius: 0;
+  clip-path: none;
+}
+.wt-holder {
+  position: absolute;
+  inset: 0;
+}
+.wt-holder iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.wt-catch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+}
+.wt-host[data-target='stage'][data-active='false'] .wt-catch {
+  cursor: none;
+}
+
+/* Our controls on the video */
+.wt-vc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 44px 14px 8px;
+  background: var(--ed-scrim);
+  color: var(--wt-on-screen);
+  transition: opacity var(--lh-fade);
+}
+.wt-host[data-active='false'] .wt-vc {
+  opacity: 0;
+  pointer-events: none;
+}
+.wt-vc-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.wt-vc-btn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--wt-on-screen);
+}
+.wt-vc-btn:hover {
+  background: color-mix(in srgb, var(--wt-on-screen) 16%, transparent);
+}
+.wt-vc-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-vc-play {
+  width: 42px;
+  height: 42px;
+}
+.wt-vc-ten {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -38%);
+  font-size: 7px;
+  font-weight: 750;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+}
+.wt-vc-word {
+  width: auto;
+  min-width: 38px;
+  padding: 0 9px;
+  font-size: 12.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.wt-vc-cc[aria-pressed='false'] {
+  opacity: 0.72;
+}
+.wt-vc-cc[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.wt-vc-vol {
+  display: inline-flex;
+  align-items: center;
+}
+.wt-vc-vol input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  opacity: 0;
+  background: linear-gradient(to right, var(--wt-on-screen) var(--wt-vol), color-mix(in srgb, var(--wt-on-screen) 30%, transparent) var(--wt-vol));
+  cursor: pointer;
+  transition: opacity var(--lh-fade);
+}
+.wt-vc-vol:hover input,
+.wt-vc-vol:focus-within input {
+  width: 76px;
+  margin: 0 8px 0 2px;
+  opacity: 1;
+}
+.wt-vc-vol input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--wt-on-screen);
+  border: 0;
+}
+.wt-vc-vol input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--wt-on-screen);
+  border: 0;
+}
+.wt-vc-time {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.wt-vc-chapter {
+  opacity: 0.8;
+}
+.wt-vc-chip {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 3;
+  max-width: calc(100% - 24px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wt-screen) 62%, transparent);
+  color: var(--wt-on-screen);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transition: opacity var(--lh-fade);
+}
+.wt-host[data-active='false'] .wt-vc-chip {
+  opacity: 0;
+}
+html.theme-eink .wt-vc-chip {
+  background: var(--wt-screen);
+  border: 1.5px solid currentColor;
+}
+.wt-vc-fill {
+  flex: 1;
+}
+.wt-vc-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 3px;
+  background: color-mix(in srgb, var(--wt-on-screen) 25%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lh-fade);
+}
+.wt-vc-line b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--coral);
+}
+.wt-host[data-active='false'] .wt-vc-line {
+  opacity: 1;
+}
+.wt-vc-pop {
+  position: absolute;
+  right: 60px;
+  bottom: 74px;
+  z-index: 5;
+  min-width: 156px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--cap-bg-dark);
+  color: var(--wt-on-screen);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-shadow: var(--shadow-float);
+}
+.wt-vc-pop-head {
+  padding: 4px 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.wt-vc-pop button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.wt-vc-pop button:hover,
+.wt-vc-pop button:focus-visible {
+  background: color-mix(in srgb, var(--wt-on-screen) 14%, transparent);
+}
+.wt-vc-pop button[aria-checked='true'] {
+  font-weight: 650;
+}
+
+/* The captions we draw (CaptionLayer): above the picture's veil and still, under the controls; the pill is dark and sized by the frame (YouTube's own line is unloaded while we have the cues). */
+.wt-cc {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  width: max-content;
+  max-width: min(86%, 900px);
+  pointer-events: none;
+  text-align: center;
+  transition: bottom var(--lh-fade);
+}
+.wt-cc-line {
+  display: inline;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--cap-bg-dark);
+  color: var(--wt-on-screen);
+  font-size: clamp(14px, 1.9vw, 24px);
+  line-height: 1.5;
+  white-space: pre-line;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.wt-host:fullscreen .wt-cc-line {
+  font-size: clamp(20px, 2.4vw, 34px);
+}
+@media (max-width: 640px) {
+  .wt-cc-line {
+    font-size: 14px;
+  }
+}
+html.theme-eink .wt-cc-line {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.wt-vc-pop-cc {
+  right: 96px;
+}
+.wt-vc-pop-note {
+  padding: 6px 10px 8px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* As on TV's picture: one big Play while paused, a note from a key, and in full screen what is on and the time. */
+.wt-vc-bigplay {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wt-on-screen) 92%, transparent);
+  color: var(--wt-screen);
+  cursor: pointer;
+  transition: opacity var(--lh-fade);
+}
+.wt-vc-bigplay svg {
+  margin-left: 3px;
+}
+.wt-vc-bigplay:focus-visible {
+  box-shadow: 0 0 0 3px var(--coral-line);
+}
+.wt-vc-note {
+  position: absolute;
+  z-index: 4;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--wt-screen) 64%, transparent);
+  color: var(--wt-on-screen);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.wt-host:fullscreen .wt-vc-note {
+  top: 64px;
+}
+.wt-vc-on {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 0 6px 6px;
+  font-size: 13px;
+}
+.wt-vc-on-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wt-vc-on-text b {
+  font-size: 16px;
+  font-weight: 650;
+}
+.wt-vc-on-text span,
+.wt-vc-on-clock span {
+  opacity: 0.75;
+}
+.wt-vc-on-clock {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.wt-host[data-active='false'] .wt-vc-bigplay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Ambient light round the screen, on both screen pages (VideoAmbient: the storyboard frame playing now; TvAmbient: the
+   picture itself, drawn tiny), blown up and blurred. Only with the lights down, the same in every theme; never on the
+   phone or in e-ink. */
+.wt-ambient {
+  position: absolute;
+  z-index: -1;
+  inset: -9% -5%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--lh-fade);
+}
+.wt-ambient > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: center / cover no-repeat;
+  filter: blur(64px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+.wt-ambient > [data-front] {
+  opacity: 1;
+}
+.wt-view[data-lights='down'] .wt-ambient[data-lit] {
+  opacity: 0.75;
+}
+.lh-media-phone .wt-ambient {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-ambient > * {
+    transition: none;
+  }
+}
+
+/* Lights down on the screen pages (the video page and Live broadcasts, which share these blocks): WatchView gives the
+   view the dark theme's tokens, so it looks the same whatever the theme; the room goes darker still, the
+   black band melts into it, and everything but the video rests dim until the pointer or focus comes to it. */
+.wt-view[data-lights='down'] {
+  /* --bar is worked out on the root from the light paper; worked out again here it takes the dark one. */
+  --bar: color-mix(in srgb, var(--paper) 74%, transparent);
+  background: color-mix(in srgb, black 55%, var(--canvas));
+  color: var(--ink);
+}
+/* Only where a pointer can hover brings things back up: a touch screen keeps the dark room without the dimming. */
+@media (hover: hover) {
+  /* The bar and the foot line are see-through: their contents dim, not the bars. */
+  .wt-view[data-lights='down'] :is(.wt-vinfo, .wt-vleft, .wt-vside, .wt-lock, .wt-vbar > *, .lh-foot > *) {
+    opacity: 0.5;
+    transition: opacity var(--lh-fade);
+  }
+  .wt-view[data-lights='down'] :is(.wt-vinfo, .wt-vleft, .wt-vside, .wt-lock):is(:hover, :focus-within),
+  .wt-view[data-lights='down'] :is(.wt-vbar, .lh-foot):is(:hover, :focus-within) > *,
+  .wt-view[data-lights='down'] .wt-vbar > .wt-lights {
+    opacity: 1;
+  }
+}
+.wt-lights[aria-pressed='true'] {
+  color: var(--coral);
+}
+
+.wt-chip {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 999px;
+  background: var(--cap-bg-dark);
+  color: var(--wt-on-screen);
+  font-size: 12px;
+}
+.wt-chip button {
+  all: unset;
+  cursor: pointer;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--wt-on-screen);
+  color: var(--wt-screen);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+.wt-chip button:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-error {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: var(--wt-screen);
+  color: var(--wt-on-screen);
+  font-size: 13px;
+}
+.wt-error a {
+  color: var(--wt-on-screen);
+  text-decoration: underline;
+}
+.wt-end {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wt-screen);
+  color: var(--wt-on-screen);
+  container: wtend / inline-size;
+}
+.wt-end-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 0 24px;
+}
+/* The set stands at the right of a wide card, behind nothing: the text keeps the left. Dark palette from its own .dark. */
+.wt-end-set {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(42%, 380px);
+  pointer-events: none;
+}
+@container wtend (min-width: 640px) {
+  .wt-end-set {
+    display: block;
+  }
+  .wt-end-body {
+    padding-right: min(42%, 380px);
+  }
+}
+.wt-end-th {
+  flex: none;
+  position: relative;
+  width: min(240px, 34%);
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--cap-bg-dark);
+}
+.wt-end-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 420px;
+}
+.wt-end-kick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.wt-end-title {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.wt-end-meta {
+  font-size: 12.5px;
+  opacity: 0.7;
+}
+.wt-end-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.wt-end-play,
+.wt-end-back {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+}
+.wt-end-play {
+  background: var(--wt-on-screen);
+  color: var(--wt-screen);
+  font-weight: 650;
+}
+.wt-end-back {
+  border: 1px solid color-mix(in srgb, var(--wt-on-screen) 40%, transparent);
+  color: var(--wt-on-screen);
+  font-weight: 500;
+}
+.wt-end-play:focus-visible,
+.wt-end-back:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+/* The band's thumbnail while the video is elsewhere (VideoHost marks it): the video's picture, never an empty box. */
+[data-video-slot='band'][data-video-away] {
+  background-image: var(--wt-thumb, none);
+  background-size: cover;
+  background-position: center;
+}
+
+/* ── Scrubber ──────────────────────────────────────────────── */
+.wt-scrub {
+  position: relative;
+  padding: 7px 0;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 6px;
+}
+.wt-scrub:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-scrub-track {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.wt-scrub:hover .wt-scrub-track,
+.wt-scrub[data-dragging] .wt-scrub-track {
+  height: 6px;
+  margin: -1px 0;
+}
+.wt-scrub-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.wt-hatch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, var(--coral) 0 3px, var(--coral-line) 3px 6px);
+  opacity: 0.9;
+}
+.wt-tick {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--paper);
+}
+.wt-scrub-knob {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 999px;
+  background: var(--ink);
+  border: 2px solid var(--paper);
+  box-sizing: border-box;
+}
+.wt-scrub-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--cap-bg-dark);
+  color: var(--ed-on-pic);
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  max-width: 240px;
+}
+.wt-scrub-tip[data-frame] {
+  padding: 4px 4px 6px;
+  border-radius: 11px;
+}
+/* The storyboard's picture of the moment under the pointer (the frame is cut from a sheet by its background). */
+.wt-scrub-tip .wt-scrub-frame {
+  display: block;
+  max-width: none;
+  border-radius: 8px;
+  background-repeat: no-repeat;
+  background-color: var(--wt-screen);
+  opacity: 1;
+  margin-bottom: 3px;
+}
+.wt-scrub-tip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+  opacity: 0.85;
+}
+.wt-scrub-tip b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.wt-scrub[data-tone='dark'] .wt-scrub-track {
+  background: color-mix(in srgb, var(--wt-on-screen) 28%, transparent);
+}
+.wt-scrub[data-tone='dark'] .wt-scrub-fill {
+  background: var(--coral);
+}
+.wt-scrub[data-tone='dark'] .wt-tick {
+  background: var(--cap-bg-dark);
+}
+.wt-scrub[data-tone='dark'] .wt-scrub-knob {
+  background: var(--coral);
+  border-color: var(--wt-on-screen);
+  opacity: 0;
+}
+.wt-scrub[data-tone='dark']:hover .wt-scrub-knob,
+.wt-scrub[data-tone='dark']:focus-visible .wt-scrub-knob,
+.wt-scrub[data-tone='dark'][data-dragging] .wt-scrub-knob {
+  opacity: 1;
+}
+
+/* ── E-ink (Watch is hidden there; this keeps a mounted page honest) ── */
+html.theme-eink .wt-view,
+html.theme-eink .wt-host {
+  --wt-screen: var(--paper);
+  --wt-on-screen: var(--ink);
+}
+html.theme-eink .wt-img,
+html.theme-eink .wt-avatar,
+html.theme-eink .wt-cm-av,
+html.theme-eink .wt-holder iframe,
+html.theme-eink [data-video-slot='band'][data-video-away] {
+  filter: grayscale(1);
+}
+html.theme-eink .wt-th,
+html.theme-eink .wt-row-th,
+html.theme-eink .wt-next-th,
+html.theme-eink .wt-frame,
+html.theme-eink .wt-rules,
+html.theme-eink .wt-step,
+html.theme-eink .wt-lock,
+html.theme-eink .wt-descbox,
+html.theme-eink .wt-act {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .wt-tile:hover .wt-th,
+html.theme-eink .wt-tile:focus-within .wt-th,
+html.theme-eink .wt-tile .wt-acts {
+  transform: none;
+  box-shadow: none;
+}
+html.theme-eink .wt-descbox {
+  background: var(--paper);
+}
+html.theme-eink .wt-scrub-frame {
+  filter: grayscale(1);
+}
+html.theme-eink .wt-ambient,
+html.theme-eink .wt-lights,
+html.theme-eink [data-testid='vc-lights'] {
+  display: none;
+}
+html.theme-eink .wt-vc-note {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .wt-vc-bigplay {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .wt-vc {
+  background: var(--paper);
+  border-top: 1.5px solid var(--ink);
+  padding-top: 6px;
+}
+html.theme-eink .wt-vc-pop,
+html.theme-eink .wt-chip,
+html.theme-eink .wt-scrub-tip {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .wt-sponsor,
+html.theme-eink .wt-dur {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .wt-ch[data-state='on'] {
+  background: var(--paper);
+  outline: 1.5px solid var(--ink);
+}
+html.theme-eink .wt-pill[aria-pressed='true'],
+html.theme-eink .wt-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .wt-hatch,
+html.theme-eink .wt-hatch-swatch {
+  background: var(--ink-2);
+  opacity: 1;
+}
+html.theme-eink .wt-prog b,
+html.theme-eink .wt-vc-line b,
+html.theme-eink .wt-hasnew::after,
+html.theme-eink .wt-scrub[data-tone='dark'] .wt-scrub-fill,
+html.theme-eink .wt-scrub[data-tone='dark'] .wt-scrub-knob {
+  background: var(--ink);
+}
+html.theme-eink .wt-desc a,
+html.theme-eink .wt-cm-text a,
+html.theme-eink .wt-quiet a,
+html.theme-eink .wt-chrow-count {
+  color: var(--ink);
+}
+html.theme-eink .wt-cm-ghost i {
+  background: var(--ink-2);
+}
+html.theme-eink .wt-open:focus-visible .wt-th,
+html.theme-eink .wt-act:focus-visible,
+html.theme-eink .wt-row-open:focus-visible,
+html.theme-eink .wt-switch:focus-visible,
+html.theme-eink .wt-vc-btn:focus-visible,
+html.theme-eink .wt-chip button:focus-visible,
+html.theme-eink .wt-end-play:focus-visible,
+html.theme-eink .wt-end-back:focus-visible,
+html.theme-eink .wt-scrub:focus-visible {
+  box-shadow: none;
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+html.theme-eink .wt-th,
+html.theme-eink .wt-acts,
+html.theme-eink .wt-vc,
+html.theme-eink .wt-vc-line,
+html.theme-eink .wt-vc-vol input {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-th,
+  .wt-acts,
+  .wt-vc,
+  .wt-vc-line,
+  .wt-vc-vol input {
+    transition: none;
+  }
+  .wt-tile:hover .wt-th,
+  .wt-tile:focus-within .wt-th,
+  .wt-tile:hover .wt-acts,
+  .wt-tile:focus-within .wt-acts {
+    transform: none;
+  }
+}
+
+/* Watched: a mark on the picture and a quieter picture, on tiles and rows alike. */
+.wt-seen {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--cap-bg-dark);
+  color: var(--wt-on-screen, var(--ed-on-pic));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.wt-tile[data-watched] .wt-img,
+.wt-row[data-watched] .wt-img {
+  opacity: 0.55;
+}
+html.theme-eink .wt-seen {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .wt-tile[data-watched] .wt-img,
+html.theme-eink .wt-row[data-watched] .wt-img {
+  opacity: 1;
+}
+
+/* ── Search YouTube ────────────────────────────────────────── */
+.wt-srch-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44vh;
+}
+.wt-srch-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 14px;
+  margin: 8px 0 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+}
+.wt-srch-form:focus-within {
+  border-color: var(--coral-line);
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.wt-srch-form input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+.wt-srch-form input::placeholder {
+  color: var(--ink-3);
+}
+.wt-srch-ch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  border-radius: var(--wt-r);
+}
+.wt-srch-ch .wt-chrow-text {
+  flex: 1;
+  min-width: 0;
+}
+.wt-tile[data-opening] .wt-th {
+  opacity: 0.6;
+}
+.wt-skel .wt-th {
+  background: var(--paper-3);
+}
+.wt-skel-line {
+  display: block;
+  height: 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+  background: var(--paper-3);
+}
+.wt-skel-short {
+  width: 55%;
+}
+html.theme-eink .wt-srch-form {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .wt-skel .wt-th,
+html.theme-eink .wt-skel-line {
+  background: var(--paper);
+  border: 1.5px solid var(--ink-2);
+}
+
+/* In the floating window and the band thumbnail the picture is too small for strips (YouTube's title and logo row fill a quarter of it): there too the still holds the whole frame until the picture has settled. */
+/* The video's still covers the frame until the picture is truly playing (YouTube's own title card shows first). */
+.wt-still {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lh-fade);
+}
+.wt-still[data-shown],
+.wt-still[data-hold] {
+  opacity: 1;
+}
+
+.wt-initial {
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  line-height: 1;
+}
+.wt-plpic {
+  flex: none;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--paper-3);
+}
+.wt-plmark {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 28%;
+  flex: none;
+}
+
+/* YouTube draws its own title card across the top and a bottom row (watch-next card, link button) over the first seconds of playing (about 4 s), and its suggestions at the bottom while paused. The strips are painted with the video's own picture for that moment (Fill.tsx: storyboard frame, blurred; the screen colour until it is known), faded out toward the picture with a mask, so no black band shows. On a phone the picture is too small for strips (YouTube's bar and logo row fill it): the still holds the whole frame for those seconds (data-hold on .wt-still). */
+.wt-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--lh-fade);
+  background-color: var(--wt-screen);
+  filter: blur(3px);
+  --wt-mask: linear-gradient(to bottom, #000 0, #000 11%, transparent 15%);
+  -webkit-mask-image: var(--wt-mask);
+  mask-image: var(--wt-mask);
+}
+.wt-veil[data-bottom] {
+  --wt-mask: linear-gradient(to bottom, #000 0, #000 11%, transparent 15%, transparent 84%, #000 89%, #000 100%);
+}
+.wt-veil[data-shown] {
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .wt-veil {
+    --wt-mask: linear-gradient(to bottom, #000 0, #000 16%, transparent 20%);
+  }
+  .wt-veil[data-bottom] {
+    --wt-mask: linear-gradient(to bottom, #000 0, #000 16%, transparent 20%, transparent 74%, #000 80%, #000 100%);
+  }
+}
+/* The "Includes paid promotion" notice is a box at 12 px from the top left, 332 px wide and 46 px high (measured at every frame width; 61 px when a long translation wraps to three lines on a phone, and 332 px is never wider than the frame less its margins). The cover is that box plus 4 px a side, painted with the picture's own frame (blurred), for as long as the notice shows (lib/youtube/promo). The whole layer is clipped, so the frame lines up with the picture. */
+.wt-promo-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(2px);
+  transition: opacity var(--lh-fade);
+}
+.wt-promo-cover[data-shown] {
+  opacity: 1;
+}
+/* The frame is blurred hard first and clipped to the box after, then the whole is softened, so the box has no hard edge and is a haze of the picture's own colours. */
+.wt-promo-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--wt-screen);
+  filter: blur(10px);
+  clip-path: inset(5px max(8px, calc(100% - 348px)) calc(100% - 64px) 5px round 10px);
+}
+@media (max-width: 640px) {
+  .wt-promo-cover[data-long] .wt-promo-fill {
+    clip-path: inset(5px max(8px, calc(100% - 348px)) calc(100% - 79px) 5px round 10px);
+  }
+}
+html.theme-eink .wt-veil,
+html.theme-eink .wt-promo-fill {
+  background-image: none !important;
+  background-color: var(--paper);
+  filter: none;
+}
+
+/* With YouTube's own controls on, one pill on the frame switches back (top right: YouTube's bar is at the bottom, its banner at the left). */
+.wt-native-pill {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  height: 32px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.72);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wt-native-pill:hover,
+.wt-native-pill:focus-visible {
+  background: rgba(20, 20, 20, 0.9);
+}
+.wt-native-pill:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+html.theme-eink .wt-native-pill {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+[data-phone='true'] .wt-srch-form {
+  margin-top: 12px;
+}
+
+/* Docked bar: while YouTube's own captions show, the bar leaves the picture. The frame (slot) is taller by the strip (content-box: its 16:9 is the picture's, the padding is the strip), the iframe and the layers over it end where the strip begins, and the bar fills the strip, always shown, on the screen colour. In full screen the picture shrinks by the strip and is letterboxed. */
+.wt-frame[data-docked] {
+  box-sizing: content-box;
+  padding-bottom: 68px;
+}
+.wt-host[data-docked] {
+  --wt-strip: 68px;
+}
+.wt-host[data-docked] .wt-holder,
+.wt-host[data-docked] .wt-veil,
+.wt-host[data-docked] .wt-promo-cover,
+.wt-host[data-docked] .wt-catch {
+  bottom: var(--wt-strip);
+}
+.wt-host[data-docked] .wt-still {
+  height: calc(100% - var(--wt-strip));
+}
+.wt-host[data-docked] .wt-vc,
+.wt-host[data-docked][data-active='false'] .wt-vc {
+  height: var(--wt-strip);
+  padding: 4px 14px;
+  justify-content: center;
+  background: var(--wt-screen);
+  opacity: 1;
+  pointer-events: auto;
+}
+.wt-host[data-docked] .wt-vc-on,
+.wt-host[data-docked] .wt-vc-line {
+  display: none;
+}
+.wt-host[data-docked] .wt-vc-bigplay {
+  top: calc(50% - var(--wt-strip) / 2);
+}
+.wt-host[data-docked] .wt-vc-pop {
+  bottom: calc(var(--wt-strip) + 6px);
+}
+html.theme-eink .wt-host[data-docked] .wt-vc {
+  background: var(--paper);
+}

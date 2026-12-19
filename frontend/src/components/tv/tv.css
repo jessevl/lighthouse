@@ -1,0 +1,901 @@
+/*
+ * Live broadcasts: the layer that holds the picture (TvHost), what only TV has on the picture (TvOverlay: the ident,
+ * off air, the typed channel number), the welcome on the screen, the channel's number, Live and logo plate, the
+ * switch between channels and the guide, the shelves, the guide grid (TvGuideGrid) and the floating window's foot
+ * (TvFloat). Everything the page shares with the video page is the video page's (watch.css): the screen and its
+ * ambient light, the title and channel row, the description box and side column, the controls on the picture, the
+ * lights. Tokens only; the screen is black in every theme, as a screen is, and what lies on it uses the picture's own
+ * ink (--ed-on-pic). Motion: the fade only (--lh-fade); reduced motion drops it. Watch, and so TV, is not offered
+ * under e-ink.
+ */
+
+/* The page's inks (the guide grid and the tiles use them); with the lights down the view's dark theme sets them. */
+.tv-body {
+  --tv-ink: var(--ink);
+  --tv-ink-2: var(--ink-2);
+  --tv-line: var(--line);
+  --tv-card: var(--paper);
+  --tv-hover: var(--hover);
+  --gg-side: 210px;
+  /* Tuning in adds the title and columns above the lineup; the screen stays where it is rather than the page
+     scrolling to keep the pressed tile in place. */
+  overflow-anchor: none;
+}
+
+/* ── The layer (TvHost) ── */
+.tv-host {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  border-radius: var(--tv-host-radius, 0px);
+  background: black;
+  container-type: inline-size;
+  container-name: tvpic;
+}
+.tv-host[data-target='none'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.tv-host:fullscreen {
+  border-radius: 0;
+  clip-path: none;
+}
+.tv-host:fullscreen[data-idle] {
+  cursor: none;
+}
+.tv-holder,
+.tv-catch,
+.tv-osd-holder {
+  position: absolute;
+  inset: 0;
+}
+.tv-holder video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+}
+.tv-catch {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tv-osd-holder {
+  pointer-events: none;
+}
+
+/* ── On the picture (TvOverlay): the video's controls (watch.css .wt-vc) and what only TV has ── */
+.tv-osd {
+  position: absolute;
+  inset: 0;
+  color: var(--ed-on-pic);
+  opacity: 0;
+  transition: opacity var(--lh-fade);
+  pointer-events: none;
+}
+.tv-osd[data-shown],
+.tv-osd:focus-within {
+  opacity: 1;
+}
+.tv-osd[data-shown] :is(button, input),
+.tv-osd:focus-within :is(button, input) {
+  pointer-events: auto;
+}
+/* The programme's progress sits where the video's scrubber does, and cannot be dragged. */
+.tv-scrub {
+  pointer-events: none;
+}
+.tv-vc .wt-vc-time .tv-live {
+  margin-right: 4px;
+  color: var(--ed-on-pic);
+  border-color: color-mix(in srgb, var(--ed-on-pic) 40%, transparent);
+}
+.tv-osd-star[aria-pressed='true'] {
+  color: var(--coral);
+}
+.tv-osd .wt-vc-note[data-typed] {
+  font-size: 22px;
+  padding: 10px 20px;
+}
+.tv-osd-mid {
+  position: absolute;
+  inset: 0 0 72px;
+  display: grid;
+  place-items: center;
+}
+.tv-ident {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  font-size: 13px;
+  opacity: 0.92;
+}
+.tv-ident .tv-logo {
+  width: clamp(110px, 26cqw, 260px);
+}
+.tv-osd-fail {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 15px;
+}
+.tv-osd-fail p {
+  margin: 0;
+}
+.tv-osd-fail .tv-osd-fail-why {
+  margin-top: -8px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.tv-osd-fail div {
+  display: flex;
+  gap: 10px;
+}
+.tv-osd-pill {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ed-on-pic) 16%, transparent);
+}
+.tv-osd-pill:hover,
+.tv-osd-pill:focus-visible {
+  background: color-mix(in srgb, var(--ed-on-pic) 26%, transparent);
+}
+.tv-osd-pill:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+/* A narrow picture (the phone, a small window) keeps the essentials. */
+@container tvpic (max-width: 560px) {
+  .tv-osd-extra,
+  .tv-vc .wt-vc-vol input {
+    display: none;
+  }
+}
+
+/* The welcome on the screen before a channel is on. */
+.tv-welcome {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(18px, 5cqw, 56px);
+  color: var(--ed-on-pic);
+  background: radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--ed-on-pic) 9%, transparent), transparent 60%);
+}
+.tv-welcome p {
+  margin: 0;
+}
+.tv-welcome-clock {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.tv-welcome-hello {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(26px, 5cqw, 44px);
+  letter-spacing: -0.015em;
+}
+.tv-welcome-mood {
+  font-size: clamp(14px, 1.8cqw, 17px);
+  opacity: 0.82;
+  max-width: 46ch;
+}
+.tv-continue {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 460px);
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-list);
+  background: color-mix(in srgb, var(--ed-on-pic) 12%, transparent);
+  transition: background-color var(--lh-fade);
+}
+.tv-continue:hover,
+.tv-continue:focus-visible {
+  background: color-mix(in srgb, var(--ed-on-pic) 20%, transparent);
+}
+.tv-continue:focus-visible,
+.tv-pick:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.tv-continue .tv-logo {
+  width: 74px;
+}
+.tv-continue-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 12.5px;
+}
+.tv-continue-text > span {
+  opacity: 0.75;
+}
+.tv-continue-text b {
+  font-size: 16px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-continue-text small {
+  font-size: 12.5px;
+  opacity: 0.75;
+}
+.tv-continue-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--coral-strong);
+  color: var(--paper);
+}
+.tv-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.tv-pick {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--radius-list);
+  background: color-mix(in srgb, var(--ed-on-pic) 7%, transparent);
+  transition: background-color var(--lh-fade);
+}
+.tv-pick:hover,
+.tv-pick:focus-visible {
+  background: color-mix(in srgb, var(--ed-on-pic) 16%, transparent);
+}
+.tv-pick .tv-logo {
+  width: 52px;
+}
+.tv-pick-text {
+  min-width: 0;
+  display: grid;
+  font-size: 12px;
+}
+.tv-pick-text b {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.tv-pick-text span,
+.tv-pick-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-pick-text span {
+  opacity: 0.75;
+}
+@container (max-width: 520px) {
+  .tv-welcome {
+    gap: 6px;
+  }
+  .tv-welcome-clock {
+    display: none;
+  }
+  .tv-pick:nth-child(n + 3),
+  .tv-pick-text span {
+    display: none;
+  }
+  .tv-pick {
+    padding: 5px 10px 5px 5px;
+  }
+  .tv-pick .tv-logo {
+    width: 40px;
+  }
+  .tv-continue {
+    margin-top: 4px;
+    padding: 7px 9px;
+  }
+  .tv-continue .tv-logo {
+    width: 52px;
+  }
+  .tv-continue-play {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* The channel's number, Live, the logo plate: shared by the page, the picture and the grid. */
+.tv-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--tv-ink, var(--ink)) 9%, transparent);
+  color: var(--tv-ink, var(--ink));
+}
+.tv-osd .tv-num {
+  background: color-mix(in srgb, var(--ed-on-pic) 20%, transparent);
+  color: var(--ed-on-pic);
+}
+.tv-live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--tv-line, var(--line-2));
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-ink-2, var(--ink-2));
+}
+.tv-live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.tv-live[data-on]::before {
+  background: var(--coral);
+}
+.tv-logo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-thumb);
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.tv-logo[data-tone='light'] {
+  /* White logos on a near-black plate, whatever the theme. */
+  background: color-mix(in srgb, black 86%, var(--paper-3));
+}
+.tv-logo[data-tone='dark'] {
+  /* Black logos on a near-white plate, whatever the theme. */
+  background: color-mix(in srgb, white 90%, var(--paper-3));
+}
+.tv-logo img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+.tv-logo b {
+  font-size: 20px;
+  color: var(--ink-2);
+}
+.tv-logo[data-size='sm'] {
+  width: 58px;
+  flex: none;
+}
+.tv-logo[data-size='sm'] b {
+  font-size: 14px;
+}
+
+/* Under the screen: the video page's blocks (watch.css), with a channel's logo plate where a video has its avatar. */
+.tv-chanlink {
+  cursor: default;
+}
+.tv-chanlink:hover {
+  background: none;
+}
+.tv-chanlink .tv-logo {
+  width: 54px;
+}
+.tv-chanlink b .tv-num {
+  margin-right: 7px;
+}
+.tv-chanlink-text .tv-live,
+.wt-chanlink-text .tv-live {
+  margin-right: 2px;
+}
+.tv-about-detail {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tv-about-desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.tv-about-none {
+  margin: 0;
+}
+.tv-coming-row {
+  cursor: default;
+}
+.tv-coming-row .wt-next-th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* The guide page: the queues' measure, with the hero (shell/QueueHero) on top and the lineup under it. */
+.tv-guide-col {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 6px 40px;
+}
+.tv-guide-seg {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+/* The hero's picture when the programme has none: the channel's logo on the screen's black. */
+.tv-hero-logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--wt-screen, black);
+}
+.tv-hero-logo .tv-logo {
+  width: 46%;
+}
+.wt-crumb-here {
+  padding: 0 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The lineup takes the page's full width under the two columns (the video page's wt-vinfo measure). */
+.tv-browse {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 18px 28px 40px;
+  box-sizing: border-box;
+}
+.tv-vcols {
+  padding-bottom: 8px;
+}
+@container wt-video (max-width: 860px) {
+  .tv-browse {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+.wt-vcols[data-solo] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The switch between channels and the guide. */
+.tv-seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+}
+.tv-seg-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.tv-seg-btn:hover,
+.tv-seg-btn:focus-visible {
+  color: var(--ink);
+  background: var(--hover);
+}
+.tv-seg-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.tv-seg-btn[aria-selected='true'] {
+  color: var(--coral-strong);
+  background: var(--coral-soft);
+}
+.tv-note-page {
+  margin: 18px 0 0;
+  color: var(--tv-ink-2);
+  font-size: 14px;
+}
+
+/* The shelves and their tiles. */
+.tv-shelf {
+  margin-top: 8px;
+}
+.tv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.tv-tile {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-list);
+  border: 1px solid var(--tv-line);
+  background: var(--tv-card);
+  transition: background-color var(--lh-fade);
+}
+.tv-tile:hover,
+.tv-tile:focus-visible {
+  background: var(--tv-hover);
+}
+.tv-tile:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.tv-tile[data-unplayable] {
+  opacity: 0.55;
+}
+.tv-tile[data-current] {
+  border-color: var(--coral-line);
+  box-shadow: 0 0 0 1px var(--coral-line);
+  background: var(--coral-soft);
+}
+.tv-tile-plate {
+  position: relative;
+  display: block;
+}
+.tv-tile-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  min-width: 22px;
+  height: 19px;
+  font-size: 11px;
+  border-radius: 6px;
+  background: color-mix(in srgb, black 55%, transparent);
+  color: var(--ed-on-pic);
+}
+.tv-tile-star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, black 55%, transparent);
+  color: var(--ed-on-pic);
+}
+.tv-tile-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tv-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-tile-sub {
+  margin-top: -4px;
+  font-size: 12px;
+  color: var(--tv-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-tile-progress {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-3) 35%, transparent);
+  overflow: hidden;
+}
+.tv-tile-progress b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink-2);
+}
+.tv-tile[data-current] .tv-tile-progress b {
+  background: var(--coral);
+}
+.tv-credit {
+  margin: 22px 0 0;
+  font-size: 12px;
+}
+
+/* ── The guide grid (TvGuideGrid) ── */
+.tv-gg {
+  margin: 14px 0 0;
+  color: var(--tv-ink);
+}
+.tv-gg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.tv-chip {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--tv-line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tv-ink-2);
+}
+.tv-chip:hover,
+.tv-chip:focus-visible {
+  background: var(--tv-hover);
+  color: var(--tv-ink);
+}
+.tv-chip:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.tv-chip[aria-checked='true'] {
+  border-color: var(--coral-line);
+  background: var(--coral-soft);
+  color: var(--coral-strong);
+}
+.tv-gg-scroll {
+  position: relative;
+  overflow: auto;
+  max-height: 72vh;
+  border: 1px solid var(--tv-line);
+  border-radius: var(--radius-card);
+  background: var(--tv-card);
+  overscroll-behavior-x: contain;
+}
+.tv-gg-head,
+.tv-gg-row {
+  display: grid;
+  grid-template-columns: var(--gg-side) var(--gg-width);
+  width: calc(var(--gg-side) + var(--gg-width));
+}
+.tv-gg-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 36px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--tv-line);
+}
+.wt-view[data-lights='down'] .tv-body .tv-gg-head,
+.wt-view[data-lights='down'] .tv-body .tv-gg-side,
+.wt-view[data-lights='down'] .tv-body .tv-gg-corner {
+  background: var(--tv-dim);
+}
+.tv-gg-corner {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  background: var(--paper);
+  border-right: 1px solid var(--tv-line);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--tv-ink-2);
+}
+.tv-gg-ticks {
+  position: relative;
+}
+.tv-gg-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  border-left: 1px solid var(--tv-line);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tv-ink-2);
+}
+.tv-gg-row {
+  height: 58px;
+  border-bottom: 1px solid var(--tv-line);
+}
+.tv-gg-row:last-child {
+  border-bottom: 0;
+}
+.tv-gg-side {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--paper);
+  border-right: 1px solid var(--tv-line);
+}
+.tv-gg-side:hover,
+.tv-gg-side:focus-visible {
+  background: var(--hover);
+}
+.tv-gg-side:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.tv-gg-side .tv-logo {
+  width: 52px;
+}
+.tv-gg-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tv-gg-row[data-current] .tv-gg-side {
+  box-shadow: inset 3px 0 0 var(--coral);
+}
+.tv-gg-row[data-current] .tv-gg-name {
+  color: var(--coral-strong);
+}
+.tv-gg-track {
+  position: relative;
+}
+.tv-gg-block {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  margin-left: 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tv-ink) 4%, transparent);
+  transition: background-color var(--lh-fade);
+}
+.tv-gg-block:hover,
+.tv-gg-block:focus-visible {
+  background: var(--tv-hover);
+}
+.tv-gg-block:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.tv-gg-block[data-on] {
+  background: color-mix(in srgb, var(--tv-ink) 9%, transparent);
+}
+.tv-gg-block[data-cut-start] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.tv-gg-block[data-none] {
+  background: transparent;
+  border: 1px dashed var(--tv-line);
+}
+.tv-gg-title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-gg-time {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tv-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-gg-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--tv-ink) 8%, transparent);
+}
+.tv-gg-progress b {
+  display: block;
+  height: 100%;
+  background: var(--tv-ink-2);
+}
+.tv-gg-row[data-current] .tv-gg-progress b {
+  background: var(--coral);
+}
+.tv-gg-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--coral);
+  z-index: 1;
+  pointer-events: none;
+}
+.tv-gg-empty {
+  margin: 14px 2px 0;
+  font-size: 13.5px;
+  color: var(--tv-ink-2);
+}
+
+/* ── The floating window's foot (TvFloat) ── */
+.tv-float-foot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.tv-float-foot .tv-float-on {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.tv-float-foot .tv-float-left {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.tv-float-foot .tv-live {
+  color: var(--ed-on-pic);
+  border-color: color-mix(in srgb, var(--ed-on-pic) 45%, transparent);
+}
+
+/* With the lights down the lineup rests dim like the rest of the page round the screen (watch.css), and comes back
+   up under the pointer; a touch screen keeps it lit. */
+@media (hover: hover) {
+  .wt-view[data-lights='down'] .tv-browse {
+    opacity: 0.5;
+    transition: opacity var(--lh-fade);
+  }
+  .wt-view[data-lights='down'] .tv-browse:is(:hover, :focus-within) {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,1107 @@
+/**
+ * The EPUB reader's chrome.
+ * The capsule is the shared `.lh-capsule` (components/reader/capsule.css); only the title and the Aa / offline touches live here.
+ * The page colour is the window. E-ink outlines the card, drops blur, shadow and every fade (bottom of the file).
+ */
+
+/* ================================ capsule additions ================================ */
+.ep-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  max-width: 300px;
+  padding: 0 8px 0 4px;
+  overflow: hidden;
+}
+.ep-title b {
+  flex: none;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sb-ink-hot);
+}
+.ep-title .ch {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--sb-ink);
+}
+.lh-capsule .ep-aa {
+  font-family: Literata, Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lh-capsule .ep-off[data-state='saved'] {
+  color: var(--hue-green-stroke);
+}
+.lh-capsule .ep-off[data-state='recent'] {
+  color: var(--hue-yellow-stroke);
+}
+
+/* ================================ Reading settings card ================================ */
+/* The shared ReadingCard (components/reader/ReadingCard.tsx) floats under the capsule, on the right. */
+.ep-reading {
+  position: absolute;
+  right: 16px;
+  z-index: 40;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100% - 32px);
+  /* Clear of the progress bar below (64 px), not just of the capsule above. */
+  max-height: calc(100% - var(--ep-pop-top, 80px) - 64px);
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(28, 27, 26, 0.06), var(--shadow-float);
+}
+.ep-pagesrc {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--paper-3);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.ep-pagesrc-k {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.ep-pagesrc-d {
+  margin-top: 4px;
+  opacity: 0.75;
+}
+
+/* ================================ Contents card ================================ */
+.ep-toc {
+  position: absolute;
+  left: 16px;
+  top: 72px;
+  bottom: 72px;
+  width: 330px;
+  max-width: calc(100% - 32px);
+  z-index: 40;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 12px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(28, 27, 26, 0.06), var(--shadow-float);
+}
+.ep-toc .head {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 0 8px 12px;
+}
+.ep-toc .cv {
+  aspect-ratio: 2 / 3;
+  border-radius: 3px 5px 5px 3px;
+  overflow: hidden;
+  background: var(--paper-3);
+  box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.ep-toc .who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ep-toc .who b {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ep-toc .who span {
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ep-toc .list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overscroll-behavior: contain;
+}
+.ep-toc .none {
+  margin: 0;
+  padding: 12px 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.ep-toc .ch {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.ep-toc .ch .lb {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ep-toc .ch .pg {
+  font: 12px var(--font-mono, 'Geist Mono', monospace);
+  color: var(--ink-2);
+}
+.ep-toc .ch:hover,
+.ep-toc .ch:focus-visible {
+  background: var(--hover);
+}
+.ep-toc .ch:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.ep-toc .ch[data-state='done'] {
+  color: var(--ink-2);
+}
+.ep-toc .ch[data-state='on'] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  color: var(--coral-ink);
+  font-weight: 600;
+}
+.ep-toc .ch[data-state='on'] .pg {
+  color: var(--coral-ink);
+}
+.ep-toc .hls {
+  flex: none;
+  max-height: 40%;
+  overflow-y: auto;
+  margin-top: 8px;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ep-toc .hls .kick {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ep-toc .hl {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.ep-toc .hl:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-toc .hl mark {
+  font-family: Literata, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--hl, var(--hue-yellow-mark));
+  border-radius: 3px;
+  padding: 0 1px;
+  align-self: flex-start;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ep-toc .hl .pn {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+/* ================================ progress line ================================ */
+.ep-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 28px max(22px, env(safe-area-inset-bottom, 0px));
+  font: 500 11.5px/1 'Geist Mono', ui-monospace, monospace;
+  color: color-mix(in srgb, var(--ep-fg, var(--ink)) 62%, transparent);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.ep-foot[data-visible='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: opacity 220ms ease, transform 220ms ease, visibility 0s 220ms;
+}
+.ep-foot .pg {
+  min-width: 2.2em;
+  font-variant-numeric: tabular-nums;
+}
+.ep-foot .left {
+  white-space: nowrap;
+  /* A fixed slot for the longest "8 min left in chapter · 4 h 10 min in book", so the track and its ticks do not move as the words change */
+  min-width: 42ch;
+  text-align: right;
+}
+.ep-foot .pg {
+  min-width: 4ch;
+}
+.ep-foot .track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ep-fg, var(--ink)) 14%, transparent);
+}
+.ep-foot .track:focus-within {
+  box-shadow: 0 0 0 3px var(--coral-line);
+}
+.ep-foot .fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--coral);
+}
+.ep-foot .tick {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ep-fg, var(--ink)) 30%, transparent);
+  pointer-events: none;
+}
+.ep-foot input[type='range'] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ep-foot input[type='range']:disabled {
+  cursor: default;
+}
+
+/* ================================ selection menu ================================ */
+.ep-sel {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 0 0 1px rgba(28, 27, 26, 0.06), var(--shadow-float);
+  white-space: nowrap;
+}
+/* Docked, never floating over the text: the toolbar takes the capsule's place at the top (the capsule steps aside), or on a phone the foot
+   of the screen where the progress line is; it goes to the other edge when the selection reaches into it. */
+.ep-sel[data-dock='top'],
+.ep-sel[data-dock='bottom'] {
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  height: 46px;
+  max-width: calc(100vw - 16px);
+}
+.ep-sel[data-dock='top'] {
+  top: max(16px, env(safe-area-inset-top, 0px));
+}
+.ep-sel[data-dock='bottom'] {
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+/* The Note and Look up panels: a full-height drawer on the side of the screen away from the selection. */
+.ep-sel.ep-sel[data-dock='side'] {
+  top: 0;
+  bottom: 0;
+  width: 340px;
+  max-height: none;
+  box-sizing: border-box;
+  border-radius: 0;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 18px 16px;
+  background: var(--paper-2);
+  overflow-y: auto;
+  align-content: start;
+  justify-content: flex-start;
+}
+.ep-sel.ep-sel[data-dock='side'][data-side='left'] {
+  left: 0;
+}
+.ep-sel.ep-sel[data-dock='side'][data-side='right'] {
+  right: 0;
+}
+.ep-sel.ep-sel[data-dock='side'][data-dark='true'] {
+  background: #242120;
+}
+@media (max-width: 639px) {
+  .ep-sel[data-dock='top'],
+  .ep-sel[data-dock='bottom'] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* The note editor is a bottom sheet like the Look up card. */
+  .ep-sel.ep-note {
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+}
+.ep-sel[data-dark='true'] {
+  background: rgba(36, 33, 32, 0.94);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), var(--shadow-float);
+}
+.ep-sel .dot {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+.ep-sel .dot i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+.ep-sel .dot:hover,
+.ep-sel .dot:focus-visible {
+  background: rgba(127, 127, 127, 0.18);
+}
+.ep-sel .dot:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-sel .vs {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: rgba(127, 127, 127, 0.4);
+}
+.ep-sel .copy {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ep-sel[data-dark='true'] .copy {
+  color: #f2eee9;
+}
+.ep-sel .copy:hover,
+.ep-sel .copy:focus-visible {
+  background: rgba(127, 127, 127, 0.18);
+}
+.ep-sel .copy:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+/* ================================ fold ================================ */
+/* The capsule folds by its own room (useCapsuleFold): the title gives way down to 96 px, then step 1 drops the Contents label and step 2 the title. */
+.lh-capsule .ep-title {
+  min-width: 96px;
+}
+.lh-capsule[data-fold='1'] .qb .ep-lbl,
+.lh-capsule[data-fold='2'] .qb .ep-lbl,
+.lh-capsule[data-fold='2'] .ep-title {
+  display: none;
+}
+
+
+/* ================================ Contents tabs and bookmarks ================================ */
+.ep-toc .tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 4px 8px;
+}
+.ep-toc .tabs [role='tab'] {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.ep-toc .tabs [role='tab']:hover,
+.ep-toc .tabs [role='tab']:focus-visible {
+  background: var(--hover);
+}
+.ep-toc .tabs [role='tab']:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-toc .tabs [role='tab'][aria-selected='true'] {
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  font-weight: 600;
+}
+.ep-toc .tabs .n {
+  font: 11px var(--font-mono, 'Geist Mono', monospace);
+}
+.ep-toc .marks {
+  gap: 6px;
+}
+.ep-toc .bm {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.ep-toc .bm .go {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 4px 10px 12px;
+  border-radius: 12px;
+}
+.ep-toc .bm .top {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ep-toc .bm .chn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ep-toc .bm .sn {
+  font-family: Literata, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ep-toc .bm .go:focus-visible,
+.ep-toc .bm .rm:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-toc .bm .rm {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 4px 4px 0 0;
+  border-radius: 999px;
+  color: var(--ink-2);
+}
+.ep-toc .bm .rm:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.ep-toc .hl .note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  padding-left: 8px;
+  border-left: 2px solid var(--coral-line);
+}
+
+/* ================================ Search ================================ */
+.ep-search .field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 12px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.ep-search .field:focus-within {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-search input {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 14px;
+  color: var(--ink);
+}
+.ep-search input::-webkit-search-cancel-button,
+.ep-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+.ep-search input::placeholder {
+  color: var(--ink-2);
+}
+.ep-search .step {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: var(--ink-2);
+}
+.ep-search .step:hover:not(:disabled),
+.ep-search .step:focus-visible {
+  background: var(--hover);
+  color: var(--ink);
+}
+.ep-search .step:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-search .step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ep-search .sum {
+  min-height: 28px;
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ep-search .hits {
+  flex: 1;
+  min-height: 0;
+  /* The list may not move the card's layout as hits arrive: the scrollbar's room is kept, and the list is its own layout box. */
+  scrollbar-gutter: stable;
+  contain: layout;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ep-search .hit {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.ep-search .hit:hover,
+.ep-search .hit:focus-visible {
+  background: var(--hover);
+}
+.ep-search .hit:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.ep-search .hit[data-state='on'] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+.ep-search .hit .ch {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ep-search .hit .sn {
+  font-family: Literata, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ep-search .hit mark {
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  font-weight: 600;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--coral-line);
+}
+
+/* ================================ Note editor and the highlight menu's extras ================================ */
+.ep-sel[data-mode='hl'] .copy.rm {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.ep-sel .dot[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ep-sel.ep-note {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  white-space: normal;
+}
+.ep-sel.ep-note blockquote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--coral-line);
+  font-family: Literata, Georgia, serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ep-sel.ep-note textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: none;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ep-sel.ep-note textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-sel[data-dark='true'].ep-note textarea {
+  color: #f2eee9;
+}
+.ep-sel.ep-note .row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.ep-sel .copy.go {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  color: var(--coral-ink);
+  font-weight: 600;
+}
+
+/* ================================ Bookmark ribbon ================================ */
+/* A ribbon hanging from the page's top edge, in the corner by the page-turn side. */
+.ep-ribbon {
+  position: absolute;
+  top: 0;
+  right: max(28px, env(safe-area-inset-right, 0px));
+  z-index: 15;
+  width: 18px;
+  height: 34px;
+  pointer-events: none;
+  background: var(--coral);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+}
+.lh-capsule .ep-bm[aria-pressed='true'] svg path {
+  fill: currentColor;
+}
+
+/* The search hit on the page: coral under light and dark; a box outline under e-ink */
+html.theme-eink g.ep-hit rect {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2px;
+}
+
+/* ================================ phone ================================ */
+@media (max-width: 640px) {
+  .ep-foot .left {
+    min-width: 0;
+  }
+  .ep-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ================================ e-ink ================================ */
+html.theme-eink .ep-reading,
+html.theme-eink .ep-toc,
+html.theme-eink .ep-sel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 1.5px solid #000;
+  transition: none;
+}
+html.theme-eink .ep-foot,
+html.theme-eink .ep-foot[data-visible='false'] {
+  transition: none;
+}
+html.theme-eink .ep-sel {
+  background: #ffffff;
+}
+html.theme-eink .ep-sel .copy {
+  color: #000;
+}
+html.theme-eink .ep-sel .vs {
+  background: var(--ink);
+}
+html.theme-eink .ep-sel .dot i {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+/* A highlight is an underline under e-ink: the marker's tint is a grey fill, a third ink, and a solid fill would hide the text.
+   The mark layer draws one rect per line box; its bottom 2px is the rule. */
+html.theme-eink g.ep-hl {
+  fill: var(--ink);
+}
+html.theme-eink g.ep-hl rect {
+  clip-path: inset(calc(100% - 2px) 0 0 0);
+}
+/* The six highlight colours all paint as the same underline under e-ink, so the menu offers the one */
+html.theme-eink .ep-sel .dot:not(:first-of-type) {
+  display: none;
+}
+html.theme-eink .ep-toc .ch[data-state='on'] {
+  background: #000;
+  color: #fff;
+  box-shadow: none;
+}
+html.theme-eink .ep-toc .ch[data-state='on'] .pg {
+  color: #fff;
+}
+html.theme-eink .ep-toc .ch[data-state='done'] {
+  color: var(--ink-2);
+}
+html.theme-eink .ep-toc .hl {
+  background: #fff;
+  border: 1.5px solid #000;
+}
+html.theme-eink .ep-toc .hl mark {
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+html.theme-eink .ep-toc .hls {
+  border-top: 1.5px solid #000;
+}
+html.theme-eink .ep-foot {
+  color: #000;
+}
+html.theme-eink .ep-foot .track {
+  background: #fff;
+  border: 1.5px solid #000;
+  box-sizing: border-box;
+}
+html.theme-eink .ep-foot .fill {
+  background: #000;
+}
+html.theme-eink .ep-foot .tick {
+  background: #000;
+}
+
+/* A card that is a bottom sheet on a phone: Contents and search */
+@media (max-width: 640px) {
+  .ep-toc {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    height: min(62vh, 520px);
+    border-radius: 20px 20px 0 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  .ep-toc.ep-search {
+    height: min(52vh, 440px);
+  }
+  .ep-ribbon {
+    right: 20px;
+  }
+}
+
+html.theme-eink .ep-toc .tabs [role='tab'][aria-selected='true'] {
+  background: #000;
+  color: #fff;
+}
+html.theme-eink .ep-toc .bm,
+html.theme-eink .ep-search .field,
+html.theme-eink .ep-sel.ep-note textarea {
+  background: #fff;
+  border: 1.5px solid #000;
+}
+html.theme-eink .ep-search .hit[data-state='on'] {
+  background: #000;
+  color: #fff;
+  box-shadow: none;
+}
+html.theme-eink .ep-search .hit[data-state='on'] .ch {
+  color: #fff;
+}
+html.theme-eink .ep-search .hit mark {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+html.theme-eink .ep-toc .hl .note {
+  border-left-color: #000;
+}
+html.theme-eink .ep-sel .dot[aria-pressed='true'] {
+  box-shadow: none;
+}
+html.theme-eink .ep-sel .copy.go {
+  background: #000;
+  color: #fff;
+}
+/* A pressed capsule button is black under e-ink; the global e-ink rule paints every line black, so its glyph is drawn white */
+html.theme-eink .lh-capsule .qb[aria-pressed='true'] svg path {
+  stroke: #fff;
+}
+html.theme-eink .lh-capsule .ep-bm[aria-pressed='true'] svg path {
+  fill: #fff;
+}
+html.theme-eink .ep-ribbon {
+  background: #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ep-foot {
+    transition: none;
+  }
+}
+
+/* ================================ Look up card ================================ */
+/* Floats by the selection on desktop (EpubReaderChrome sets left/top); the phone's is a bottom sheet. */
+.ep-sel.ep-lookup {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  max-height: min(240px, 60vh);
+  padding: 12px 14px;
+  border-radius: 16px;
+  white-space: normal;
+  overflow-y: auto;
+  color: var(--ink);
+}
+.ep-sel.ep-lookup[data-dark='true'] {
+  color: #f2eee9;
+}
+.ep-lookup .lk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ep-lookup .lk-word {
+  font-family: Literata, Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ep-lookup .lk-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ep-lookup .lk-x:hover,
+.ep-lookup .lk-x:focus-visible {
+  background: var(--paper-3);
+}
+.ep-lookup .lk-x:focus-visible,
+.ep-lookup a:focus-visible,
+.ep-lookup .lk-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ep-lookup .lk-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.ep-sel.ep-lookup[data-dark='true'] .lk-note {
+  color: #cfc8c0;
+}
+.ep-lookup a,
+.ep-lookup .lk-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--coral-ink);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ep-lookup .lk-part h4 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ep-sel.ep-lookup[data-dark='true'] .lk-part h4 {
+  color: #cfc8c0;
+}
+.ep-lookup ol {
+  list-style: decimal;
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.ep-lookup li + li {
+  margin-top: 4px;
+}
+.ep-lookup li em {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.ep-sel.ep-lookup[data-dark='true'] li em {
+  color: #cfc8c0;
+}
+.ep-lookup .lk-src {
+  font-size: 12px;
+}
+@media (max-width: 639px) {
+  .ep-sel.ep-lookup {
+    /* Inset 8 px so the e-ink outline and the shadow are not cut by the screen edge. */
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    width: auto !important;
+    max-height: 55vh;
+    transform: none !important;
+    border-radius: 16px;
+  }
+}
+html.theme-eink .ep-sel.ep-lookup {
+  background: #ffffff;
+  color: #000;
+}
+html.theme-eink .ep-lookup .lk-note,
+html.theme-eink .ep-lookup .lk-part h4,
+html.theme-eink .ep-lookup li em {
+  color: #000;
+}
+html.theme-eink .ep-lookup a,
+html.theme-eink .ep-lookup .lk-link {
+  color: #000;
+}
+html.theme-eink .ep-lookup .lk-x:hover,
+html.theme-eink .ep-lookup .lk-x:focus-visible {
+  background: #000;
+  color: #fff;
+}
+
+/* The phone: the text starts under the capsule (46 px at the top, 16 px in) and ends above the two-line progress line, so neither covers a line of the page. */
+@media (max-width: 640px) {
+  .ep-viewer {
+    box-sizing: border-box;
+    padding-top: 72px;
+    padding-bottom: 28px;
+  }
+  /* The progress line on two rows: page number and ticks, then the time left on its own line. */
+  .ep-foot {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .ep-foot .track {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ep-foot .left {
+    flex: 1 0 100%;
+    min-width: 0;
+    order: 3;
+    text-align: center;
+  }
+}
+
+/* The floating page and time pill is black ink in e-ink (the grey of --color-text-tertiary is a third ink on white). */
+html.theme-eink .ep-status {
+  color: #000;
+  border-color: #000;
+}

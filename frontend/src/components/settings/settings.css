@@ -1,0 +1,61 @@
+/**
+ * @file settings.css
+ * @description The small switch (ui.tsx `Switch`, in a show's settings and the speed menu) and a Settings page's quiet save status. Settings' own rows, groups and controls are Frameer's settings kit (settings-page.css has their e-ink look).
+ * Tokens only, but the knob, which is white on both themes. E-ink: the track is an outline (filled when on), the knob a plain disc, no shadow.
+ * Used by: ui.tsx.
+ */
+
+/* ── Switch ─────────────────────────────────────────────────────────────── */
+.st-swb {
+  all: unset;
+  box-sizing: border-box;
+  margin-left: auto;
+  flex: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.st-sw {
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--line-2);
+  position: relative;
+  display: block;
+}
+.st-sw::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fff; /* the knob is white on both themes */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.st-swb[aria-checked='true'] .st-sw { background: var(--coral); }
+.st-swb[aria-checked='true'] .st-sw::after { left: 14px; }
+.st-swb:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Save status ────────────────────────────────────────────────────────── */
+.st-status { font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; min-height: 18px; }
+.st-status button { all: unset; cursor: pointer; color: var(--coral-ink); text-decoration: underline; }
+.st-status.st-err { color: var(--coral-ink); }
+
+.st-swb:focus-visible,
+.st-status button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .st-swb { min-width: 44px; min-height: 44px; }
+}
+
+/* ── E-ink ──────────────────────────────────────────────────────────────── */
+html.theme-eink .st-sw { background: transparent; border: 1.5px solid var(--ink); }
+html.theme-eink .st-sw::after { background: var(--ink); box-shadow: none; top: 1.5px; left: 1.5px; }
+html.theme-eink .st-swb[aria-checked='true'] .st-sw { background: var(--ink); }
+html.theme-eink .st-swb[aria-checked='true'] .st-sw::after { background: var(--paper); left: 13.5px; }

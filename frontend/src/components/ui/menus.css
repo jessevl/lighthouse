@@ -1,0 +1,514 @@
+/**
+ * Selection pill, menus and toasts.
+ * E-ink: outlines instead of shadows, no motion.
+ */
+:root {
+  /* The toast is dark in every theme, as drawn; e-ink turns it into an outlined white pill. */
+  --toast-bg: #1c1b1a;
+  --toast-ink: #f2eee9;
+}
+
+/* ---------- toast ---------- */
+.lh-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+.lh-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 6px 4px 16px;
+  border-radius: 24px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 13.5px;
+  box-shadow: var(--shadow-float);
+  animation: lh-rise-in 0.32s var(--spring);
+}
+.lh-toast-tick {
+  flex: none;
+  color: var(--coral);
+}
+.lh-toast-msg {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+  /* A long notice wraps to two lines (the phone is narrow); it is cut only after that. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.lh-toast-act {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+}
+.lh-toast-act:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.lh-toast-act:focus-visible {
+  outline: 2px solid var(--coral-line);
+}
+@keyframes lh-rise-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+html.theme-eink .lh-toast {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  animation: none;
+}
+html.theme-eink .lh-toast-tick {
+  color: var(--ink);
+}
+html.theme-eink .lh-toast-act {
+  background: transparent;
+  border: 1.5px solid var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-toast,
+  .lh-bar,
+  .lh-menu {
+    animation: none;
+  }
+}
+
+/* ---------- menu (.menu / .mi / .quick / .hues) ---------- */
+.lh-menu {
+  position: fixed;
+  z-index: 300;
+  box-sizing: border-box;
+  width: 284px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  outline: none;
+  animation: lh-rise-in 0.18s var(--spring);
+}
+.lh-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lh-menu-head span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-mi {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.lh-mi > .gi-line {
+  flex: none;
+}
+.lh-mi-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-mi-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* A row with a second line grows to hold it. */
+.lh-mi:has(.lh-mi-sub) {
+  height: auto;
+  min-height: 44px;
+  padding-block: 6px;
+}
+.lh-mi-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-mi-muted {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.lh-mi:hover,
+.lh-mi:focus-visible,
+.lh-mi[aria-expanded='true'] {
+  background: var(--hover);
+}
+.lh-mi:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: -2px;
+}
+.lh-mi .k {
+  margin-left: auto;
+  font: 12px 'Geist Mono', monospace;
+  color: var(--ink-2);
+}
+.lh-mi .lh-mi-chev {
+  font-family: Geist, sans-serif;
+}
+/* A ticked choice (View menu, Read later): the tick sits at the row's end and pushes to the right when there is no shortcut. */
+.lh-mi .lh-mi-tick {
+  flex: none;
+  margin-left: auto;
+  color: var(--coral-ink);
+}
+.lh-mi .k + .lh-mi-tick {
+  margin-left: 8px;
+}
+.lh-mi[data-checked='true'] .lh-mi-label {
+  font-weight: 600;
+}
+.lh-mi[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.lh-mi.del,
+.lh-mi.del .gi-line {
+  color: var(--coral-ink);
+}
+.lh-msep {
+  height: 1px;
+  background: var(--line);
+  margin: 5px 4px;
+}
+.lh-mk {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 8px 10px 4px;
+}
+.lh-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px 2px 6px;
+}
+.lh-qb {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 8px;
+  border-radius: 12px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.lh-qb:hover,
+.lh-qb:focus-visible {
+  background: var(--hover);
+}
+.lh-qb:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: -2px;
+}
+.lh-qb[data-pressed='true'] {
+  --icon-bg: var(--coral-soft);
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+.lh-qb[data-pressed='true'] .gi-line:not(.gi-fixed) {
+  color: var(--coral-ink);
+}
+.lh-qb span {
+  color: var(--ink-2);
+}
+.lh-hues {
+  display: flex;
+  gap: 6px;
+  padding: 4px 10px 6px;
+}
+.lh-hue {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--hue-stroke);
+}
+.lh-hue[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--hue-stroke);
+}
+.lh-hue:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+}
+.lh-hue:hover {
+  transform: scale(1.12);
+}
+
+html.theme-eink .lh-menu {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  animation: none;
+}
+html.theme-eink .lh-qb,
+html.theme-eink .lh-qb span {
+  background: var(--paper);
+  color: var(--ink);
+}
+html.theme-eink .lh-qb {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+html.theme-eink .lh-qb[data-pressed='true'] {
+  background: var(--ink);
+}
+html.theme-eink .lh-qb[data-pressed='true'],
+html.theme-eink .lh-qb[data-pressed='true'] span,
+html.theme-eink .lh-qb[data-pressed='true'] .gi-line:not(.gi-fixed) {
+  color: var(--paper);
+}
+html.theme-eink .lh-mi:hover,
+html.theme-eink .lh-mi:focus-visible,
+html.theme-eink .lh-mi[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-mi:hover .gi-line,
+html.theme-eink .lh-mi:focus-visible .gi-line,
+html.theme-eink .lh-mi:hover .k,
+html.theme-eink .lh-mi:focus-visible .k {
+  color: var(--paper);
+}
+html.theme-eink .lh-hue {
+  transform: none;
+}
+/* The View menu's hints: ink on paper, paper on the inverted row, no tint */
+html.theme-eink .lh-mi-sub {
+  color: var(--ink);
+}
+html.theme-eink .lh-mi:hover .lh-mi-sub,
+html.theme-eink .lh-mi:focus-visible .lh-mi-sub,
+html.theme-eink .lh-mi[aria-expanded='true'] .lh-mi-sub {
+  color: var(--paper);
+}
+
+.lh-menu-fav {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.lh-mi > svg:not(.gi-line) {
+  flex: none;
+  color: var(--ink-2);
+}
+.lh-mi:hover > svg:not(.gi-line),
+.lh-mi:focus-visible > svg:not(.gi-line) {
+  color: var(--ink);
+}
+
+/* ---------- selection pill (.bar / .bb / .vsep) ---------- */
+.lh-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-float);
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  animation: lh-bar-rise 0.32s var(--spring);
+}
+@keyframes lh-bar-rise {
+  from {
+    transform: translate(-50%, 10px);
+    opacity: 0;
+  }
+}
+.lh-bb {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.lh-bb:hover,
+.lh-bb:focus-visible {
+  background: var(--paper-2);
+}
+.lh-bb:focus-visible {
+  outline: 2px solid var(--coral-line);
+}
+.lh-bb:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lh-bb-count {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--coral-strong);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+.lh-vsep {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  margin: 0 4px;
+}
+@media (hover: none) and (pointer: coarse) {
+  .lh-bb {
+    min-height: 44px;
+  }
+}
+html.theme-eink .lh-bar {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  animation: none;
+}
+html.theme-eink .lh-bb-count {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-bb:hover,
+html.theme-eink .lh-bb:focus-visible {
+  background: var(--hover);
+}
+
+/* ---------- picked rows and cards ---------- */
+.lh-ck {
+  width: 16px;
+  height: 16px;
+  margin: 0 -4px;
+  justify-self: center;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: 1.5px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+}
+.lh-ck.on {
+  background: var(--coral);
+  border-color: var(--coral);
+}
+.lh-row[data-picked='true'],
+.lh-lc[data-picked='true'],
+.lh-mini[data-picked='true'] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+html.theme-eink .lh-ck {
+  border-color: var(--ink);
+}
+html.theme-eink .lh-ck.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-row[data-picked='true'],
+html.theme-eink .lh-lc[data-picked='true'],
+html.theme-eink .lh-mini[data-picked='true'] {
+  background: var(--paper);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.lh-row {
+  -webkit-touch-callout: none;
+}
+.lh-row-more {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  opacity: 0;
+  pointer-events: none;
+}
+.lh-row:hover .lh-row-more,
+.lh-row:focus-within .lh-row-more {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lh-row-more:focus-visible {
+  outline: 2px solid var(--coral-line);
+}
+@media (hover: none) {
+  .lh-row-more {
+    display: none;
+  }
+}

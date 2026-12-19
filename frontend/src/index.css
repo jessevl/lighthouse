@@ -1,0 +1,427 @@
+@import "tailwindcss";
+@import "./frameer/src/styles/tokens.css";
+@import "./frameer/src/styles/ai.css";
+@import "./frameer/src/styles/parts.css";
+@import "./frameer/src/styles/shell.css";
+@import "./frameer/src/styles/density.css";
+@import "./frameer/src/styles/base.css";
+@import "./styles/fonts.css";
+@import "./styles/lighthouse.css";
+@import "./styles/paper.css";
+@import "./styles/eink.css";
+@source "./frameer/src";
+
+/**
+ * Lighthouse Custom Styles
+ * Built on top of Frameer design system
+ */
+
+/* ==================== BASE STYLES ==================== */
+
+/*
+ * Fix WebKit/Blink anti-aliasing artifact on overflow:hidden + border-radius.
+ * When content (e.g. an <img>) is clipped by a rounded overflow container,
+ * the browser's sub-pixel anti-aliasing produces a visible dark fringe.
+ * Applying a fully-opaque mask forces a compositing path that eliminates
+ * the artifact. The mask is solid white so nothing is actually clipped.
+ */
+.overflow-hidden[class*="rounded"] {
+  -webkit-mask-image: linear-gradient(white, white);
+  mask-image: linear-gradient(white, white);
+}
+
+/* Safe area inset helpers for iOS/iPadOS notch & status bar */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  /* Mobile floating header height including safe area:
+     Glass pills are ~40px tall + 12px vertical padding = ~52px, plus safe-area.
+     We use calc() so scrollable content clears the header on notched devices. */
+  --mobile-header-offset: calc(max(var(--safe-area-top), 8px) + 52px);
+
+  /* Bare accent alias. Several components use `var(--color-accent)`, which the
+     Frameer token set does not define — without this the rings and badges that
+     reference it resolve to an invalid colour and disappear. Declared as a
+     reference so it resolves at each use site, following the active theme and
+     any scoped override (e.g. a reader's page colour). */
+  --color-accent: var(--color-accent-primary);
+}
+
+html {
+  /* Geist for the interface. 'Geist' is an alias for the variable face. */
+  font-family: 'Geist Variable', Geist, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  color: var(--color-text-primary);
+}
+
+/* =============================================================================
+   LAYERED LAYOUT SYSTEM - Paper Surface with Depth
+   Creates visual depth with "paper" content floating above a deeper background.
+   The paper-surface class is in Frameer's base.css.
+   ============================================================================= */
+
+/* =============================================================================
+   FLOATING HEADER BAR
+   ============================================================================= */
+
+/* Floating header bar container */
+.floating-header-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.floating-header-bar > * {
+  pointer-events: auto;
+}
+
+/* =============================================================================
+   TYPOGRAPHY
+   ============================================================================= */
+
+.prose {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.prose h1 { font-size: 1.875rem; }
+.prose h2 { font-size: 1.5rem; }
+.prose h3 { font-size: 1.25rem; }
+.prose h4 { font-size: 1.125rem; }
+
+.prose p {
+  margin-bottom: 1em;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.prose a {
+  color: var(--color-accent-fg);
+  text-decoration: underline;
+}
+
+.prose a:hover {
+  color: var(--color-accent-emphasis);
+}
+
+.prose code {
+  background: var(--color-surface-inset);
+  padding: 0.125em 0.375em;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+
+.prose pre {
+  background: var(--color-surface-secondary);
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.prose pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--color-border-emphasis);
+  padding-left: 1rem;
+  margin-left: 0;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* =============================================================================
+   ANIMATIONS — Modern, spring-inspired motion system
+   Uses cubic-bezier curves that mimic natural spring physics
+   ============================================================================= */
+
+/* --- Easing tokens (referenced via animation shorthand) --- */
+/* spring-smooth : cubic-bezier(0.34, 1.56, 0.64, 1)  – overshoot-then-settle */
+/* spring-gentle : cubic-bezier(0.22, 1, 0.36, 1)     – gentle deceleration  */
+/* spring-snappy : cubic-bezier(0.16, 1, 0.3, 1)      – fast in, slow settle */
+/* ease-out-expo : cubic-bezier(0.19, 1, 0.22, 1)     – exponential ease-out */
+
+/* ---- Core keyframes ---- */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes slide-out-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes slide-up-full {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes slide-down-full {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+
+/* Scale + fade for modals & popovers */
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes scale-out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.92); }
+}
+
+/* Bounce-scale for play buttons, badges, FABs */
+@keyframes bounce-in {
+  0%   { opacity: 0; transform: scale(0.3); }
+  50%  { opacity: 1; transform: scale(1.08); }
+  70%  { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+/* Gentle pulse for active states */
+@keyframes soft-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.04); opacity: 0.85; }
+}
+
+/* Stagger-friendly item appear */
+@keyframes list-item-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Backdrop blur-in */
+@keyframes backdrop-in {
+  from { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+  to   { opacity: 1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+}
+
+/* Mini-player slide-up entrance */
+@keyframes player-enter {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Shimmer / skeleton loader */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ---- Utility classes ---- */
+
+.animate-fade-in {
+  /* backwards, not both: a finished opacity animation that still fills would keep a stacking context around the whole app (it wraps the root), and the video layer (VideoHost) could not sit between the stage and the app's floating layers. */
+  animation: fade-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-fade-out {
+  animation: fade-out 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * fill-mode is `backwards`, not `both`: this wraps elements (e.g. the
+ * floating nav bar) whose child has `backdrop-filter`. A `transform` left
+ * sitting on the ancestor after the animation ends — even the harmless-
+ * looking identity `translateY(0) scale(1)` that `forwards`/`both` would
+ * leave behind — puts that ancestor in its own compositing layer, which on
+ * several Chromium/WebView builds cuts the child's backdrop-filter off from
+ * the real page behind it: it still paints the tint, just with no blur.
+ * `backwards` gives the same entrance animation but lets `transform` revert
+ * to `none` once it's done.
+ */
+.animate-slide-up {
+  animation: slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-out-left {
+  animation: slide-out-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-up-full {
+  animation: slide-up-full 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Reader popovers: `backwards` fill so no transform lingers on the element and
+   its own backdrop-filter keeps blurring (see .animate-slide-up note). */
+@keyframes popover-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-popover-in {
+  animation: popover-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-scale-out {
+  animation: scale-out 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Same reasoning as .animate-slide-up above — this wraps the audio/video/TTS
+ * mini-players, whose card has `backdrop-filter`. */
+.animate-player-enter {
+  animation: player-enter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.animate-backdrop-in {
+  animation: backdrop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-list-item-in {
+  animation: list-item-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- Transition presets ---- */
+
+.transition-spring {
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.transition-gentle {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transition-snappy {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =============================================================================
+   ENTRY LIST SPECIFIC
+   ============================================================================= */
+
+/* Entry card selection indicator */
+.entry-selected {
+  border-left: 3px solid var(--color-accent-fg);
+}
+
+/* Scrollable content padding to clear the floating header.
+   On mobile (< md), accounts for iOS safe area (notch / Dynamic Island).
+   On tablet/desktop (≥ md), uses a fixed value but still adds safe-area
+   for iPads in PWA standalone mode. */
+.content-below-header {
+  padding-top: var(--app-header-offset, var(--mobile-header-offset));
+}
+
+/* Bottom padding to clear the floating nav bar on mobile.
+   Nav bar is ~56px + safe-area-inset-bottom. */
+.content-above-navbar {
+  padding-bottom: var(--app-navbar-offset, calc(72px + var(--safe-area-bottom)));
+}
+
+/* View content area */
+.view-content {
+  background: var(--color-surface-primary);
+  padding-top: 8px;
+}
+
+/* ==================== GLASS PANEL OVERRIDES ====================
+   Replace glass-panel-nav's hardcoded rgba values with CSS token-based
+   styling, matching the shell-surface aesthetic used throughout the app. */
+
+.glass-toolbar,
+.glass-panel-nav {
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-default);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-surface-base) 75%, transparent);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-primary) 6%, transparent) 0%, transparent 65%);
+  box-shadow: none;
+}
+
+/* A reader that carries its own page colour (the article reader remaps the
+   colour tokens on its root) needs its glass toolbars to follow that colour.
+   `.dark .glass-panel-nav` in base.css hardcodes a grey and outranks the
+   single-class rule above, so match its specificity and win on order. */
+.reader-page-surface .glass-toolbar,
+.reader-page-surface .glass-panel-nav {
+  background: color-mix(in srgb, var(--color-surface-base) 75%, transparent);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-primary) 6%, transparent) 0%, transparent 65%);
+  border: 1px solid var(--color-border-default);
+  box-shadow: none;
+}
+
+/* Links on a page that carries its own colour scheme take the scheme's link
+   colour. `.prose a` reaches for the accent tokens, but those belong to the
+   accent chosen in settings and are used for UI chrome, so the scheme supplies
+   the link tokens instead and they are read here. */
+.reader-page-surface .prose a {
+  color: var(--color-text-link);
+}
+
+.reader-page-surface .prose a:hover {
+  color: var(--color-text-link-hover);
+}

@@ -1,0 +1,70 @@
+/**
+ * @file story-ai.css
+ * @description The open story's machine text (StoryAi.tsx) on Frameer's AI mark: the summary's spacing under the
+ * headline, its sentence and points, the translation's paragraphs in the sans, the small tool buttons. E-ink keeps the mark's own
+ * dashed outline (Frameer's ai.css); nothing here adds a tint, a shadow or motion.
+ */
+.lh-story-ai {
+  margin: 18px 0 6px;
+}
+.lh-story-ai .lh-ai-points {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.lh-story-ai .lh-ai-points li {
+  margin: 2px 0;
+}
+/* The sentence on what the story is about, then the points; folded, the sentence alone. */
+.lh-story-ai .lh-ai-dek {
+  margin: 0;
+}
+.lh-story-ai .lh-ai-dek + .lh-ai-points {
+  margin-top: 6px;
+}
+.lh-ai-tool.lh-ai-unfold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  padding: 0 6px 0 10px;
+  font: 500 12.5px/1 var(--font-sans);
+  color: var(--ink-2);
+}
+.lh-ai-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-glyph);
+  color: var(--ai);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lh-ai-tool:hover,
+.lh-ai-tool:focus-visible {
+  background: var(--paper);
+}
+.lh-story-translation {
+  margin-top: 8px;
+}
+.lh-ai-translation h2 {
+  font: 600 1.2em/1.3 var(--font-sans);
+  margin: 0 0 0.6em;
+}
+.lh-ai-translation p,
+.lh-ai-stream {
+  margin: 0 0 0.9em;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+html.theme-eink .lh-ai-tool {
+  color: var(--ink);
+}
+html.theme-eink .lh-ai-tool:hover,
+html.theme-eink .lh-ai-tool:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}

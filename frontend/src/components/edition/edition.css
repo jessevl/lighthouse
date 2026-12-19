@@ -1,0 +1,730 @@
+/*
+ * @file edition.css
+ * @description The frame of Today's edition: the bar in the shared `lh-dock` skin with its section pill, "N new" pill and page pill, the page box with its 20 px inset (12 px on the phone) and the turn motion, the edge arrows, the section map in the foot line (a thin segmented line on the phone), the binding placeholder and the end page. The pages themselves are drawn by components/edition/PageView (pages.css).
+ * Colors come from the theme tokens and the folder hues; nothing here is a hex except the e-ink greys. A narrow stage (container `ed`) drops the bar's meta first, then the page pill's arrows, and the map keeps only the current label.
+ * E-ink: turns are instant, hairlines and pills are black, the map is black (here), #888 (past) and #BBB (ahead) with every label shown, no edge arrows.
+ * Used by: EditionView and its parts.
+ */
+
+.ed-root {
+  --ed-inset: 20px;
+  --ed-tile-gap: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  /* The bar and the map answer to the stage's width, not the window's. */
+  container: ed / inline-size;
+}
+/* The phone header sits above (no large title on Today), and the tab bar floats over the bottom. */
+.ed-root[data-phone='true'] {
+  --ed-inset: 12px;
+  --ed-tile-gap: 10px;
+  padding-top: var(--app-header-offset, 0px);
+  padding-bottom: var(--phone-bottom-chrome, 0px);
+  background: var(--canvas);
+}
+
+/* ---------- the bar ---------- */
+.ed-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* `lh-dock` is absolute over a scrolling list; here the page sits below it. */
+.ed-bar.lh-dock {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+}
+.ed-bar .lh-dock-title {
+  flex: none;
+}
+.ed-meta {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ed-spacer {
+  flex: 1;
+}
+/* The date is the button of the Issues menu; the text after it is the quiet meta. */
+.ed-issues-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.ed-issues {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 6px;
+  margin-left: -6px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ed-issues:hover {
+  background: var(--hover);
+}
+.ed-issues svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.ed-issues:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.ed-meta-tail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* "Back to today" is first on the right, ahead of the section pill. */
+.ed-back {
+  font-weight: 500;
+}
+/* The phone: one slim row under the header (which has the title and the section pill): the date line and This week on the left, "3 / 18" on the right. */
+.ed-root[data-phone='true'] .ed-bar {
+  flex-wrap: nowrap;
+  min-height: 36px;
+  padding: 0 16px;
+  gap: 8px;
+}
+.ed-root[data-phone='true'] .ed-issues {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.ed-root[data-phone='true'] .ed-issues > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-root[data-phone='true'] .ed-pg {
+  flex: none;
+}
+.ed-root[data-phone='true'] .ed-pill {
+  flex: none;
+}
+
+/* The pills share one style: 34 px, hairline, paper. */
+.ed-pl,
+.ed-pg,
+.ed-pill {
+  box-sizing: border-box;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex: none;
+}
+.ed-pl {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 260px;
+}
+.ed-pl:hover {
+  background: var(--hover);
+}
+.ed-pl .d {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  flex: none;
+}
+.ed-pl .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ed-pl .m {
+  color: var(--ink-2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.ed-pl svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.ed-pl:focus-visible,
+.ed-pill:focus-visible,
+.ed-pg-btn:focus-visible,
+.ed-edge:focus-visible,
+.ed-mp:focus-visible,
+.ed-btn:focus-visible,
+.ed-tile-focus:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+/* "4 new" (Add them) */
+.ed-pill {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  flex: none;
+}
+
+/* The page pill: ‹ 3 / 12 › */
+.ed-pg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 3px;
+}
+.ed-pg-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  flex: none;
+}
+.ed-pg-btn:hover {
+  background: var(--hover);
+}
+.ed-pg-btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.ed-pagenum {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+/* On the phone it is just "3 / 18", no pill and no arrows. */
+.ed-root[data-phone='true'] .ed-pg {
+  height: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.ed-root[data-phone='true'] .ed-pagenum {
+  font-size: 13px;
+  padding: 0;
+}
+.ed-root[data-phone='true'] .ed-pl {
+  height: 36px;
+}
+
+/* A narrow stage: the meta goes first, then the page pill's arrows. */
+@container ed (max-width: 999px) {
+  .ed-root:not([data-phone='true']) .ed-meta,
+  .ed-root:not([data-phone='true']) .ed-meta-tail {
+    display: none;
+  }
+}
+@container ed (max-width: 879px) {
+  .ed-root:not([data-phone='true']) .ed-pg-btn {
+    display: none;
+  }
+}
+
+/* ---------- the page box and the turn ---------- */
+.ed-pagebox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  /* The page sits inside this padding: the grid is measured from the content box. */
+  padding: var(--ed-inset);
+  box-sizing: border-box;
+  touch-action: pan-y;
+}
+.ed-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* The strip a drag moves (useEditionDrag): the page, with its neighbours one page-width and a gap to either side. It fills the content box. */
+.ed-track {
+  position: absolute;
+  inset: var(--ed-inset);
+  will-change: transform;
+}
+.ed-pagebox[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+.ed-page[data-turn] {
+  animation: ed-turn-in 220ms var(--spring) both;
+}
+.ed-page[data-turn='back'] {
+  animation-name: ed-turn-back;
+}
+@keyframes ed-turn-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes ed-turn-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-page[data-turn] {
+    animation: none;
+  }
+}
+
+/* ---------- edge arrows: faint until the pointer nears an edge ---------- */
+.ed-edge {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 160ms var(--spring);
+}
+.ed-edge[data-side='prev'] {
+  left: 8px;
+}
+.ed-edge[data-side='next'] {
+  right: 8px;
+}
+.ed-pagebox[data-edge='prev'] .ed-edge[data-side='prev'],
+.ed-pagebox[data-edge='next'] .ed-edge[data-side='next'],
+.ed-edge:focus-visible,
+.ed-edge:hover {
+  opacity: 1;
+}
+
+/* ---------- the foot map and its phone line ---------- */
+.ed-map {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ed-mp {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 0;
+}
+.ed-mp .bt {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.ed-mp .lb {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-mp[data-state='past'] .bt {
+  background: var(--ink-3);
+}
+.ed-mp[data-state='current'] .bt {
+  background: var(--ink);
+}
+.ed-mp[data-state='current'] .lb {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Under 900 px of stage only the current label shows; the others keep a title for hover. */
+@container ed (max-width: 899px) {
+  .ed-mp:not([data-state='current']) .lb {
+    visibility: hidden;
+  }
+}
+/* Phone: a thin segmented line at the page's foot, above the tab bar, no labels. */
+.ed-map[data-phone='true'] {
+  flex: none;
+  gap: 3px;
+  padding: 8px 16px 10px;
+  box-sizing: border-box;
+}
+.ed-map[data-phone='true'] .ed-mp {
+  height: 3px;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.ed-map[data-phone='true'] .ed-mp[data-state='past'] {
+  background: var(--ink-3);
+}
+.ed-map[data-phone='true'] .ed-mp[data-state='current'] {
+  background: var(--ink);
+}
+
+/* ---------- binding: the cover's shape in quiet blocks, the map one grey line ---------- */
+.ed-binding {
+  position: absolute;
+  inset: var(--ed-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ed-binding-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  color: var(--ink-2);
+}
+.ed-binding-pic {
+  display: block;
+  width: min(420px, 100%);
+  aspect-ratio: 420 / 240;
+}
+.ed-binding-text {
+  margin: 0;
+  font: 400 15px/1.4 Literata, Georgia, serif;
+  text-align: center;
+}
+.ed-map-skel {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.ed-map[data-phone='true'] .ed-map-skel {
+  height: 3px;
+}
+
+/* ---------- the end page (Moves "The last page") ---------- */
+.ed-end {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  container: end / size;
+}
+/* The coast on the left, the words on the right; narrow, the coast on top. */
+.ed-end-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 340px);
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+.ed-end-coast {
+  width: 100%;
+  aspect-ratio: 520 / 320;
+}
+.ed-end-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+.ed-end h2 {
+  margin: 0;
+  font: 600 26px/1.2 Literata, Georgia, serif;
+  letter-spacing: -0.01em;
+}
+@container end (max-width: 880px) {
+  .ed-end-grid {
+    height: 100%;
+    grid-template-columns: minmax(0, 440px);
+    grid-template-rows: minmax(110px, 1fr) auto;
+    gap: 10px;
+  }
+  .ed-end-coast {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+  .ed-end-text {
+    align-items: center;
+    text-align: center;
+  }
+  .ed-end-text .ed-end-actions,
+  .ed-end-text .ed-end-week-head {
+    justify-content: center;
+  }
+}
+.ed-end p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.ed-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+.ed-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+}
+.ed-btn-quiet {
+  height: 32px;
+  padding: 0 12px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.ed-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ed-btn[data-primary='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.ed-end-note {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ed-end-note button {
+  all: unset;
+  cursor: pointer;
+  color: var(--coral-ink);
+  font-weight: 600;
+}
+/* The reading week: its figures in words, the stacks under them. */
+.ed-end-week {
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  color: var(--ink);
+}
+.ed-end-week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ed-end-week-kick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ed-end-week-total {
+  font: 600 18px/1 'Geist Mono', ui-monospace, monospace;
+}
+.ed-end-stacks {
+  width: 100%;
+  aspect-ratio: 300 / 72;
+}
+.ed-end-week-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ---------- empty and offline ---------- */
+.ed-empty {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ed-pagebox > .ed-empty {
+  position: absolute;
+  inset: 0;
+}
+
+@container end (max-height: 560px) {
+  .ed-end-week {
+    display: none;
+  }
+}
+
+/* ---------- e-ink: black hairlines, no motion, no arrows ---------- */
+html.theme-eink .ed-page[data-turn] {
+  animation: none;
+}
+html.theme-eink .ed-page,
+html.theme-eink .ed-pagebox,
+html.theme-eink .ed-pl,
+html.theme-eink .ed-pg,
+html.theme-eink .ed-pill,
+html.theme-eink .ed-btn {
+  animation: none;
+  transition: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.theme-eink .ed-edge {
+  display: none;
+}
+/* The Issues button: a black underline instead of a tint, no motion. */
+html.theme-eink .ed-issues {
+  color: #000;
+  transition: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+html.theme-eink .ed-issues:hover {
+  background: var(--paper);
+}
+html.theme-eink .ed-issues svg {
+  color: #000;
+}
+/* The rings are outlines (eink.css drops every box-shadow). */
+html.theme-eink .ed-pl,
+html.theme-eink .ed-pg {
+  border: 1.5px solid #000;
+  background: var(--paper);
+  color: #000;
+}
+html.theme-eink .ed-pl .m,
+html.theme-eink .ed-pagenum,
+html.theme-eink .ed-pl svg {
+  color: #000;
+}
+html.theme-eink .ed-pl:hover,
+html.theme-eink .ed-pg-btn:hover {
+  background: var(--paper);
+}
+html.theme-eink .ed-pill {
+  background: var(--paper);
+  color: #000;
+  outline: 1.5px solid #000;
+  outline-offset: -1.5px;
+}
+html.theme-eink .ed-btn {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+html.theme-eink .ed-btn[data-primary='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  outline: 0;
+}
+html.theme-eink .ed-bar {
+  border-bottom: 1.5px solid #000;
+}
+html.theme-eink .ed-root[data-phone='true'] .ed-bar {
+  border-bottom: 0;
+}
+html.theme-eink .ed-pg-btn {
+  color: #000;
+}
+/* The map: black is where you are, grey the rest, and every label shows. */
+html.theme-eink .ed-mp .bt,
+html.theme-eink .ed-map[data-phone='true'] .ed-mp {
+  background: #bbb;
+}
+html.theme-eink .ed-mp[data-state='past'] .bt,
+html.theme-eink .ed-map[data-phone='true'] .ed-mp[data-state='past'] {
+  background: #888;
+}
+html.theme-eink .ed-mp[data-state='current'] .bt,
+html.theme-eink .ed-map[data-phone='true'] .ed-mp[data-state='current'] {
+  background: #000;
+}
+html.theme-eink .ed-mp .lb {
+  color: #000;
+  visibility: visible !important;
+}
+html.theme-eink .ed-map-skel {
+  background: #bbb;
+}
+html.theme-eink .ed-binding-scene {
+  color: var(--ink);
+}

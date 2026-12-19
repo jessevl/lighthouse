@@ -1,0 +1,163 @@
+/*
+ * The docked bar while a story is open:
+ * one bar across the stage, a 340 px column over the list and the story's tools over the rest.
+ */
+/* The bar folds by its own width: Mark all read loses its label first. */
+.lh-dock {
+  container: lh-dock / inline-size;
+}
+@container lh-dock (max-width: 640px) {
+  .lh-tool-label {
+    display: none;
+  }
+}
+/* Frameer's bar (DockedBar, StageBar) is the container `bar`. */
+@container bar (max-width: 640px) {
+  .lh-tool-label {
+    display: none;
+  }
+}
+.lh-view-btn svg {
+  flex: none;
+}
+.lh-dock.lh-dock-story {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+/* A docked side panel owns its own header row: the bar stops at its edge. A floating panel (Medium and Narrow) leaves the bar whole. */
+[data-stage-layout='wide'] [data-docked-bar][data-panel='true'] {
+  right: 340px;
+}
+.lh-bl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px 0 18px;
+  border-right: 1px solid var(--line);
+}
+/* Every name truncates; only buttons are flex:none. */
+.lh-dock-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The parts of a bar count ("89 unread", "Tuesday 1 December") read as one line with a middle dot between them. */
+.lh-count-part + .lh-count-part::before {
+  content: '\00a0\00b7\00a0';
+}
+/* Priority when the 340px column is short: the date goes first, then the unread count, and only then the name is cut. The count's parts wrap onto a clipped second line, and its shrink factor is far above the name's. */
+.lh-bl .lh-dock-title {
+  flex: 0 1 auto;
+}
+.lh-bl .lh-dock-count {
+  flex: 0 100000 auto;
+  display: flex;
+  flex-wrap: wrap;
+  height: 1.35em;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.lh-bl .lh-count-part {
+  white-space: nowrap;
+}
+.lh-br {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 4px 0 0;
+}
+
+.lh-tb {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.lh-tb:hover,
+.lh-tb:focus-visible {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.lh-tb:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-tb:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.lh-tb[aria-pressed='true'] {
+  --icon-bg: var(--coral-soft);
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+
+/* Reading progress: a 2 px coral hairline on the bar's bottom edge, under the story only. */
+/* Narrow stage: the story covers the list, so the bar is one column and the story's own bar shows Exit. */
+[data-stage-layout='narrow'] .lh-dock.lh-dock-story {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-stage-layout='narrow'] .lh-dock-story .lh-bl {
+  display: none;
+}
+
+.lh-reader-prog {
+  position: absolute;
+  top: calc(var(--bar-height) - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 30;
+  pointer-events: none;
+}
+.lh-reader-prog > div {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--coral);
+  border-radius: 0 2px 2px 0;
+}
+
+/* E-ink: no blur, a pressed toggle is inverted (black, white glyph), no tints. */
+html.theme-eink .lh-dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html.theme-eink .lh-tb[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  --icon-bg: var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .lh-reader-prog > div {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-reader-prog > div {
+    transition: none;
+  }
+}
+html.theme-eink .lh-tb[aria-pressed='true'] .gi-line {
+  color: var(--paper);
+}
+/* Read later: the kept ribbon is solid, ink on paper or paper on the inverted button, never a tint. */
+.lh-tb[aria-pressed='true'] .gi-line .rib path {
+  fill: currentColor;
+}
+html.theme-eink .lh-tb[aria-pressed='true'] .gi-line .rib path {
+  fill-opacity: 1;
+}
+html.theme-eink .lh-tb {
+  color: var(--ink);
+}

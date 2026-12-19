@@ -1,0 +1,313 @@
+/**
+ * @file drag.css
+ * @description Drag to organize: the lifted clone (.lh-lifted: --lift shadow, a 1.6 degree tilt), the dashed slot the source leaves (.ghost), the folder a feed will land in (.drop), the coral line with its ring (.ins), the grip, the Feeds view's folder headers (.gh) and the stack's count badge (.n). E-ink and reduced motion get no shadow, tilt or animation: a 1.5 px outline lifts the row and the slot stays dashed.
+ * Used by: panes, FeedsView, the phone Reorder sheet.
+ */
+:root {
+  --lh-lift: 0 2px 4px rgba(28, 27, 26, 0.08), 0 18px 36px -12px rgba(28, 27, 26, 0.32);
+  --lh-tilt: rotate(-1.6deg);
+}
+
+body.lh-dragging,
+body.lh-dragging * {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing !important;
+}
+
+.lh-lifted {
+  position: fixed;
+  z-index: 400;
+  margin: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  box-shadow: var(--lh-lift);
+  transform: translate(var(--dx, 0), var(--dy, 0)) var(--lh-tilt);
+  opacity: 0.98;
+}
+.lh-lifted[data-phone='true'] {
+  transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.02);
+}
+.lh-lifted.lh-pr-wrap {
+  padding-right: 8px;
+}
+.lh-lifted.lh-tr {
+  border-radius: 12px;
+}
+.lh-lifted .lh-pin {
+  display: none;
+}
+
+/* A ticked selection: the first feed, "and N more", and the count in coral */
+.lh-lifted-stack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 13px;
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(-1.2deg);
+  white-space: nowrap;
+}
+.lh-lifted-stack b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.lh-lifted-stack span:not(.lh-drag-n) {
+  color: var(--ink-2);
+}
+.lh-drag-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--paper);
+  font: 600 12px/1 'Geist Mono', monospace;
+  flex: none;
+}
+
+/* The slot the source leaves behind */
+[data-ghost='true'] {
+  border: 1.5px dashed var(--line-2) !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  box-sizing: border-box;
+}
+[data-ghost='true'] > * {
+  visibility: hidden;
+}
+
+/* The folder a feed will land in */
+[data-drop='true'] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1.5px var(--coral);
+  border-radius: 10px;
+}
+[data-drop='true'] .c {
+  color: var(--coral-ink);
+}
+
+/* Where it lands: a coral line with a ring at its start */
+.lh-ins {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--coral);
+  margin: 2px 10px 2px 30px;
+  position: relative;
+  flex: none;
+}
+.lh-ins::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 2px solid var(--coral);
+  background: var(--paper);
+  box-sizing: border-box;
+}
+.lh-ins.folders {
+  margin-left: 10px;
+}
+
+.lh-grip {
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  width: 14px;
+  flex: none;
+  touch-action: none;
+}
+
+/* Feeds view: folder headers (.gh) */
+.lh-gh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  box-sizing: border-box;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  position: relative;
+}
+.lh-gh:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: -2px;
+}
+.lh-gh .m {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.lh-gh .lh-gh-hint {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--coral-ink);
+}
+.lh-gh svg.chev {
+  color: var(--ink-3);
+}
+.lh-gh[aria-expanded='false'] svg.chev {
+  transform: rotate(-90deg);
+}
+.lh-gh[data-drop='true'] {
+  border-radius: 0;
+}
+
+/* Grips show on hover in the Feeds view */
+.lh-tr.row {
+  position: relative;
+}
+.lh-tr.row .lh-grip {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0;
+}
+.lh-tr.row:hover .lh-grip,
+.lh-tr.row:focus-visible .lh-grip {
+  opacity: 1;
+}
+.lh-tr.row[data-can-drag='true'] {
+  touch-action: pan-y;
+}
+
+/* The phone's Reorder sheet */
+.lh-rord-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.lh-rord-head h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+.lh-rord-done {
+  all: unset;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--coral-ink);
+}
+.lh-rord-done:focus-visible,
+.lh-rord-btn:focus-visible {
+  outline: 2px solid var(--coral-line);
+}
+.lh-rord-note {
+  font-size: 12px;
+  color: var(--ink-2);
+  padding: 0 8px;
+  line-height: 1.45;
+  margin: 0;
+}
+.lh-rord-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+.lh-rord-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--ink);
+  box-sizing: border-box;
+}
+.lh-rord-row .lb {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.lh-rord-row .lh-grip {
+  width: 44px;
+  height: 44px;
+}
+.lh-rord-btn {
+  all: unset;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.lh-rord-btn[disabled] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* E-ink and reduced motion: no shadow, tilt or animation. A 1.5 px outline lifts the row; the slot stays dashed. */
+html.theme-eink .lh-lifted,
+html.theme-eink .lh-lifted-stack {
+  box-shadow: none;
+  transform: translate(var(--dx, 0), var(--dy, 0));
+  outline: 1.5px solid var(--ink);
+  border-color: var(--ink);
+  opacity: 1;
+}
+html.theme-eink .lh-lifted[data-phone='true'] {
+  transform: translate(var(--dx, 0), var(--dy, 0));
+}
+html.theme-eink [data-ghost='true'] {
+  border-color: var(--ink) !important;
+}
+html.theme-eink [data-drop='true'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+html.theme-eink .lh-ins,
+html.theme-eink .lh-drag-n {
+  background: var(--ink);
+}
+html.theme-eink .lh-drag-n {
+  color: var(--paper);
+}
+html.theme-eink .lh-ins::before {
+  border-color: var(--ink);
+}
+html.theme-eink .lh-gh svg.chev {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-lifted,
+  .lh-lifted-stack,
+  .lh-lifted[data-phone='true'] {
+    box-shadow: none;
+    transform: translate(var(--dx, 0), var(--dy, 0));
+    outline: 1.5px solid var(--ink);
+  }
+  .lh-gh svg.chev {
+    transition: none;
+  }
+}

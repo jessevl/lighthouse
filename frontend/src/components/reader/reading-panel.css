@@ -1,0 +1,409 @@
+/*
+ * The reading panel:
+ * 340 px, one scroll. Everything reads the app's tokens, so the panel keeps the app's colours while
+ * the page beside it takes the chosen page colour.
+ */
+.lh-reading {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.lh-panel-title {
+  flex: 1;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.lh-reset {
+  all: unset;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--coral-ink);
+  padding: 4px 2px;
+  border-radius: 6px;
+}
+.lh-reset:hover {
+  text-decoration: underline;
+}
+.lh-reset:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 24px;
+}
+.lh-ps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 72px;
+}
+.lh-rk {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lh-ps + .lh-ps {
+  margin-top: 6px;
+}
+.lh-rk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lh-rk-note {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+/* Typeface tiles */
+.lh-fonts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.lh-fo {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.lh-fo b {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+}
+.lh-fo:hover {
+  background: var(--paper-3);
+}
+.lh-fo:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-fo[aria-pressed='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+  color: var(--coral-ink);
+}
+.lh-fo[aria-pressed='true'] b {
+  color: var(--coral-ink);
+}
+.lh-more {
+  all: unset;
+  align-self: flex-start;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-radius: 6px;
+  padding: 2px 0;
+}
+.lh-more:hover {
+  color: var(--ink);
+}
+.lh-more:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+/* Sliders: a native range so keys and screen readers work. */
+.lh-sl {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.lh-val {
+  font: 12px 'Geist Mono Variable', 'Geist Mono', monospace;
+  color: var(--ink);
+  text-align: right;
+}
+.lh-sl input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.lh-sl input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--coral) var(--pct), var(--paper-3) var(--pct));
+}
+.lh-sl input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--paper-3);
+}
+.lh-sl input[type='range']::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--coral);
+}
+.lh-sl input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line-2), var(--shadow-pill);
+}
+.lh-sl input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line-2), var(--shadow-pill);
+}
+.lh-sl input[type='range']:focus-visible {
+  outline: none;
+}
+.lh-sl input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-sl input[type='range']:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+/* Page colours */
+.lh-sw {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.lh-sw button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.lh-sw button:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-sw button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--coral);
+}
+
+/* Segments */
+.lh-seg2 {
+  display: grid;
+  background: var(--paper-3);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+.lh-sb2 {
+  all: unset;
+  box-sizing: border-box;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.lh-sb2:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lh-sb2:hover:not(:disabled) {
+  color: var(--ink);
+}
+.lh-sb2:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-sb2[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+}
+
+/* Details */
+.lh-prop {
+  display: grid;
+  grid-template-columns: 18px 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: var(--paper-2);
+  font-size: 13px;
+  color: var(--ink);
+}
+.lh-prop svg {
+  color: var(--coral);
+}
+.lh-prop .lb {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.lh-prop span:last-child {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Discussion */
+.lh-cm {
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.lh-cm b {
+  font-weight: 600;
+}
+.lh-cm-pts {
+  color: var(--ink-2);
+}
+.lh-cm-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.lh-cm-text p {
+  margin: 0 0 6px;
+}
+.lh-cm-text a {
+  color: var(--coral-ink);
+  text-decoration: underline;
+}
+.lh-quiet {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lh-thread {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+/* E-ink: flat, outlined, inverted when chosen. */
+html.theme-eink .lh-fo,
+html.theme-eink .lh-prop,
+html.theme-eink .lh-cm {
+  background: transparent;
+  border: 1px solid var(--ink);
+}
+html.theme-eink .lh-fo[aria-pressed='true'],
+html.theme-eink .lh-sb2[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+html.theme-eink .lh-fo[aria-pressed='true'] b {
+  color: var(--paper);
+}
+html.theme-eink .lh-seg2 {
+  background: transparent;
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+html.theme-eink .lh-sw button {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+html.theme-eink .lh-sw button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+html.theme-eink .lh-sl input[type='range']::-webkit-slider-thumb {
+  border: 2px solid var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .lh-sl input[type='range']::-moz-range-thumb {
+  border: 2px solid var(--ink);
+  box-shadow: none;
+}
+
+/* The discussion on its own (opened from Discussion, in the wide panel): the story's title, its source and a link out, then the whole thread at reading size. */
+.lh-discussion[data-thread-first='true'] .lh-rk-row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 14px;
+}
+.lh-thread-title {
+  flex-basis: 100%;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.lh-thread-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--coral-ink);
+  text-decoration: none;
+}
+.lh-thread-open:hover {
+  text-decoration: underline;
+}
+.lh-thread-open:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.lh-thread-full {
+  padding-top: 16px;
+}
+html.theme-eink .lh-thread-open {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Why not every page colour is offered. */
+.lh-pnote {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}

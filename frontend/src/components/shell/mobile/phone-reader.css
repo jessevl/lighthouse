@@ -1,0 +1,10 @@
+/*
+ * The phone reader's leftovers. Its top controls are the shared capsule (components/reader/capsule.css, `.lh-capsule-phone`),
+ * the same one the e-book reader floats.
+ */
+/* A hairline between the rows the bar dropped and the rest of the More list. */
+.lh-lsep {
+  height: 1px;
+  margin: 4px 14px;
+  background: var(--line);
+}

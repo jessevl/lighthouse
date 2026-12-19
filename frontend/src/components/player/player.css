@@ -1,0 +1,1426 @@
+/*
+ * @file player.css
+ * @description The player's look: the band under the stage, the phone capsule, the Now playing view and its phone sheet, and the pieces they share (art tile, round buttons, pills, the scrubber with chapter ticks). Motion is the fade and the lift only. E-ink: two inks, 1.5 px outlines, no shadow, no tint, pictures in grayscale, round buttons become words (their data-words).
+ * Used by: Band, PhoneCapsule, NowPlaying, NowPlayingSheet.
+ */
+
+/* ---------- shared: art tile ---------- */
+.lh-art {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: Literata, Georgia, serif;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper-3);
+}
+.lh-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lh-art-hue > b {
+  position: relative;
+  font-weight: 600;
+}
+.lh-art-hue > .lh-fp {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+}
+.lh-art-story {
+  background: var(--paper-3);
+  border: 1px solid var(--line-2);
+}
+html.theme-eink .lh-art,
+html.theme-eink .lh-art-hue {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-art img {
+  filter: grayscale(1);
+}
+html.theme-eink .lh-art-hue > .lh-fp {
+  display: none;
+}
+
+/* ---------- shared: buttons and pills ---------- */
+.lh-pbtn {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink);
+}
+.lh-pbtn:hover {
+  background: var(--paper-3);
+}
+.lh-pbtn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-pbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lh-pbtn-play {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lh-pbtn-play:hover {
+  background: var(--ink);
+  filter: brightness(1.15);
+}
+.lh-ppill {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 12px/1 Geist, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.lh-ppill:hover {
+  background: var(--paper-2);
+}
+.lh-ppill:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-ppill[aria-pressed='true'] {
+  background: var(--paper-3);
+  border-color: var(--paper-3);
+}
+.lh-ppill-quiet {
+  color: var(--ink-2);
+}
+
+/* ---------- shared: the scrubber ---------- */
+.lh-scrub {
+  flex: 1 1 60px;
+  min-width: 0;
+  display: block;
+  padding: 8px 0;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.lh-scrub-track {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.lh-scrub-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  border-radius: 2px;
+}
+.lh-scrub-tick {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink-3);
+}
+.lh-scrub-tick[data-passed='true'] {
+  background: var(--paper);
+}
+.lh-scrub-thumb {
+  position: absolute;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+.lh-scrub:focus-visible .lh-scrub-thumb {
+  box-shadow: 0 0 0 3px var(--coral-line);
+}
+
+/* ---------- the band ---------- */
+.lh-band {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 8px;
+  height: 58px;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-pill);
+  min-width: 0;
+  color: var(--ink);
+}
+.lh-band-thumb {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.lh-band-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lh-band:not([data-kind='video']) .lh-band-thumb {
+  display: none;
+}
+.lh-band-open {
+  all: unset;
+  box-sizing: border-box;
+  flex: 0 1 230px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.lh-band-open:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+  border-radius: 8px;
+}
+.lh-band-title,
+.lh-band-meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-band-title {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.lh-band-title[data-serif='true'] {
+  font-family: Literata, Georgia, serif;
+}
+.lh-band-meta {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.lh-band-scrub {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lh-band-time {
+  flex: none;
+  width: 44px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lh-band-time-now {
+  color: var(--ink);
+  text-align: right;
+}
+.lh-band-chev {
+  color: var(--ink-2);
+}
+.lh-band-art {
+  all: unset;
+  flex: none;
+  display: inline-flex;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.lh-band-controls {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lh-band-sep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin: 0 2px;
+}
+.lh-band-ends {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.lh-band-end {
+  color: var(--ink-2);
+}
+.lh-band-end:hover {
+  color: var(--ink);
+}
+
+/* The band folded into a pill at the stage's bottom-right corner, above its foot line. */
+.lh-band-mini {
+  position: fixed;
+  right: 22px;
+  bottom: 58px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  animation: lh-fade-in var(--lh-fade) both;
+}
+.lh-band-mini .lh-band-thumb {
+  width: 60px;
+  border-radius: 999px 6px 6px 999px;
+}
+.lh-band-mini-art {
+  all: unset;
+  display: inline-flex;
+  cursor: pointer;
+  border-radius: 9px;
+}
+.lh-band-mini-art .lh-art {
+  border-radius: 999px !important;
+}
+.lh-band-mini-left {
+  all: unset;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding: 0 2px;
+  border-radius: 6px;
+}
+.lh-band-mini-left:hover {
+  color: var(--ink);
+}
+.lh-band-mini-left:focus-visible,
+.lh-band-art:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+html.theme-eink .lh-band-mini {
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: none;
+  animation: none;
+  padding: 0 8px;
+}
+html.theme-eink .lh-band-mini-left {
+  color: var(--ink);
+}
+html.theme-eink .lh-band-sep {
+  background: var(--ink);
+}
+@media (max-width: 1100px) {
+  .lh-band-scrub {
+    display: none;
+  }
+  .lh-band-sep {
+    display: none;
+  }
+  .lh-band-open {
+    flex: 1 1 auto;
+  }
+}
+
+html.theme-eink .lh-band {
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: none;
+  background: var(--paper);
+}
+html.theme-eink .lh-band-meta {
+  color: var(--ink);
+}
+html.theme-eink .lh-band-thumb {
+  filter: grayscale(1);
+  border: 1.5px solid var(--ink);
+}
+
+/* E-ink words in place of round buttons. */
+.lh-pbtn-word,
+html.theme-eink .lh-pbtn[data-words] {
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 12.5px/1 Geist, sans-serif;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+html.theme-eink .lh-pbtn[data-words] > svg {
+  display: none;
+}
+html.theme-eink .lh-pbtn[data-words]::after {
+  content: attr(data-words);
+}
+html.theme-eink .lh-pbtn-play {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-pbtn:hover,
+html.theme-eink .lh-ppill:hover {
+  background: var(--paper);
+}
+html.theme-eink .lh-ppill {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ppill[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+html.theme-eink .lh-scrub-track {
+  background: var(--ink-3);
+}
+html.theme-eink .lh-scrub-tick {
+  background: var(--paper);
+}
+
+/* ---------- the phone capsule ---------- */
+/* The strip rides above the phone tab bar (66 px high, 22 px above the bottom edge). */
+[data-capsule-slot] {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(22px + 66px + 8px);
+  z-index: 25;
+  pointer-events: none;
+}
+[data-capsule-slot] > * {
+  pointer-events: auto;
+}
+html[data-phone-reader='open'] [data-capsule-slot] {
+  display: none;
+}
+.lh-pcap {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 8px;
+  height: 56px;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-pill);
+  min-width: 0;
+  color: var(--ink);
+  /* The capsule is fixed: every swipe on it is a gesture (up, down, sideways), none scrolls the page. */
+  touch-action: none;
+  overflow: hidden;
+}
+.lh-pcap .lh-band-open {
+  flex: 1 1 auto;
+}
+.lh-pcap .lh-band-title {
+  font-size: 12.5px;
+}
+.lh-pcap-close {
+  color: var(--ink-2);
+  width: 32px;
+  height: 32px;
+}
+.lh-pcap-line {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.lh-pcap-line > i {
+  display: block;
+  height: 2px;
+  background: var(--ink);
+}
+html.theme-eink .lh-pcap {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  border-radius: 10px;
+}
+html.theme-eink .lh-pcap-line {
+  background: var(--ink-3);
+}
+
+/* ---------- Now playing (desktop view) ---------- */
+.lh-np {
+  --np-pad: 22px;
+}
+.lh-np-body {
+  flex: 1;
+  min-height: 0;
+  padding-top: var(--under-bar, 0px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+}
+.lh-np-left {
+  padding: var(--np-pad) var(--np-pad) 16px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.lh-np-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.lh-np-head-big {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.lh-np-head-big > .lh-art {
+  box-shadow: var(--shadow-pill);
+}
+html.theme-eink .lh-np-head-big > .lh-art {
+  box-shadow: none;
+}
+.lh-np-head-big .lh-np-title {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.lh-np-title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+  margin: 0;
+}
+.lh-np-sub {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.lh-np-scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.lh-np-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lh-np-times > :first-child {
+  color: var(--ink);
+}
+.lh-np-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.lh-np-controls .lh-pbtn-play {
+  width: 52px;
+  height: 52px;
+}
+/* E-ink words are wider than the round buttons: five of them do not fit the 330 px column on one line (Previous and Next were clipped), so they close up and wrap. */
+html.theme-eink .lh-np-controls {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html.theme-eink .lh-np-controls .lh-pbtn[data-words]:not(.lh-pbtn-play) {
+  padding: 0 7px;
+}
+.lh-np-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: relative;
+}
+.lh-np-kicker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 0 10px 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.lh-np-kicker > span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.lh-np-chapters,
+.lh-np-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 4px;
+}
+.lh-np-chapter {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+  width: 100%;
+}
+.lh-np-chapter > :first-child {
+  width: 44px;
+  flex: none;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lh-np-chapter > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-np-chapter:hover {
+  background: var(--paper-2);
+}
+.lh-np-chapter:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-np-chapter[data-done='true'] {
+  color: var(--ink-2);
+}
+.lh-np-chapter[data-on='true'] {
+  background: var(--coral-soft);
+  outline: 1px solid var(--coral-line);
+  font-weight: 600;
+}
+.lh-np-chapter[data-on='true'] > :first-child {
+  color: var(--coral-ink);
+}
+.lh-np-right {
+  padding: 26px 44px 16px 40px;
+  min-height: 0;
+  overflow-y: auto;
+  /* Flex in both tabs: switching a scroller to flex and overflow hidden in one step made Chrome report the whole column as shifted (CLS 0.30) on the Transcript tab. */
+  display: flex;
+  flex-direction: column;
+}
+.lh-np-right > * {
+  flex: none;
+}
+.lh-np-notes,
+.lh-np-text {
+  font-family: Literata, Georgia, serif;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--ink);
+  max-width: 62ch;
+}
+.lh-np-notes a {
+  color: var(--coral-ink);
+}
+.lh-np-notes img {
+  max-width: 100%;
+  height: auto;
+}
+.lh-np-notes p,
+.lh-np-notes ul,
+.lh-np-notes ol {
+  margin: 0 0 0.8em;
+}
+.lh-np-notes > :last-child {
+  margin-bottom: 0;
+}
+.lh-np-notes h1,
+.lh-np-notes h2,
+.lh-np-notes h3,
+.lh-np-notes h4 {
+  font-size: 1em;
+  font-weight: 600;
+  margin: 1.2em 0 0.4em;
+}
+/* A publisher's rule is a quiet pause, not a black bar. */
+.lh-np-notes hr {
+  border: 0;
+  height: 1px;
+  width: 48px;
+  margin: 1.4em 0;
+  background: var(--line-2);
+}
+html.theme-eink .lh-np-notes hr {
+  background: var(--ink);
+}
+.lh-ts {
+  all: unset;
+  cursor: pointer;
+  color: var(--coral-ink);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lh-ts:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+  border-radius: 3px;
+}
+.lh-np-empty {
+  color: var(--ink-2);
+  font-size: 13px;
+  margin: 0;
+}
+.lh-np-passage {
+  margin: 0 0 0.8em;
+  cursor: default;
+}
+.lh-np-passage[data-playable='true'] {
+  cursor: pointer;
+}
+.lh-np-passage[data-state='past'] {
+  color: var(--ink-2);
+}
+.lh-np-passage[data-state='lit'] {
+  background: color-mix(in srgb, var(--coral) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 16%, transparent);
+  border-radius: 3px;
+}
+.lh-np-voice {
+  position: relative;
+  display: inline-flex;
+}
+.lh-np-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  min-width: 190px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  box-shadow: var(--shadow-float);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+}
+.lh-np-menu button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lh-np-menu button:hover,
+.lh-np-menu button:focus-visible {
+  background: var(--paper-2);
+}
+.lh-np-menu button[aria-checked='true'] {
+  color: var(--coral-ink);
+  font-weight: 600;
+}
+.lh-np-foot-bars {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  min-width: 0;
+}
+.lh-np-foot-bars > i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink-3);
+}
+.lh-np-foot-bars > i[data-passed='true'] {
+  background: var(--ink-2);
+}
+.lh-np-foot-bars > i[data-on='true'] {
+  background: var(--ink);
+}
+
+html.theme-eink .lh-np-left {
+  border-right: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-np-chapter[data-on='true'] {
+  background: var(--paper);
+  outline: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-np-chapter[data-on='true'] > :first-child {
+  color: var(--ink);
+}
+html.theme-eink .lh-np-passage[data-state='lit'] {
+  background: none;
+  box-shadow: none;
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+html.theme-eink .lh-np-passage[data-state='past'] {
+  color: var(--ink-3);
+}
+html.theme-eink .lh-np-menu {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-np-foot-bars > i {
+  background: var(--ink-3);
+}
+html.theme-eink .lh-np-foot-bars > i[data-passed='true'],
+html.theme-eink .lh-np-foot-bars > i[data-on='true'] {
+  background: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .lh-np-body {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .lh-np-right {
+    padding: 22px 24px 16px;
+  }
+}
+
+/* ---------- Now playing (phone sheet) ---------- */
+.lh-sheet-np {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 22px calc(18px + env(safe-area-inset-bottom, 0px));
+  color: var(--ink);
+}
+.lh-sheet-np .lh-np-head {
+  flex-direction: column;
+  text-align: center;
+  gap: 3px;
+}
+.lh-sheet-np .lh-np-head-text {
+  display: contents;
+}
+.lh-sheet-np .lh-np-head[data-compact] {
+  flex-direction: row;
+  align-self: stretch;
+  text-align: left;
+  gap: 12px;
+}
+.lh-sheet-np .lh-np-head[data-compact] .lh-np-head-text {
+  display: block;
+  min-width: 0;
+}
+.lh-sheet-np .lh-np-head[data-compact] .lh-np-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.lh-sheet-np .lh-np-head[data-compact] .lh-np-sub {
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-sheet-np:has(.lh-np-head[data-compact]) {
+  gap: 10px;
+}
+.lh-sheet-np-scrub {
+  width: 100%;
+}
+.lh-sheet-np .lh-np-controls {
+  gap: 22px;
+}
+.lh-sheet-np .lh-np-controls .lh-pbtn-play {
+  width: 62px;
+  height: 62px;
+}
+.lh-sheet-np-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+.lh-sheet-np-panel {
+  align-self: stretch;
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+  margin: 4px -22px calc(-18px - env(safe-area-inset-bottom, 0px));
+  padding: 14px 22px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.lh-sheet-np-panel .lh-np-notes,
+.lh-sheet-np-panel .lh-np-text {
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+html.theme-eink .lh-sheet-np-panel {
+  background: var(--paper);
+  border-top: 1.5px solid var(--ink);
+}
+
+/* ── The floating window (FloatPlayer) ──
+   A 16:9 window in a corner of the window, above the stage and under everything that floats (the floating pane is
+   30). The YouTube player (VideoHost, z-index 19) lies under it, over its slot, so the window itself is transparent:
+   its shadow and edge frame the video, and its controls sit on scrims at the top and the foot. The top corners sit
+   under the docked bar's height, so the bar's tools stay reachable. */
+.lh-float {
+  position: fixed;
+  z-index: 20;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  box-shadow: var(--shadow-float), 0 0 0 1px var(--line);
+  transition: transform 220ms var(--spring);
+  animation: lh-fade-in var(--lh-fade) both;
+  touch-action: none;
+}
+.lh-float[data-corner='br'] { right: 20px; bottom: 20px; }
+.lh-float[data-corner='bl'] { left: 84px; bottom: 20px; }
+.lh-float[data-corner='tr'] { right: 20px; top: calc(var(--bar-height) + 20px); }
+.lh-float[data-corner='tl'] { left: 84px; top: calc(var(--bar-height) + 20px); }
+.lh-float[data-dragging='true'] {
+  transition: none;
+  cursor: grabbing;
+  box-shadow: var(--shadow-lift);
+}
+.lh-float-slot {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.lh-float-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lh-float-ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ed-on-pic);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity var(--lh-fade);
+}
+.lh-float:hover .lh-float-ui,
+.lh-float:focus-within .lh-float-ui,
+.lh-float[data-playing='false'] .lh-float-ui,
+.lh-float[data-dragging='true'] .lh-float-ui {
+  opacity: 1;
+}
+.lh-float-top,
+.lh-float-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+/* The screen is black in every theme, as on the video page (watch.css): the scrims are that black, faded. */
+.lh-float-top {
+  background: linear-gradient(to bottom, color-mix(in srgb, black 55%, transparent), transparent);
+}
+.lh-float-foot {
+  background: linear-gradient(to top, color-mix(in srgb, black 60%, transparent), transparent);
+}
+.lh-float-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lh-float-ends {
+  display: inline-flex;
+  gap: 2px;
+}
+.lh-float-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: inherit;
+}
+.lh-float-btn:hover,
+.lh-float-btn:focus-visible {
+  background: color-mix(in srgb, var(--ed-on-pic) 18%, transparent);
+}
+.lh-float-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-float-mid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.lh-float-mid .lh-pbtn {
+  color: var(--ed-on-pic);
+}
+.lh-float-mid .lh-pbtn-play {
+  background: color-mix(in srgb, var(--ed-on-pic) 92%, transparent);
+  color: var(--ink);
+}
+.lh-float-foot .lh-scrub,
+.lh-float-foot > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.lh-float-left {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the speed and sleep menus (PillMenu) ---------- */
+.lh-pmenu {
+  position: fixed;
+  z-index: 320;
+  box-sizing: border-box;
+  width: 288px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  animation: lh-rise-in 0.18s var(--spring);
+}
+.lh-pmenu-sheet .lh-pmenu-title {
+  display: none;
+}
+.lh-pmenu-sheet {
+  position: static;
+  width: auto;
+  max-height: none;
+  padding: 4px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  box-shadow: none;
+  animation: none;
+}
+.lh-pmenu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lh-pmenu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 2px 6px 0;
+}
+.lh-pmenu-title {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.lh-pmenu-value {
+  font-family: Literata, Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* In the phone sheet the heading, the big figure, the presets, the switch labels and the footnote share one left edge (the sheet's 16 px padding). */
+.lh-pmenu-sheet .lh-pmenu-head,
+.lh-pmenu-sheet .lh-pmenu-foot {
+  padding-left: 0;
+  padding-right: 0;
+}
+.lh-pmenu-sheet .lh-pmenu-switchrow {
+  padding-left: 0;
+  padding-right: 0;
+}
+.lh-pmenu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.lh-pmenu-step,
+.lh-pmenu-seg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lh-pmenu-seg .lh-pchip {
+  flex: 1;
+}
+.lh-pmenu-note {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.lh-pmenu-foot {
+  text-align: left;
+  padding: 0 6px;
+}
+.lh-pmenu-sep {
+  height: 1px;
+  margin: 2px 0;
+  background: var(--line-2);
+}
+.lh-pchip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.lh-pchip:hover {
+  background: var(--paper-2);
+}
+.lh-pchip:focus-visible,
+.lh-pmenu-row:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-pchip[aria-pressed='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+  color: var(--ink);
+}
+.lh-pchip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lh-pchip-icon {
+  width: 36px;
+  padding: 0;
+}
+.lh-pmenu-row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lh-pmenu-row:hover {
+  background: var(--paper-2);
+}
+.lh-pmenu-row[role='menuitemradio'][aria-checked='true'] {
+  color: var(--coral);
+}
+.lh-pmenu-row:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lh-pmenu-state {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.lh-pmenu-row[role='switch'][aria-checked='true'] .lh-pmenu-state {
+  color: var(--coral);
+}
+html.theme-eink .lh-pmenu {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  animation: none;
+}
+html.theme-eink .lh-pchip {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-pchip[aria-pressed='true'],
+html.theme-eink .lh-pmenu-row[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+html.theme-eink .lh-pmenu-row[role='switch'][aria-checked='true'] .lh-pmenu-state {
+  color: var(--paper);
+}
+html.theme-eink .lh-pmenu-row:hover,
+html.theme-eink .lh-pchip:hover {
+  background: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-pmenu {
+    animation: none;
+  }
+}
+
+/* ---------- the transcript (TranscriptPanel) ---------- */
+.lh-np-tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+/* On the desktop the tabs stay at the head of the scrolling right column (it has 26px of padding above). */
+.lh-np-right > .lh-np-tabs {
+  position: sticky;
+  top: -26px;
+  z-index: 2;
+  margin: -26px -44px 14px -40px;
+  padding: 26px 44px 10px 40px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.lh-sheet-np > .lh-np-tabs {
+  margin: 4px 0 10px;
+}
+.lh-np-right[data-tab='transcript'] {
+  overflow: hidden;
+}
+.lh-np-right[data-tab='transcript'] > .lh-xt {
+  flex: 1;
+}
+.lh-sheet-np-panel .lh-xt {
+  height: min(52vh, 420px);
+}
+.lh-xt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+.lh-xt-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink-2);
+}
+.lh-xt-search input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.lh-xt-search:focus-within {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-xt-count {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lh-xt-nav {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lh-xt-nav:hover {
+  background: var(--paper-2);
+}
+.lh-xt-nav:focus-visible,
+.lh-xt-line:focus-visible,
+.lh-xt-follow:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-xt-lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  position: relative;
+}
+.lh-xt-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+}
+.lh-xt-speaker {
+  margin: 12px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.lh-xt-line {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-family: Literata, Georgia, serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lh-xt-plain {
+  cursor: default;
+}
+button.lh-xt-line:hover {
+  background: var(--paper-2);
+}
+.lh-xt-time {
+  flex: none;
+  width: 48px;
+  padding-top: 3px;
+  font-family: Geist, sans-serif;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.lh-xt-line[data-on='true'] {
+  background: var(--coral-soft);
+  color: var(--ink);
+}
+.lh-xt-line[data-on='true'] .lh-xt-time {
+  color: var(--coral-ink);
+}
+.lh-xt-line[data-hit='true'] .lh-xt-text {
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-underline-offset: 3px;
+}
+.lh-xt-line[data-focus='true'] {
+  outline: 2px solid var(--coral-line);
+  outline-offset: -2px;
+  color: var(--ink);
+}
+.lh-xt-follow {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--paper);
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--shadow-float);
+}
+.lh-xt-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 6px;
+}
+.lh-xt-skel i {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--paper-3);
+}
+html.theme-eink .lh-xt-search {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-xt-line[data-on='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-xt-line[data-on='true'] .lh-xt-time {
+  color: var(--paper);
+}
+html.theme-eink .lh-xt-line[data-focus='true'] {
+  outline: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-xt-line[data-hit='true'] .lh-xt-text {
+  text-decoration-color: var(--ink);
+}
+html.theme-eink .lh-xt-follow {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+html.theme-eink button.lh-xt-line:hover,
+html.theme-eink .lh-xt-nav:hover {
+  background: var(--paper);
+}
+html.theme-eink .lh-xt-skel i {
+  background: var(--ink-3);
+}
+/* The lines of a long transcript that are not built yet: only their height, so the scrollbar and the position stay true. */
+.lh-xt-gap {
+  flex: none;
+  pointer-events: none;
+}
+/* Trim silence and Voice boost in the speed sheet: label and hint on the left, the switch on the right. */
+.lh-pmenu-switchrow {
+  cursor: pointer;
+  min-height: 48px;
+}
+.lh-pmenu-switchtext {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.lh-pmenu-switchtext .lh-pmenu-note {
+  margin: 0;
+  padding: 0;
+}

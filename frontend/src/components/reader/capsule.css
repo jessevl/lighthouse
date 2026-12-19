@@ -1,0 +1,171 @@
+/*
+ * @file capsule.css
+ * @description The floating capsule over the EPUB full view: 46 px high, 1 px outline, glass. The desktop article reader does not float one; the phone article reader floats the same capsule across its top (`.lh-capsule-phone`, glass from `--chrome-glass`). This file serves the EPUB and PDF chrome, the phone story bar and their `.qb` buttons; it is loaded by StoryBar.tsx.
+ */
+.lh-capsule {
+  --sb-ink: var(--ink-2);
+  --sb-ink-hot: var(--ink);
+  --sb-hover: var(--paper-3);
+  --sb-line: var(--line-2);
+  --sb-pill: var(--paper-3);
+  position: absolute;
+  left: 50%;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  z-index: 50;
+  height: 46px;
+  max-width: calc(100% - 16px);
+  padding: 0 6px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--cap-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-pill);
+  transition: opacity var(--lh-fade);
+}
+.lh-capsule[data-dark='true'] {
+  --sb-ink: #cfc8c0;
+  --sb-ink-hot: #ffffff;
+  --sb-hover: rgba(255, 255, 255, 0.1);
+  --sb-line: rgba(255, 255, 255, 0.16);
+  --sb-pill: rgba(255, 255, 255, 0.08);
+  --sb-pressed: var(--coral-line);
+  background: var(--cap-bg-dark);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+/* The EPUB capsule is a plain div: it lays its own buttons out. */
+.lh-capsule {
+  --sb-pressed: var(--coral-ink);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+/* The buttons of the EPUB capsule (the story bar's own are `.lh-sbtn`): 34 px pills, a label allowed. */
+.lh-capsule .qb {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--sb-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.lh-capsule .qb:hover,
+.lh-capsule .qb:focus-visible {
+  background: var(--sb-hover);
+  color: var(--sb-ink-hot);
+}
+.lh-capsule .qb:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-capsule .qb[aria-pressed='true'] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  color: var(--sb-pressed);
+}
+.lh-capsule .qb:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lh-capsule .vs {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--sb-line);
+}
+/* A spinner for a button that is busy (saving offline, scanning): no icon library. */
+.lh-spin {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: lh-spin 0.8s linear infinite;
+}
+@keyframes lh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-spin {
+    animation-duration: 2.4s;
+  }
+}
+/* Hidden: gone for the pointer and the tab key as well, once the fade is done. */
+.lh-capsule[data-visible='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--lh-fade), visibility 0s var(--lh-fade);
+}
+
+/* The phone article reader's capsule: the e-book capsule's size and glass, on the theme's paper; buttons 38 px (seven fit a 360 px phone). */
+.lh-capsule-phone {
+  height: 46px;
+  padding: 0 4px;
+  background: var(--chrome-glass);
+  pointer-events: auto;
+}
+.lh-capsule-phone .qb {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+}
+.lh-capsule-phone .lh-cap-pn {
+  display: contents;
+}
+.lh-capsule-phone .lh-cap-aa {
+  font: 600 15px Literata, Georgia, serif;
+}
+
+html.theme-eink .lh-capsule {
+  --sb-ink: #000;
+  --sb-ink-hot: #000;
+  --sb-line: #000;
+  background: #fff;
+  border: 1.5px solid #000;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transition: none;
+}
+html.theme-eink .lh-capsule[data-visible='false'] {
+  transition: none;
+}
+html.theme-eink .lh-capsule .qb {
+  color: #000;
+}
+html.theme-eink .lh-capsule .qb:hover {
+  background: #ededed;
+  color: #000;
+}
+html.theme-eink .lh-capsule .qb[aria-pressed='true'],
+html.theme-eink .lh-capsule .qb[aria-pressed='true']:hover {
+  background: #000;
+  color: #fff;
+  box-shadow: none;
+}
+html.theme-eink .lh-capsule .vs {
+  background: #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-capsule,
+  .lh-capsule[data-visible='false'] {
+    transition: none;
+  }
+}

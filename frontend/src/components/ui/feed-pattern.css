@@ -1,0 +1,25 @@
+/* A feed's generated cover (FeedPattern). It fills its parent. The e-ink drawing (1 px ink outlines, no fills) replaces the colour one under html.theme-eink; dark softens the colour one. */
+.lh-fp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+.lh-fp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lh-fp .lh-fp-eink {
+  display: none;
+}
+html.dark .lh-fp .lh-fp-color {
+  opacity: 0.85;
+}
+html.theme-eink .lh-fp .lh-fp-color {
+  display: none;
+}
+html.theme-eink .lh-fp .lh-fp-eink {
+  display: block;
+}

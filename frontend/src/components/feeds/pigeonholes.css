@@ -1,0 +1,76 @@
+/**
+ * @file pigeonholes.css
+ * @description The pigeonholes band above Manage feeds' table: the cabinet at the left (4:3, at most 360 px wide) and a plain legend at the right. Tokens only; the folder's dot takes its own hue. E-ink: the picture is grey (the canvas is grayscale) and the dots are black rings.
+ * Used by: PigeonholeBand.
+ */
+.lh-ph-wrap {
+  min-width: 0;
+}
+.lh-ph {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 14px 24px 10px;
+}
+.lh-ph-picture {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+html.theme-eink .lh-ph-picture {
+  filter: grayscale(1);
+}
+.lh-ph-legend {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink);
+}
+.lh-ph-legend b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lh-ph-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 20px;
+}
+.lh-ph-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  grid-template-areas: 'dot name' '. count';
+  column-gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.lh-ph-legend li i {
+  grid-area: dot;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.lh-ph-legend li span {
+  grid-area: name;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-ph-legend li em {
+  grid-area: count;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.lh-ph-legend p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+html.theme-eink .lh-ph-legend li i {
+  background: transparent !important;
+  border: 1.5px solid #000;
+}

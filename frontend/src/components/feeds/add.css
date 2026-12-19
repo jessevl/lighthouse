@@ -1,0 +1,468 @@
+/* The Add dialog's preview: candidate card, checklist rows, find results, media options. Tokens only. */
+
+.lh-ad-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  color: var(--paper);
+  background: var(--ink-2);
+  font: 600 18px/1 Literata, Georgia, serif;
+  overflow: hidden;
+}
+.lh-ad-art.lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+.lh-ad-art.sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.lh-ad-art.round {
+  border-radius: 50%;
+}
+.lh-ad-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+.lh-ad-card-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lh-ad-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lh-ad-title {
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lh-ad-desc,
+.lh-ad-facts,
+.lh-ad-note,
+.lh-ad-lead {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.lh-ad-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-ad-note {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.lh-ad-kind,
+.lh-ad-following {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  flex: none;
+}
+.lh-ad-kind.a,
+.lh-ad-following {
+  background: var(--paper-3);
+  color: var(--ink-2);
+}
+.lh-ad-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lh-ad-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.lh-ad-check input,
+.lh-ad-row input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: var(--coral);
+  cursor: pointer;
+}
+.lh-ad-check b,
+.lh-ad-row-text b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.lh-ad-check small,
+.lh-ad-row-text small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lh-ad-row,
+.lh-ad-res {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  list-style: none;
+}
+.lh-ad-row {
+  cursor: pointer;
+}
+.lh-ad-row:hover {
+  background: var(--paper-2);
+}
+.lh-ad-row[data-checked='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+}
+.lh-ad-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.lh-ad-results {
+  margin: 0;
+  padding: 0;
+}
+.lh-ad-lead {
+  padding: 2px 2px 4px;
+}
+.lh-ad-back {
+  all: unset;
+  box-sizing: border-box;
+  align-self: flex-start;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 4px 2px;
+  border-radius: 6px;
+}
+.lh-ad-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lh-ad-card-skel i {
+  display: block;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 6px;
+  background: var(--paper-3);
+}
+.lh-ad-card-skel .lh-ad-art {
+  background: var(--paper-3);
+  min-height: 72px;
+}
+html.theme-eink .lh-ad-card-skel i,
+html.theme-eink .lh-ad-card-skel .lh-ad-art {
+  background: transparent;
+  border: 1.5px solid var(--ink-3);
+}
+.lh-ad-back:hover,
+.lh-ad-back:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.lh-ad-check input:focus-visible,
+.lh-ad-row input:focus-visible,
+.lh-ad-back:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+}
+
+/* ---------- e-ink: two inks, 1.5px outlines, grayscale pictures, no tint ---------- */
+html.theme-eink .lh-ad-card,
+html.theme-eink .lh-ad-row,
+html.theme-eink .lh-ad-res {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .lh-ad-row:hover {
+  background: transparent;
+}
+html.theme-eink .lh-ad-row[data-checked='true'] {
+  background: transparent;
+  border-color: var(--ink);
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+html.theme-eink .lh-ad-art {
+  background: transparent;
+  color: var(--ink);
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+  filter: grayscale(1);
+}
+html.theme-eink .lh-ad-kind,
+html.theme-eink .lh-ad-following {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ad-kind.a,
+html.theme-eink .lh-ad-following {
+  border-color: var(--ink-2);
+  color: var(--ink-2);
+}
+html.theme-eink .lh-ad-note {
+  background: transparent;
+  border: 1.5px solid var(--ink-2);
+}
+html.theme-eink .lh-ad-check input,
+html.theme-eink .lh-ad-row input {
+  accent-color: var(--ink);
+}
+html.theme-eink .lh-ad-desc,
+html.theme-eink .lh-ad-facts,
+html.theme-eink .lh-ad-check small,
+html.theme-eink .lh-ad-row-text small {
+  color: var(--ink-2);
+}
+html.theme-eink .lh-ad-back:hover,
+html.theme-eink .lh-ad-back:focus-visible {
+  text-decoration: underline;
+}
+
+/* ---------- Ways in: clay cards that choose what to add ---------- */
+.lh-ways {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  /* room for the focus ring and the pressed card's outline */
+  padding: 3px 3px 6px;
+  flex: none;
+}
+/* A row that runs past the dialog fades at the edge that has more, and shows an arrow where a pointer can click it; a phone swipes. */
+.lh-ways-wrap {
+  position: relative;
+  flex: none;
+  margin: -3px -3px 0;
+}
+.lh-ways-wrap[data-more-right] > .lh-ways {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.lh-ways-wrap[data-more-left] > .lh-ways {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+}
+.lh-ways-wrap[data-more-left][data-more-right] > .lh-ways {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+.lh-ways-arrow {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  display: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+  cursor: pointer;
+}
+.lh-ways-arrow[data-side='left'] {
+  left: -6px;
+}
+.lh-ways-arrow[data-side='right'] {
+  right: -6px;
+}
+.lh-ways-arrow:hover {
+  background: var(--paper-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lh-ways-arrow {
+    display: grid;
+  }
+}
+html.theme-eink .lh-ways-wrap > .lh-ways {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.theme-eink .lh-ways-arrow {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+.lh-way {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  scroll-snap-align: start;
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+.lh-way:hover {
+  background: var(--paper-2);
+}
+.lh-way[aria-pressed='true'] {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 1px var(--coral);
+}
+.lh-way:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-way-pic {
+  display: block;
+  height: 112px;
+}
+.lh-way b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.lh-way-line {
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+@media (max-width: 560px) {
+  .lh-way {
+    width: 148px;
+  }
+  .lh-way-pic {
+    height: 72px;
+  }
+}
+html.theme-eink .lh-way {
+  background: transparent;
+  border: 1.5px solid var(--ink-2);
+}
+html.theme-eink .lh-way[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+html.theme-eink .lh-way:focus-visible {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+html.theme-eink .lh-way-line {
+  color: var(--ink-2);
+}
+
+/* ---------- Browse: the charts under Find a show ---------- */
+.lh-ad-browse {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lh-ad-browse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lh-ad-browse-bar select {
+  height: 32px;
+  max-width: 55%;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.lh-ad-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.lh-ad-chip {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lh-ad-chip:hover {
+  background: var(--paper-2);
+}
+.lh-ad-chip:focus-visible,
+.lh-ad-browse-bar select:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+}
+.lh-ad-chip[aria-pressed='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+}
+.lh-ad-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lh-ad-skel i {
+  display: block;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--paper-2);
+}
+html.theme-eink .lh-ad-chip,
+html.theme-eink .lh-ad-browse-bar select {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ad-chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-ad-chip:hover {
+  background: transparent;
+}
+html.theme-eink .lh-ad-skel i {
+  background: transparent;
+  border: 1.5px solid var(--ink-3);
+}

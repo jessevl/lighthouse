@@ -1,0 +1,494 @@
+/**
+ * E-ink theme, layered on Drift's tokens.
+ * Two inks: black and one 60% grey for hairlines. No shadows, blur, tints or
+ * motion. Selection inverts (black fill, white text). Cards are 1.5px outlines.
+ *
+ * Frameer's semantic aliases (--color-*) are var() references to the base
+ * tokens declared on :root, so overriding the base tokens on <html> cascades.
+ * Only aliases with literal values or color-mix() are restated below.
+ */
+
+html.theme-eink {
+  color-scheme: light;
+
+  --canvas: #fff;
+  --paper: #fff;
+  --paper-2: #fff;
+  --paper-3: #fff;
+
+  --ink: #000;
+  --ink-2: #9a9a9a;
+  --ink-3: #9a9a9a;
+
+  --line: #000;
+  --line-2: #000;
+  --hover: #ededed;
+  --active: #d8d8d8;
+
+  --coral: #000;
+  --coral-strong: #000;
+  --coral-ink: #000;
+  --coral-soft: #000;
+  --coral-line: #000;
+
+  --scrim: rgba(0, 0, 0, 0.55);
+  --glass: #fff;
+  --bar: #fff;
+  /* Frameer's one floating material (docked bar, phone header and tab bar, pills) blurs what passes under it: e-ink has no blur. */
+  --float-blur: none;
+
+  --shadow-card: none;
+  --shadow-pill: none;
+  --shadow-float: none;
+  --shadow-fab: none;
+
+  /* Selected and current nav items are black fill, white text */
+  --color-nav-item-text-active: #fff;
+  --color-nav-item-border-active: #000;
+  /* Tinted fills used behind coloured text stay light so the text reads */
+  --color-accent-muted: var(--hover);
+  --color-accent-subtle: var(--hover);
+  --color-text-secondary: var(--ink);
+  --color-text-tertiary: var(--ink-2);
+
+  /* Aliases that carry colour-mix() or literal values */
+  --color-accent-glow: none;
+  --color-interactive-shadow: none;
+  --color-shadow-accent-sm: none;
+  --color-shadow-accent-md: none;
+  --color-shadow-accent-lg: none;
+  --color-shadow-accent-glow: none;
+  --color-shadow-accent-ring: none;
+  --color-fab-glow: none;
+  --color-button-primary-bg-hover: #1a1a1a;
+  --color-control-checked-fg: #fff;
+}
+
+/* Inverted variant */
+html.dark.theme-eink {
+  color-scheme: dark;
+
+  --canvas: #000;
+  --paper: #000;
+  --paper-2: #000;
+  --paper-3: #000;
+
+  --ink: #fff;
+  --ink-2: #9a9a9a;
+  --ink-3: #9a9a9a;
+
+  --line: #fff;
+  --line-2: #fff;
+  --hover: #141414;
+  --active: #232323;
+
+  --coral: #fff;
+  --coral-strong: #fff;
+  --coral-ink: #fff;
+  --coral-soft: #fff;
+  --coral-line: #fff;
+
+  --scrim: rgba(255, 255, 255, 0.18);
+  --glass: #000;
+  --bar: #000;
+
+  --color-nav-item-text-active: #000;
+  --color-nav-item-border-active: #fff;
+  --color-button-primary-bg-hover: #f0f0f0;
+  --color-control-checked-fg: #000;
+}
+
+/* Cards: 1.5px outline instead of a shadow */
+html.theme-eink .lh-card,
+html.theme-eink .paper-surface {
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+  background-image: none;
+}
+
+/* Frameer drift dropped these e-ink overrides, the app still uses the classes */
+html.theme-eink .glass-item,
+html.theme-eink .glass-item-subtle,
+html.theme-eink .glass-item-subtle:hover,
+html.theme-eink .glass-panel,
+html.theme-eink .glass-panel-nav,
+html.theme-eink .glass-toolbar,
+html.theme-eink .glass,
+html.theme-eink .glass-subtle,
+html.theme-eink .glass-heavy,
+html.theme-eink .paper-surface,
+html.theme-eink .card-hover:hover {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+html.theme-eink .glass-item,
+html.theme-eink .glass-panel,
+html.theme-eink .glass-panel-nav,
+html.theme-eink .glass-toolbar,
+html.theme-eink .glass-item-subtle {
+  background: var(--color-surface-primary) !important;
+  border: 1px solid var(--color-border-default) !important;
+}
+
+html.theme-eink .glass-item {
+  background: var(--color-surface-active) !important;
+}
+
+html.theme-eink .glass-item-subtle:hover,
+html.theme-eink .glass-panel-nav button:hover,
+html.theme-eink .glass-panel button:hover {
+  background: var(--color-surface-hover) !important;
+  border-color: var(--color-border-default) !important;
+}
+
+html.theme-eink .card-hover,
+html.theme-eink .card-hover:hover {
+  transform: none !important;
+}
+
+/* No motion or blur anywhere */
+html.theme-eink *,
+html.theme-eink *::before,
+html.theme-eink *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ==== Rules carried over from index.css ==== */
+
+html.theme-eink * {
+  text-shadow: none !important;
+}
+
+html.theme-eink [class*="shadow"] {
+  box-shadow: none !important;
+}
+
+html.theme-eink [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.theme-eink .reader-overlay-surface {
+  background: var(--color-surface-primary) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+html.theme-eink .reader-overlay-surface:hover {
+  background: var(--color-surface-hover) !important;
+}
+
+html.theme-eink .eink-shell-surface {
+  background: var(--color-surface-primary) !important;
+  border-color: var(--color-border-default) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+html.theme-eink .eink-shell-surface-secondary {
+  background: var(--color-surface-secondary) !important;
+  border-color: var(--color-border-default) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+html.theme-eink .eink-modal-backdrop {
+  background: #ffffff !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.dark.theme-eink .eink-modal-backdrop {
+  background: #000000 !important;
+}
+
+html.theme-eink .animate-fade-in,
+html.theme-eink .animate-scale-in,
+html.theme-eink .animate-popover-in,
+html.theme-eink .animate-slide-down,
+html.theme-eink .animate-slide-in-right,
+html.theme-eink .animate-slide-up,
+html.theme-eink .animate-slide-up-full,
+html.theme-eink .animate-player-enter,
+html.theme-eink .animate-backdrop-in {
+  animation: none !important;
+}
+
+html.theme-eink .eink-modal-container,
+html.theme-eink .eink-modal-backdrop,
+html.theme-eink .eink-modal-surface,
+html.theme-eink .eink-modal-surface-secondary {
+  transition: none !important;
+}
+
+html.theme-eink .eink-modal-container,
+html.theme-eink .eink-modal-surface,
+html.theme-eink .eink-modal-surface-secondary {
+  transform: none !important;
+}
+
+html.theme-eink .eink-modal-surface,
+html.theme-eink .eink-modal-surface-secondary {
+  border: 1px solid var(--color-border-default) !important;
+}
+
+html.theme-eink .eink-header-button:hover {
+  background: var(--color-surface-hover) !important;
+}
+
+html.theme-eink .eink-media-overlay-hover {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.theme-eink .group:hover .eink-media-overlay-hover,
+html.theme-eink .group\/thumb:hover .eink-media-overlay-hover {
+  background: var(--color-surface-inverse) !important;
+}
+
+html.theme-eink .eink-media-chip,
+html.theme-eink .eink-media-badge,
+html.theme-eink .eink-media-action,
+html.theme-eink .eink-media-menu {
+  background: var(--color-surface-inverse) !important;
+  color: var(--color-text-inverse) !important;
+  border: 1px solid var(--color-border-default) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html.theme-eink .eink-media-action:hover,
+html.theme-eink .eink-media-menu button:hover {
+  background: var(--color-surface-hover) !important;
+  color: var(--color-text-primary) !important;
+}
+
+html.theme-eink .segmented-control {
+  background: var(--color-surface-secondary) !important;
+  border-color: var(--color-border-emphasis) !important;
+  box-shadow: none !important;
+}
+
+html.theme-eink .segmented-control-option {
+  box-shadow: none !important;
+}
+
+html.theme-eink .segmented-control-option[data-selected='true'] {
+  background: var(--color-surface-inverse) !important;
+  color: var(--color-text-inverse) !important;
+  border-color: var(--color-surface-inverse) !important;
+}
+
+html.theme-eink .segmented-control-option[data-selected='false'] {
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  border-color: transparent !important;
+}
+
+html.theme-eink .segmented-control-option[data-selected='false']:hover {
+  background: var(--color-surface-hover) !important;
+  color: var(--color-text-primary) !important;
+  border-color: var(--color-border-default) !important;
+}
+
+html.theme-eink .settings-slider {
+  background: var(--color-surface-secondary) !important;
+  border-color: var(--color-border-emphasis) !important;
+  box-shadow: none !important;
+}
+
+html.theme-eink .settings-slider::-webkit-slider-thumb {
+  background: var(--color-surface-inverse) !important;
+  border-color: var(--color-surface-base) !important;
+  box-shadow: none !important;
+}
+
+html.theme-eink .settings-slider::-moz-range-thumb {
+  background: var(--color-surface-inverse) !important;
+  border-color: var(--color-surface-base) !important;
+  box-shadow: none !important;
+}
+
+
+/* ==== no colour at all ==== */
+
+/* Hue tokens: fill is paper, stroke and ink are black, so a coloured chip becomes an outlined one. The highlighter (mark)
+   is black too: the EPUB reader turns it into an underline (epubReader.css), which stays two-ink and reads on e-ink. */
+html.theme-eink {
+  --hue-gray-fill: var(--paper); --hue-gray-stroke: var(--ink); --hue-gray-ink: var(--ink); --hue-gray-mark: var(--ink);
+  --hue-brown-fill: var(--paper); --hue-brown-stroke: var(--ink); --hue-brown-ink: var(--ink); --hue-brown-mark: var(--ink);
+  --hue-orange-fill: var(--paper); --hue-orange-stroke: var(--ink); --hue-orange-ink: var(--ink); --hue-orange-mark: var(--ink);
+  --hue-yellow-fill: var(--paper); --hue-yellow-stroke: var(--ink); --hue-yellow-ink: var(--ink); --hue-yellow-mark: var(--ink);
+  --hue-green-fill: var(--paper); --hue-green-stroke: var(--ink); --hue-green-ink: var(--ink); --hue-green-mark: var(--ink);
+  --hue-teal-fill: var(--paper); --hue-teal-stroke: var(--ink); --hue-teal-ink: var(--ink); --hue-teal-mark: var(--ink);
+  --hue-blue-fill: var(--paper); --hue-blue-stroke: var(--ink); --hue-blue-ink: var(--ink); --hue-blue-mark: var(--ink);
+  --hue-purple-fill: var(--paper); --hue-purple-stroke: var(--ink); --hue-purple-ink: var(--ink); --hue-purple-mark: var(--ink);
+  --hue-pink-fill: var(--paper); --hue-pink-stroke: var(--ink); --hue-pink-ink: var(--ink); --hue-pink-mark: var(--ink);
+  --hue-red-fill: var(--paper); --hue-red-stroke: var(--ink); --hue-red-ink: var(--ink); --hue-red-mark: var(--ink);
+
+  /* The raw palette ramps that components reach for (star, danger, success, warning) */
+  --color-amber-50: var(--paper); --color-amber-100: var(--paper); --color-amber-200: var(--paper); --color-amber-300: var(--paper); --color-amber-400: var(--ink); --color-amber-500: var(--ink); --color-amber-600: var(--ink); --color-amber-700: var(--ink); --color-amber-800: var(--ink); --color-amber-900: var(--ink);
+  --color-blue-50: var(--paper); --color-blue-100: var(--paper); --color-blue-200: var(--paper); --color-blue-300: var(--paper); --color-blue-400: var(--ink); --color-blue-500: var(--ink); --color-blue-600: var(--ink); --color-blue-700: var(--ink); --color-blue-800: var(--ink); --color-blue-900: var(--ink);
+  --color-green-50: var(--paper); --color-green-100: var(--paper); --color-green-200: var(--paper); --color-green-300: var(--paper); --color-green-400: var(--ink); --color-green-500: var(--ink); --color-green-600: var(--ink); --color-green-700: var(--ink); --color-green-800: var(--ink); --color-green-900: var(--ink);
+  --color-orange-50: var(--paper); --color-orange-100: var(--paper); --color-orange-200: var(--paper); --color-orange-300: var(--paper); --color-orange-400: var(--ink); --color-orange-500: var(--ink); --color-orange-600: var(--ink); --color-orange-700: var(--ink); --color-orange-800: var(--ink); --color-orange-900: var(--ink);
+  --color-red-50: var(--paper); --color-red-100: var(--paper); --color-red-200: var(--paper); --color-red-300: var(--paper); --color-red-400: var(--ink); --color-red-500: var(--ink); --color-red-600: var(--ink); --color-red-700: var(--ink); --color-red-800: var(--ink); --color-red-900: var(--ink);
+  --color-amber-glow: transparent;
+}
+
+/* ==== no box-shadow, rings are outlines ==== */
+
+/* The app draws most of its edges with zero-blur box-shadow rings (Drift's line idiom). E-ink has no shadows at all,
+   so every box-shadow goes, and the rings that carry meaning come back as outlines below. */
+html.theme-eink *,
+html.theme-eink *::before,
+html.theme-eink *::after {
+  box-shadow: none !important;
+}
+/* Vendor thumbs apart: one unknown pseudo-element drops a whole selector list */
+html.theme-eink input[type='range']::-webkit-slider-thumb {
+  box-shadow: none !important;
+}
+html.theme-eink input[type='range']::-moz-range-thumb {
+  box-shadow: none !important;
+}
+
+/* Keyboard focus: a 2px ink outline, set in for rows that fill their cell */
+html.theme-eink :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+html.theme-eink :is(.lh-row, .lh-lrow, .lh-li, .lh-swipe-act, .mag-menu button, .ep-toc .ch, .is .open):focus-visible {
+  outline-offset: -2px;
+}
+html.theme-eink :is(.lh-field:focus-within, .lh-fp-in:focus, .lh-fl-row input:focus, .ep-foot .track:focus-within) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* A field that outlines itself does not outline the input inside it a second time */
+html.theme-eink :is(.lh-field, .ep-foot .track) :focus-visible {
+  outline: none;
+}
+
+/* Pressed, current and selected controls that were only a ring: a 1.5px outline set in (the inverted ones stay filled) */
+html.theme-eink :is(.lh-tb[aria-pressed='true'], .lh-psegs button[data-on='true'], .st-chip[aria-pressed='true'], .st-voice[aria-pressed='true'], .st-tc[aria-pressed='true'], .bk-chip, .ep-toc .ch[data-state='on'], .st-msg.st-err, .lh-qb[data-pressed='true'], .lh-pr[aria-current], .sp-r.on, .lh-tr.sel, .lh-card-item[data-selected='true']) {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+
+/* Favicon chips drew their hue as a ring: now an ink outline */
+html.theme-eink :is(.lh-fav, .sp-fav, .lh-fd-fav) {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+html.theme-eink .lh-hue {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+html.theme-eink .lh-hue[aria-checked='true'] {
+  outline-offset: 2px;
+  outline-width: 2px;
+}
+
+/* A scrim is paper, not a veil: nothing shows through it */
+html.theme-eink :is(.lh-sub-scrim, [class*='bg-black/'][class*='backdrop-blur']) {
+  background: var(--paper) !important;
+}
+
+/* Icons keep their shapes and drop every tint */
+html.theme-eink .gi-line path[fill$='_s30)'],
+html.theme-eink .gi-line path[fill$='_gl)'] {
+  fill: none;
+}
+
+/* ==== Pictures are halftones ====
+   Grey, with more contrast, seen through a 4px dot screen that knocks one small white speck out of every cell. */
+html.theme-eink :is(img, .th, .sp-hero) {
+  filter: grayscale(1) contrast(1.25);
+}
+html.theme-eink :is(img, .th, .sp-hero):not(.lh-fd-fav, :is(.lh-fav, .sp-fav, .fav, .lh-fchip) img) {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 1.8px, transparent 2px);
+  mask-image: radial-gradient(circle at 50% 50%, #000 1.8px, transparent 2px);
+  -webkit-mask-size: 4px 4px;
+  mask-size: 4px 4px;
+}
+/* Page canvases and the book's own pages keep their text sharp: grey only */
+html.theme-eink .mag-reader canvas,
+html.theme-eink .epub-container iframe {
+  filter: grayscale(1) contrast(1.25);
+}
+
+/* ==== Two inks everywhere else ==== */
+
+/* The article page mixes its mid tones from ink and paper: under e-ink they are the ink, the grey, or nothing */
+html.theme-eink .reader-page-surface {
+  --color-text-secondary: var(--color-text-primary) !important;
+  --color-text-tertiary: var(--ink-2) !important;
+  --color-text-disabled: var(--ink-2) !important;
+  --color-border-default: var(--ink-2) !important;
+  --color-border-secondary: var(--ink-2) !important;
+  --color-border-subtle: var(--ink-2) !important;
+  --color-border-emphasis: var(--color-text-primary) !important;
+  --color-surface-secondary: var(--color-surface-primary) !important;
+  --color-surface-tertiary: var(--color-surface-primary) !important;
+  --color-surface-inset: var(--color-surface-primary) !important;
+  --color-surface-hover: var(--color-surface-primary) !important;
+  --color-surface-active: var(--color-surface-primary) !important;
+}
+
+/* Translucent black chips and bars on covers become solid ink; hover tints go */
+html.theme-eink [class*='bg-black/']:not([class*='backdrop-blur'], [class*='group-hover:bg-black']),
+html.theme-eink [class*='bg-emerald-'] {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
+html.theme-eink [class*='group-hover:bg-black'] {
+  background: transparent !important;
+}
+html.theme-eink .sp-pbody,
+html.theme-eink mark.sp-mark {
+  color: var(--ink);
+}
+/* Every picture sits in a 1.5px outline */
+html.theme-eink :is(.lh-th, .lh-lc .pic, .lh-lth, .lh-sheet-story .th, .sp-hero) {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+/* The palette's input is always focused and says so by its caret; a match on the inverted row stays paper */
+html.theme-eink .sp-pal input:focus-visible {
+  outline: none;
+}
+html.theme-eink .sp-r.on :is(mark.sp-mark, .sp-pbody) {
+  color: var(--paper);
+}
+
+/* Clay pictures: the kit's nine greys become the e-ink greys, the coral light a grey,
+   and the shade, the lamp and the lean of the light go flat. The picture itself is drawn still (LhClay) and in grayscale (pictures.css). */
+html.theme-eink {
+  --clay-0: #FFFFFF;
+  --clay-1: #F4F4F4;
+  --clay-2: #E2E2E2;
+  --clay-3: #CCCCCC;
+  --clay-4: #ABABAB;
+  --clay-5: #828282;
+  --clay-6: #565656;
+  --clay-7: #2E2E2E;
+  --clay-8: #000000;
+  --clay-coral-light: #ABABAB;
+  --clay-shade: 0, 0, 0;
+  --clay-warm: 0, 0, 0;
+  --clay-top: 0;
+  --clay-side: 0.12;
+}

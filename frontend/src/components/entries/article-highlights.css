@@ -1,0 +1,236 @@
+/*
+ * Highlights in a story: the marks drawn on the text and the menu over them (the six hues of the books menu, Note, Copy,
+ * Share). The menu is a pill like the one over a book; the marker colour of a hue comes from `--hl`, set per mark.
+ * E-ink: a highlight is an underline (a tint is a third ink), the menu has two inks and a 1.5 px outline.
+ */
+mark.lh-hl {
+  background: var(--hl, var(--hue-yellow-mark));
+  color: inherit;
+  border-radius: 2px;
+  padding: 0;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+mark.lh-hl:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 1px;
+}
+mark.lh-hl[data-note='1'] {
+  text-decoration: underline dotted var(--ink-3);
+  text-underline-offset: 3px;
+}
+
+.lh-ahl-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+}
+.lh-ahl {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-float);
+  white-space: nowrap;
+  max-width: calc(100vw - 16px);
+}
+.lh-ahl .dot,
+.lh-ahl .txt,
+.lh-ahl-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.lh-ahl .dot {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.lh-ahl .dot i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--paper-2);
+}
+.lh-ahl .dot[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.lh-ahl .vs {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--line);
+}
+.lh-ahl .txt,
+.lh-ahl-btn {
+  height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.lh-ahl .txt.rm {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.lh-ahl .dot:hover,
+.lh-ahl .txt:hover,
+.lh-ahl-btn:hover,
+.lh-ahl .dot:focus-visible,
+.lh-ahl .txt:focus-visible,
+.lh-ahl-btn:focus-visible {
+  background: var(--hover);
+}
+.lh-ahl .dot:focus-visible,
+.lh-ahl .txt:focus-visible,
+.lh-ahl-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-ahl .wait {
+  padding: 0 10px 0 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+/* The phone: a compact menu above the native handles. */
+.lh-ahl[data-phone='true'] .dot {
+  width: 28px;
+  height: 28px;
+}
+.lh-ahl[data-phone='true'] .txt {
+  padding: 0 9px;
+}
+
+.lh-ahl-pop {
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  padding: 16px 18px;
+  border-radius: 0;
+  white-space: normal;
+}
+/* Docked at the foot line of the reader pane: it takes the progress line's place while a selection is up, so no text is under it. */
+.lh-ahl[data-dock='foot'] {
+  transform: translateX(-50%);
+  height: 38px;
+  box-sizing: border-box;
+}
+/* The Note panel (and the Look up card, books/epubReader.css): a full-height drawer on the side away from the selection. */
+.lh-ahl[data-dock='side'] {
+  top: 0;
+  bottom: 0;
+  align-items: flex-start;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.lh-ahl[data-dock='side'][data-side='left'] {
+  left: 0;
+}
+.lh-ahl[data-dock='side'][data-side='right'] {
+  right: 0;
+}
+@media (max-width: 639px) {
+  .lh-ahl[data-dock='foot'] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+.lh-ahl-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.lh-ahl-note blockquote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--coral-line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-ahl-note textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: none;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.lh-ahl-note textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-ahl-note .row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.lh-ahl-btn.go {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  color: var(--coral-ink);
+}
+
+/* ================================ e-ink ================================ */
+html.theme-eink mark.lh-hl {
+  background: none;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+html.theme-eink mark.lh-hl[data-note='1'] {
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 var(--ink), 0 2px 0 var(--ink);
+}
+html.theme-eink mark.lh-hl:focus-visible {
+  outline: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ahl {
+  background: var(--paper-2);
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.theme-eink .lh-ahl .vs {
+  background: var(--ink);
+}
+html.theme-eink .lh-ahl .dot i {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+  box-shadow: none;
+}
+/* The six colours paint as the same underline, so the menu offers the one. */
+html.theme-eink .lh-ahl .dot:not(:first-of-type) {
+  display: none;
+}
+html.theme-eink .lh-ahl .dot:hover,
+html.theme-eink .lh-ahl .txt:hover,
+html.theme-eink .lh-ahl-btn:hover {
+  background: none;
+}
+html.theme-eink .lh-ahl-btn.go {
+  background: var(--ink);
+  color: var(--paper-2);
+}
+html.theme-eink .lh-ahl-note textarea {
+  background: var(--paper-2);
+  border: 1.5px solid var(--ink);
+}

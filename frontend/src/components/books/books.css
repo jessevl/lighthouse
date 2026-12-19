@@ -1,0 +1,1661 @@
+/**
+ * @file books.css
+ * @description Books: the pane rows, the Reading now page, the library and its cover grid, the typographic placeholder cover, the bar's search and menu pills, the side panel, the Highlights view and the phone bar, numbers from the board.
+ * E-ink rules sit at the bottom: outlines instead of shadows and tints, no blur, no motion. The EPUB reader has its own file (epubReader.css).
+ * Used by: every component in components/books (BookCover also outside it, wherever a cover is drawn).
+ */
+
+/* ================================ pane ================================ */
+.bk-dot {
+  width: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.bk-dot i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+.bk-dot[data-status='unread'] i {
+  box-shadow: inset 0 0 0 1.6px var(--ink-3);
+}
+.bk-dot[data-status='unfinished'] i {
+  box-shadow: inset 0 0 0 1.6px var(--coral);
+}
+.bk-dot[data-status='reading'] i {
+  background: conic-gradient(var(--coral) 0 40%, var(--line-2) 0);
+}
+.bk-dot[data-status='finished'] i {
+  background: var(--hue-green-stroke);
+}
+
+/* ================================ stage ================================ */
+.bk-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+.bk-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.bk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 26px 32px;
+}
+.bk-kick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.bk-sechead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.bk-sechead .grow {
+  flex: 1;
+}
+.bk-link {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--coral-ink);
+}
+.bk-link svg {
+  transition: transform 0.2s var(--spring);
+}
+.bk-link:hover svg,
+.bk-link:focus-visible svg {
+  transform: translateX(2px);
+}
+.bk-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+  border-radius: 4px;
+}
+.bk-note {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bk-empty {
+  display: flex;
+  justify-content: center;
+  padding: 36px 16px;
+}
+.bk-empty-full {
+  min-height: 60vh;
+  align-items: center;
+}
+.bk-loading {
+  color: var(--coral);
+}
+.bk-error {
+  margin: 0;
+  padding: 12px 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--hue-red-ink);
+}
+/* Drag and drop: the stage says where the files go. */
+.bk-drop {
+  position: absolute;
+  inset: 12px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 22px;
+  border: 2px dashed var(--coral-line);
+  background: color-mix(in srgb, var(--coral) 7%, var(--paper));
+  color: var(--coral-ink);
+  pointer-events: none;
+}
+.bk-drop p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ================================ bar ================================ */
+.bk-bar-note {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bk-search {
+  position: relative;
+  flex: none;
+  width: 210px;
+}
+.bk-search svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--ink-2);
+}
+.bk-search input {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  padding: 0 30px 0 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--ink);
+}
+.bk-search input::placeholder {
+  color: var(--ink-3);
+}
+/* The field draws its own clear button. */
+.bk-search input::-webkit-search-cancel-button,
+.bk-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+.bk-search input:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-search .clear {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.bk-search .clear:hover,
+.bk-search .clear:focus-visible {
+  background: var(--paper-3);
+}
+/* The Sort and Authors pills open the app's menu (components/ui/Menu); open or set, they sit pressed, as Watch's pills do. */
+.bk-pill {
+  gap: 6px;
+  padding: 0 10px 0 11px;
+}
+.bk-pill svg {
+  flex: none;
+}
+.bk-pill .bk-pill-chev {
+  color: var(--ink-2);
+  transition: transform 0.2s var(--spring);
+}
+.bk-pill[aria-expanded='true'] .bk-pill-chev {
+  transform: rotate(180deg);
+}
+.bk-pill[aria-expanded='true'],
+.bk-pill[aria-pressed='true'],
+.bk-pill[data-active='true'] {
+  background: var(--paper-3);
+  font-weight: 650;
+}
+.bk-pill-label {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Small pills for the inline forms (a card's Edit, the yearly goal). */
+.bk-stage .lh-tool.sm {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+.bk-spin {
+  animation: bk-spin 1s linear infinite;
+}
+@keyframes bk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================================ covers ================================ */
+/* A cover that is itself the button (the grid): the button's own look goes, the cover's stays. Declared before .bk-cover, so the cover wins. */
+.bk-open {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bk-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 4px 8px 8px 4px;
+  overflow: hidden;
+  background: var(--paper-3);
+  box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.12), 0 16px 28px -14px rgba(0, 0, 0, 0.45);
+}
+.bk-cover.sm {
+  box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.1), 0 6px 12px -8px rgba(0, 0, 0, 0.4);
+}
+/* the spine shade sits over the image */
+.bk-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.1);
+  border-radius: inherit;
+}
+.bk-cover.sm::after {
+  box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.1);
+}
+
+/* A book without a cover (BookCover's CoverPlaceholder): the title in Literata on a soft hue, a rule and the author, inside a thin frame.
+   The type is sized in container units, so it reads the same at every cover size; a small cover keeps only the first letter. */
+.bk-ph {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  /* Percentages, not container units: those would measure the cover around it, which is no container. */
+  padding: 16% 13% 16% 16%;
+  background: var(--ph-bg, var(--paper-3));
+  color: var(--ph-ink, var(--ink));
+  text-align: left;
+}
+.bk-ph::before {
+  content: '';
+  position: absolute;
+  inset: 6cqi 6cqi 6cqi 8cqi;
+  border: 1px solid color-mix(in srgb, var(--ph-rule, var(--line-2)) 40%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.bk-ph-t {
+  font-family: Literata, Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(8px, 11.5cqi, 24px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.bk-ph-rule {
+  display: block;
+  flex: none;
+  margin: 7cqi 0;
+  width: 22cqi;
+  height: max(1px, 1.4cqi);
+  border-radius: 1px;
+  background: var(--ph-rule, var(--ink-2));
+}
+.bk-ph-a {
+  font-size: clamp(7px, 7.5cqi, 14px);
+  font-weight: 500;
+  line-height: 1.25;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bk-ph-i {
+  align-self: center;
+  margin: auto;
+  font-family: Literata, Georgia, serif;
+  font-weight: 700;
+  font-size: 54cqi;
+  line-height: 1;
+}
+
+/* ================================ Continue reading ================================ */
+/* The top band: the text and the pills on the left, the reading desk large on the right (about 5:4). Below a stage width of 880 the picture goes on top, full width. */
+.bk-stage {
+  container: bkstage / inline-size;
+}
+.bk-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+  grid-template-areas: 'left desk';
+  gap: 28px;
+  align-items: center;
+}
+.bk-desk {
+  grid-area: desk;
+  position: relative;
+  aspect-ratio: 5 / 4;
+  min-width: 0;
+}
+.bk-left {
+  grid-area: left;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+@container bkstage (max-width: 879px) {
+  .bk-band {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'desk' 'left';
+    gap: 16px;
+  }
+  .bk-desk {
+    aspect-ratio: auto;
+    height: min(280px, 52cqi);
+  }
+}
+
+/* ================================ Continue reading ================================ */
+.bk-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.bk-hero .txt {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.bk-hero .kick {
+  color: var(--coral-ink);
+}
+.bk-hero h2 {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bk-hero .sub {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.bk-bar2 {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  overflow: hidden;
+}
+.bk-bar2 span {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+  border-radius: 999px;
+}
+.bk-prog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bk-pct {
+  font: 12.5px var(--font-mono, 'Geist Mono', monospace);
+  color: var(--ink-2);
+}
+.bk-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.bk-cta {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--coral-strong);
+  color: white;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.bk-cta:focus-visible {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--coral-line);
+}
+.bk-cta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bk-cta.sm {
+  height: 28px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+.bk-actions .lh-tool {
+  height: 38px;
+  padding: 0 14px;
+}
+.bk-also {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.bk-thumb {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border-radius: 8px;
+}
+.bk-thumb:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-thumb .t {
+  font-size: 12.5px;
+  line-height: 1.35;
+  min-width: 0;
+}
+.bk-thumb .t b {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-thumb .t span {
+  color: var(--ink-2);
+}
+.bk-thumbwrap {
+  position: relative;
+  min-width: 0;
+}
+/* The ⓘ corner of a small cover: it sits on the 36 px cover's lower right, like the grid's. */
+.bk-info.sm {
+  left: 18px;
+  right: auto;
+  bottom: 2px;
+  top: auto;
+  width: 18px;
+  height: 18px;
+}
+
+/* ================================ pills ================================ */
+.bk-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bk-pillrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-pill {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bk-pill b {
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bk-pill:hover,
+.bk-pill:focus-visible,
+.bk-pill[aria-expanded='true'] {
+  background: var(--paper-2);
+}
+.bk-pill:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-weekcard {
+  max-width: 420px;
+}
+
+/* ================================ library ================================ */
+.bk-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+.bk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  color: var(--coral-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bk-chip button {
+  all: unset;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+.bk-chip button:hover,
+.bk-chip button:focus-visible {
+  background: var(--paper);
+}
+
+/* ================================ highlights ================================ */
+.bk-hlbook {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bk-hlbar {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.bk-hlrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bk-hlrow .bk-hlhead {
+  flex: 1;
+  min-width: 0;
+}
+.bk-hlexp {
+  all: unset;
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.bk-hlexp.icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+  flex: none;
+}
+.bk-hlexp:hover {
+  background: var(--hover);
+}
+.bk-hlexp:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-hlhead {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border-radius: 8px;
+}
+.bk-hlhead:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-hlhead b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.bk-hlhead span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.bk-hlcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.bk-hlcard blockquote {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.bk-hlcard blockquote mark {
+  background: var(--hl, var(--hue-yellow-mark));
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.bk-hlcard .meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.bk-hlcard .meta .sp {
+  flex: 1;
+}
+.bk-hlcard .note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  padding-left: 8px;
+  border-left: 2px solid var(--coral-line);
+}
+.bk-hlcard .meta .chn {
+  color: var(--ink);
+  font-weight: 500;
+}
+.bk-hlrm {
+  all: unset;
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  border-radius: 6px;
+  padding: 0 4px;
+}
+.bk-hlrm:hover,
+.bk-hlrm:focus-visible {
+  color: var(--coral-ink);
+}
+.bk-hlrm:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--hl-stroke, var(--hue-yellow-stroke));
+}
+
+/* ================================ side panel ================================ */
+.bk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 18px 28px;
+}
+.bk-panel .top {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+.bk-panel h2 {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.bk-panel .by {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.bk-panel .bk-facts {
+  font-size: 12.5px;
+}
+.bk-panel .bk-facts .fr-fact-row dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-panel .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-panel .acts .bk-cta {
+  flex: 1;
+  justify-content: center;
+}
+.bk-panel .bk-hlcard {
+  background: var(--paper-2);
+}
+.bk-panel-close {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.bk-panel-close:hover,
+.bk-panel-close:focus-visible {
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.bk-panel-close:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+/* The panel's inline edit form and its danger action */
+.bk-panel .bk-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bk-panel .bk-edit input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.bk-panel .bk-edit .row {
+  display: flex;
+  gap: 8px;
+}
+.bk-danger {
+  color: var(--hue-red-ink);
+}
+
+/* ================================ cover grid ================================ */
+/* As many 148 px covers as the stage has room for (the stage's width, not the window's); the shelf is one row of six. */
+.bk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 28px 22px;
+  align-items: start;
+}
+.bk-grid.bk-shelf {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+}
+.bk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bk-gcover {
+  position: relative;
+}
+/* A cover lifts 4 px and tilts 2 degrees under the pointer (Delight vignette 7); the corner buttons ride along. */
+.bk-gcover-face {
+  display: block;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring);
+}
+.bk-gcover:hover .bk-gcover-face,
+.bk-gcover:focus-within .bk-gcover-face,
+.bk-card[data-menu-open] .bk-gcover-face {
+  transform: translateY(-4px) rotate(2deg);
+  box-shadow: var(--shadow-lift);
+}
+.bk-gcover .bk-open:focus-visible {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--coral-line), var(--shadow-lift);
+}
+/* The ⓘ and ⋯ buttons in the cover's top right corner: round paper pills, like Watch's Later and Skip. */
+.bk-corner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lh-fade), transform 0.2s var(--spring);
+}
+.bk-gcover:hover .bk-corner,
+.bk-gcover:focus-within .bk-corner,
+.bk-card[data-menu-open] .bk-corner {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(3px, -2px) rotate(2deg);
+}
+.bk-act {
+  appearance: none;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pill);
+  cursor: pointer;
+  outline: none;
+}
+.bk-act:hover,
+.bk-act[aria-expanded='true'] {
+  background: var(--paper-2);
+}
+.bk-act:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+/* Touch screens have no hover: a long press opens the menu, so the corner stays out of the way. */
+@media (hover: none) {
+  .bk-corner {
+    display: none;
+  }
+}
+/* Saved on this device: a small paper badge in the cover's lower left. */
+.bk-badge {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px 0 6px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+/* The caption: the title on two lines at most, the author on one, then where the reader is. */
+.bk-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 0 1px;
+  min-width: 0;
+}
+.bk-cap h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.bk-cap .by {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bk-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.bk-state[data-state='finished'] {
+  gap: 4px;
+  color: var(--hue-green-ink);
+}
+.bk-mini {
+  flex: none;
+  width: 44px;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  overflow: hidden;
+}
+.bk-mini i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--coral);
+}
+/* A card's inline Edit form */
+.bk-card .bk-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.bk-card .bk-edit input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.bk-card .bk-edit input:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-card .bk-edit .row {
+  display: flex;
+  gap: 6px;
+}
+
+/* The yearly goal's popover, under its tile */
+.bk-goalpop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  width: 220px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow-float);
+}
+.bk-goalpop input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.bk-goalpop input:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-goalpop .row {
+  display: flex;
+  gap: 6px;
+}
+
+/* The ⓘ corner of a small cover (the Also open thumbs) */
+.bk-info {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.bk-gcover:hover .bk-info,
+.bk-gcover:focus-within .bk-info,
+.bk-info:focus-visible {
+  opacity: 1;
+}
+.bk-info:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-gcover-face,
+  .bk-corner {
+    transition: none;
+  }
+  .bk-gcover:hover .bk-gcover-face,
+  .bk-gcover:focus-within .bk-gcover-face,
+  .bk-card[data-menu-open] .bk-gcover-face,
+  .bk-gcover:hover .bk-corner,
+  .bk-gcover:focus-within .bk-corner,
+  .bk-card[data-menu-open] .bk-corner {
+    transform: none;
+  }
+}
+
+/* ================================ phone ================================ */
+/* Reading / Library and the search on one row; in the library, the status segment and the pills each on a row of their own that scrolls sideways. */
+.bk-phonebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+.bk-phonerow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+}
+.bk-phonerow .bk-search {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.bk-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.bk-strip::-webkit-scrollbar {
+  display: none;
+}
+.bk-strip > * {
+  flex: none;
+}
+/* The sort and filter pills (Sort, Authors, Series, Collections, Offline only, Highlights) are more than 390 px wide: they wrap onto a second line instead of running past the edge. */
+.bk-strip.bk-strip-wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.bk-phone .bk-body {
+  padding: 14px 14px 96px;
+}
+/* The picture sits large in the middle; the title stands on its faded foot. */
+.bk-phone .bk-desk {
+  height: min(340px, 86cqi);
+  aspect-ratio: auto;
+  margin: 0 -14px;
+  -webkit-mask-image: var(--ph-fade);
+  mask-image: var(--ph-fade);
+}
+.bk-phone .bk-left {
+  margin-top: calc(var(--ph-overlap) * -1);
+  position: relative;
+  z-index: 1;
+}
+.bk-phone .bk-hero h2 {
+  font-size: 24px;
+}
+.bk-phone .bk-also {
+  grid-column: 1 / -1;
+}
+/* Three covers across a phone, more across a tablet. */
+.bk-phone .bk-grid {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 20px 12px;
+}
+.bk-phone .bk-grid.bk-shelf {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+/* On a phone the shelf keeps one row of three. */
+@media (max-width: 599px) {
+  .bk-phone .bk-grid.bk-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bk-phone .bk-grid.bk-shelf > :nth-child(n + 4) {
+    display: none;
+  }
+}
+.bk-phone .bk-cap h3 {
+  font-size: 12.5px;
+}
+.bk-phone .bk-cap .by {
+  font-size: 11.5px;
+}
+.bk-phone .bk-mini {
+  width: 28px;
+}
+
+/* ================================ e-ink ================================ */
+html.theme-eink .bk-facts,
+html.theme-eink .bk-pill,
+html.theme-eink .bk-hlcard,
+html.theme-eink .bk-hlexp {
+  border: 1.5px solid #000;
+  background: var(--paper);
+}
+/* Counts and labels in the pills are black ink, not the third grey. */
+html.theme-eink .bk-pill {
+  color: #000;
+}
+html.theme-eink .bk-pill span {
+  color: inherit;
+}
+html.theme-eink .bk-hlcard .note {
+  border-left-color: #000;
+}
+html.theme-eink .bk-cover,
+html.theme-eink .bk-cover.sm {
+  outline: 1.5px solid var(--line);
+}
+html.theme-eink .bk-dot i {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+/* Not started is an open ring, reading is half filled, finished is solid */
+html.theme-eink .bk-dot[data-status='unread'] i {
+  outline-color: var(--ink-2);
+}
+html.theme-eink .bk-dot[data-status='unfinished'] i {
+  outline-color: var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .bk-dot[data-status='reading'] i {
+  background: conic-gradient(var(--ink) 0 40%, transparent 0);
+}
+html.theme-eink .bk-dot[data-status='finished'] i {
+  background: var(--ink);
+}
+html.theme-eink .bk-cover::after {
+  box-shadow: none;
+}
+html.theme-eink .bk-bar2 {
+  background: var(--paper);
+  border: 1.5px solid #000;
+  box-sizing: border-box;
+}
+html.theme-eink .bk-bar2 span {
+  background: #000;
+}
+html.theme-eink .bk-cta {
+  background: #000;
+  color: #fff;
+}
+html.theme-eink .bk-hlcard blockquote mark {
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+html.theme-eink .bk-search input {
+  border: 1.5px solid #000;
+}
+html.theme-eink .bk-chip {
+  background: var(--paper);
+  box-shadow: none;
+  border: 1.5px solid #000;
+  color: #000;
+}
+html.theme-eink .bk-spin {
+  animation: none;
+}
+/* The grid: no lift, outlined pills and badges, a black bar, a black focus outline. */
+html.theme-eink .bk-gcover-face,
+html.theme-eink .bk-corner {
+  transition: none;
+}
+html.theme-eink .bk-gcover:hover .bk-gcover-face,
+html.theme-eink .bk-gcover:focus-within .bk-gcover-face,
+html.theme-eink .bk-card[data-menu-open] .bk-gcover-face,
+html.theme-eink .bk-gcover:hover .bk-corner,
+html.theme-eink .bk-gcover:focus-within .bk-corner,
+html.theme-eink .bk-card[data-menu-open] .bk-corner {
+  transform: none;
+  box-shadow: none;
+}
+html.theme-eink .bk-gcover .bk-open:focus-visible {
+  box-shadow: none;
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+html.theme-eink .bk-act,
+html.theme-eink .bk-badge {
+  background: var(--paper);
+  color: #000;
+  border: 1.5px solid #000;
+  box-shadow: none;
+}
+html.theme-eink .bk-act:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 1px;
+}
+html.theme-eink .bk-mini {
+  height: 5px;
+  background: var(--paper);
+  border: 1px solid #000;
+  box-sizing: border-box;
+}
+html.theme-eink .bk-mini i {
+  background: #000;
+}
+html.theme-eink .bk-state,
+html.theme-eink .bk-state[data-state='finished'] {
+  color: #000;
+}
+html.theme-eink .bk-info {
+  background: var(--paper);
+  color: #000;
+  border: 1.5px solid #000;
+  transition: none;
+}
+/* A placeholder cover is paper with black type and a black frame. */
+html.theme-eink .bk-ph {
+  background: var(--paper);
+  color: #000;
+}
+html.theme-eink .bk-ph::before {
+  border-color: #000;
+}
+html.theme-eink .bk-ph-rule {
+  background: #000;
+}
+html.theme-eink .bk-pill[aria-expanded='true'],
+html.theme-eink .bk-pill[aria-pressed='true'],
+html.theme-eink .bk-pill[data-active='true'] {
+  background: #000;
+  color: #fff;
+}
+html.theme-eink .bk-pill[aria-expanded='true'] .bk-pill-chev,
+html.theme-eink .bk-pill[aria-pressed='true'] .bk-pill-chev,
+html.theme-eink .bk-pill[data-active='true'] .bk-pill-chev {
+  color: #fff;
+}
+html.theme-eink .bk-goalpop {
+  border: 1.5px solid #000;
+  box-shadow: none;
+}
+html.theme-eink .bk-goalpop input,
+html.theme-eink .bk-card .bk-edit input {
+  border: 1.5px solid #000;
+}
+html.theme-eink .bk-drop {
+  background: var(--paper);
+  border-color: #000;
+  color: #000;
+}
+html.theme-eink .bk-link svg {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-spin {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ================================ collections in the pane ================================ */
+.bk-newcol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 10px;
+}
+.bk-newcol input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.bk-newcol input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-newcol-err {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.bk-newcol-row {
+  color: var(--ink-2);
+}
+html.theme-eink .bk-newcol input {
+  border: 1.5px solid #000;
+  background: #fff;
+  color: #000;
+}
+html.theme-eink .bk-newcol input:focus-visible {
+  box-shadow: none;
+  outline: 1.5px solid #000;
+  outline-offset: 1px;
+}
+html.theme-eink .bk-newcol-err {
+  color: #000;
+}
+
+/* ================================ series line, selecting ================================ */
+.bk-cap .by.bk-series {
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+.bk-check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--paper);
+  color: var(--paper);
+  box-shadow: var(--shadow-pill);
+}
+.bk-check[data-on='true'] {
+  border-color: var(--coral-ink);
+  background: var(--coral-ink);
+  color: #fff;
+}
+.bk-card[data-selected='true'] .bk-gcover-face {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-library {
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.bk-selbar {
+  position: sticky;
+  bottom: 12px;
+  margin-top: auto !important;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 12px auto 0;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow-pill);
+  font-size: 13px;
+  color: var(--ink);
+}
+html.theme-eink .bk-check {
+  border: 1.5px solid #000;
+  background: #fff;
+  box-shadow: none;
+  color: #fff;
+}
+/* Two inks: a white disc with a black ring either way, and the black check only when it is on. A black disc vanished on a dark cover. */
+html.theme-eink .bk-check[data-on='true'] {
+  background: #fff;
+  border: 2px solid #000;
+  color: #000;
+}
+html.theme-eink .bk-check[data-on='true'] svg {
+  color: #000;
+  stroke-width: 3;
+}
+html.theme-eink .bk-card[data-selected='true'] .bk-gcover-face {
+  box-shadow: none;
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+html.theme-eink .bk-selbar {
+  border: 1.5px solid #000;
+  box-shadow: none;
+  background: #fff;
+  color: #000;
+}
+
+/* ================================ details form ================================ */
+.bk-detailsform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.bk-df-cover {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.bk-df-cover .bk-cover {
+  width: 84px;
+  flex: none;
+}
+.bk-detailsform label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.bk-detailsform input[type='text'],
+.bk-detailsform input[type='number'] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.bk-detailsform input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-detailsform input:disabled {
+  opacity: 0.5;
+}
+.bk-detailsform input[aria-invalid='true'] {
+  border-color: var(--ink-2);
+}
+.bk-df-row {
+  display: flex;
+  gap: 8px;
+}
+.bk-df-row .grow {
+  flex: 1;
+}
+.bk-df-row .num {
+  width: 92px;
+  flex: none;
+}
+.bk-df-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html.theme-eink .bk-detailsform input[type='text'],
+html.theme-eink .bk-detailsform input[type='number'] {
+  border: 1.5px solid #000;
+  background: #fff;
+  color: #000;
+}
+html.theme-eink .bk-detailsform input:focus-visible {
+  box-shadow: none;
+  outline: 1.5px solid #000;
+  outline-offset: 1px;
+}
+html.theme-eink .bk-detailsform label {
+  color: #000;
+}
+
+/* ================================ asking: a name, a yes ================================ */
+.bk-ask-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 299;
+}
+.bk-ask-pop {
+  position: fixed;
+  z-index: 300;
+  box-sizing: border-box;
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  animation: lh-rise-in 0.18s var(--spring);
+}
+.bk-ask-sheet {
+  padding: 8px 16px 20px;
+}
+.bk-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bk-ask-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.bk-ask input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.bk-ask input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-ask-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.bk-ask-go:not(:disabled) {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+  color: var(--coral-ink);
+}
+.bk-ask-go[data-danger='true']:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.bk-ask-go:disabled {
+  opacity: 0.45;
+}
+.bk-ask :is(button):focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-ask-pop {
+    animation: none;
+  }
+}
+html.theme-eink .bk-ask-pop {
+  border: 1.5px solid #000;
+  box-shadow: none;
+  animation: none;
+}
+html.theme-eink .bk-ask input {
+  border: 1.5px solid #000;
+  background: #fff;
+  color: #000;
+}
+html.theme-eink .bk-ask input:focus-visible,
+html.theme-eink .bk-ask :is(button):focus-visible {
+  box-shadow: none;
+  outline: 1.5px solid #000;
+  outline-offset: 1px;
+}
+html.theme-eink .bk-ask-go:not(:disabled),
+html.theme-eink .bk-ask-go[data-danger='true']:not(:disabled) {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}

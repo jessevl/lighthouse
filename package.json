@@ -1,0 +1,45 @@
+{
+  "name": "lighthouse",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Lighthouse — a calm, self-hosted reader for feeds, podcasts, YouTube channels and books",
+  "license": "AGPL-3.0-only",
+  "x-scriptComments": {
+    "dev": "Start the Go server and the frontend dev server together from the repo root (same as make dev).",
+    "dev:api": "Run the Go server in development mode (go run, data in backend/data) on :3011.",
+    "dev:frontend": "Run the frontend dev server and point it at the local API URL, defaulting to http://localhost:3011.",
+    "hooks:install": "Install the repo-local git hooks and enable submodule push protection.",
+    "build": "Build the frontend production bundle (the server binary is make backend-build).",
+    "build:frontend": "Build the frontend production bundle.",
+    "build:api": "Build the Go server binary (make backend-build).",
+    "test": "Run the Go test suite (the API).",
+    "test:unit": "Run the frontend Vitest unit tests (jsdom).",
+    "test:e2e": "Run the frontend Playwright screenshot suite against fixture-backed API routes (Chromium; start with --update-snapshots only when the baselines should change).",
+    "typecheck": "Run TypeScript type checking for the frontend.",
+    "docker:build": "Build the Docker images defined in docker-compose.yml.",
+    "docker:up": "Start the Docker Compose stack in detached mode.",
+    "docker:down": "Stop and remove the Docker Compose stack."
+  },
+  "x-devDependencyComments": {
+    "concurrently": "Runs multiple long-lived commands in one terminal session."
+  },
+  "scripts": {
+    "dev": "concurrently -n api,frontend -c blue,green \"npm run dev:api\" \"npm run dev:frontend\"",
+    "dev:api": "make backend-dev",
+    "dev:frontend": "sh -c 'cd frontend && API_URL=${API_URL:-http://localhost:${PORT:-3011}} npm run dev'",
+    "hooks:install": "git config --local core.hooksPath .githooks && git config --local push.recurseSubmodules check && chmod +x .githooks/pre-push",
+    "build": "npm run build:frontend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:api": "make backend-build",
+    "test": "cd backend && go test ./...",
+    "test:unit": "cd frontend && npm run test:unit",
+    "test:e2e": "cd frontend && npm run test:e2e",
+    "typecheck": "cd frontend && npx tsc --noEmit",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.5"
+  }
+}

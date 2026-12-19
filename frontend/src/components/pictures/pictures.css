@@ -1,0 +1,33 @@
+/*
+ * @file pictures.css
+ * @description The clay pictures' box and e-ink rules. The slot sizes are Frameer's own (full 168x120, compact 88x64), so an empty state's picture has the room the kit gave it. On e-ink a picture is grey and still: the canvas is grayscale and never leans or squashes (the clay tokens are already the e-ink greys, see styles/eink.css).
+ * Used by: LhClay.
+ */
+@import '../../frameer/src/styles/clay.css';
+
+.lh-clay {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html.theme-eink .clay-canvas {
+  filter: grayscale(1);
+  transform: none !important;
+  transition: none;
+  animation: none !important;
+}
+
+/* The coast takes the pointer over its whole box, so its beam can follow it. */
+.lh-coast {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The reading desk takes the pointer over its whole box: the lamp turns, a spine tips, the book and the lamp can be pressed. */
+.lh-desk {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

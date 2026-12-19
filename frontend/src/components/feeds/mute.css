@@ -1,0 +1,94 @@
+/* The Mute dialog. Tokens only; e-ink drops tints and keeps outlines. (Settings, Filters lists the rules with the settings kit.) */
+.mute-form { display: flex; flex-direction: column; gap: 12px; }
+.mute-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--color-text-secondary); }
+.mute-form input,
+.mute-form select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface-inset);
+  color: var(--color-text-primary);
+  font-size: 14px;
+}
+.mute-form input:focus-visible,
+.mute-form select:focus-visible { outline: 2px solid var(--color-accent-fg); outline-offset: 1px; }
+.mute-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.lh-menuselect {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface-inset);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+.lh-menuselect > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lh-menuselect:focus-visible { outline: 2px solid var(--color-accent-fg); outline-offset: 1px; }
+.mute-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.mute-chip[aria-pressed='true'] { border-color: var(--color-accent-fg); color: var(--color-accent-fg); }
+.mute-chip:focus-visible { outline: 2px solid var(--color-accent-fg); outline-offset: 1px; }
+.mute-note { margin: 0; font-size: 12px; color: var(--color-text-secondary); }
+.mute-note-error { color: var(--hue-red-ink); }
+
+html.theme-eink .mute-form input,
+html.theme-eink .mute-form select { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+html.theme-eink .lh-menuselect { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+html.theme-eink .mute-chip { border: 1.5px solid var(--ink); color: var(--ink); }
+html.theme-eink .mute-chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+html.theme-eink .mute-note { color: var(--ink); }
+
+/* The share sheet's two choices: Read later first (the action), Follow second. */
+.share-choice {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 999px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.share-choice.primary { background: var(--color-accent-fg); border-color: var(--color-accent-fg); color: var(--paper); }
+.share-choice:focus-visible { outline: 2px solid var(--color-accent-fg); outline-offset: 2px; }
+html.theme-eink .share-choice { border: 1.5px solid var(--ink); color: var(--ink); background: var(--paper); }
+html.theme-eink .share-choice.primary { background: var(--ink); color: var(--paper); }
+
+.st-bookmarklet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  border: 1px dashed var(--color-border-default);
+  border-radius: 999px;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: grab;
+  white-space: nowrap;
+  flex: none;
+}
+.st-bookmarklet:focus-visible { outline: 2px solid var(--color-accent-fg); outline-offset: 2px; }
+html.theme-eink .st-bookmarklet { border: 1.5px dashed var(--ink); color: var(--ink); }

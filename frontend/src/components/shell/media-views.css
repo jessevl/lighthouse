@@ -1,0 +1,55 @@
+/*
+ * @file media-views.css
+ * @description The frame of the Listen and Watch views: the view fills the stage under its own bar (StageBar), or under the phone header, and scrolls. On the desktop the scroller reaches up behind the bar and starts its content below it (`--under-bar`, also its `scroll-padding-top`), so what scrolls passes under the bar's blur, as in Feeds' reader. lib/media-slots reads that scroll padding as the band the bar covers, so the video and TV layers stop at the bar. E-ink: outlines only.
+ * Used by: ListenView, WatchView, ListenPane, WatchPane.
+ */
+.lh-media-view {
+  --under-bar: var(--bar-height);
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+.lh-media-view[data-phone='true'] {
+  --under-bar: 0px;
+}
+.lh-media-segs {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px 4px;
+}
+.lh-media-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  padding-top: calc(var(--under-bar, 0px) + 24px);
+  scroll-padding-top: var(--under-bar, 0px);
+}
+.lh-media-view[data-phone='true'] .lh-media-body {
+  padding-bottom: calc(var(--phone-bottom-chrome, 96px) + 24px);
+}
+
+/* The phone (usePhoneHeader's contract): the view's root is the one scroller under PhoneShell's header. It starts under the large title, clears the tab bar and the capsule, and its scroll collapses the title (data-phone-scroll). A page with its own heading (data-compact) starts under the header row. */
+.lh-media-view.lh-media-phone {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-top: var(--app-header-offset);
+  padding-bottom: calc(var(--phone-bottom-chrome, 96px) + 12px);
+}
+.lh-media-view.lh-media-phone[data-compact='true'] {
+  padding-top: var(--lh-head-row);
+}
+.lh-media-phone .lh-media-segs {
+  display: block;
+  padding: 6px 16px 12px;
+}

@@ -1,0 +1,31 @@
+/*
+ * @file error-screen.css
+ * @description The error screen's page (ErrorScreen.tsx): the empty-state card centred on the canvas, with a taller picture because the lighthouse stands tall. Tokens only.
+ * Used by: ErrorScreen.
+ */
+.lh-error {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--canvas);
+}
+.lh-error .es {
+  width: 100%;
+  max-width: 360px;
+  padding-top: 20px;
+}
+.lh-error .lh-error-pic {
+  width: 230px;
+  height: 250px;
+}
+.lh-error .es-title {
+  font-size: 19px;
+}
+.lh-error .es-body {
+  max-width: none;
+  font-size: 14px;
+}
+.lh-error .es-actions {
+  margin-top: 6px;
+}

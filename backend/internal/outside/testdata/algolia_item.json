@@ -1,0 +1,80 @@
+{
+  "id": 41000001,
+  "created_at": "2026-10-30T08:15:20.000Z",
+  "created_at_i": 1793348120,
+  "type": "story",
+  "author": "pg",
+  "title": "Show HN: A calm feed reader",
+  "url": "https://example.com/calm",
+  "text": null,
+  "points": 312,
+  "parent_id": null,
+  "story_id": 41000001,
+  "options": [],
+  "children": [
+    {
+      "id": 41000010,
+      "created_at": "2026-10-30T08:40:00.000Z",
+      "type": "comment",
+      "author": "alice",
+      "text": "<p>Love the <i>e-ink</i> theme &amp; the Today page.</p>",
+      "points": null,
+      "parent_id": 41000001,
+      "story_id": 41000001,
+      "children": [
+        {
+          "id": 41000011,
+          "created_at": "2026-10-30T09:00:00.000Z",
+          "type": "comment",
+          "author": null,
+          "text": null,
+          "parent_id": 41000010,
+          "story_id": 41000001,
+          "children": [
+            {
+              "id": 41000012,
+              "created_at": "2026-10-30T09:10:00.000Z",
+              "type": "comment",
+              "author": "carol",
+              "text": "<p>A reply under a deleted comment.</p>",
+              "parent_id": 41000011,
+              "story_id": 41000001,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 41000020,
+      "created_at": "2026-10-30T08:45:00.000Z",
+      "type": "comment",
+      "author": null,
+      "text": null,
+      "parent_id": 41000001,
+      "story_id": 41000001,
+      "children": [
+        {
+          "id": 41000021,
+          "created_at": "2026-10-30T08:50:00.000Z",
+          "type": "comment",
+          "author": "dave",
+          "text": "<p>Hidden with its deleted parent at the top level.</p>",
+          "parent_id": 41000020,
+          "story_id": 41000001,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": 41000030,
+      "created_at": "2026-10-30T10:00:00.000Z",
+      "type": "comment",
+      "author": "bob",
+      "text": "<p>Second top-level comment.</p>",
+      "parent_id": 41000001,
+      "story_id": 41000001,
+      "children": []
+    }
+  ]
+}

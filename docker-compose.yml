@@ -1,0 +1,32 @@
+# Lighthouse for Docker Compose (deploy/README.md). Copy .env.example to .env first: SECRET_KEY and the first owner's
+# e-mail and password are required, and Compose stops with a message if one is missing. Nothing here defaults to an
+# empty string that would weaken a check.
+services:
+  lighthouse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3011:3011"
+    volumes:
+      - lighthouse-data:/data
+    environment:
+      PORT: "3011"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (openssl rand -hex 32)}
+      # The owner is created on an empty database only; afterwards the password is changed in Settings.
+      LIGHTHOUSE_ADMIN_EMAIL: ${LIGHTHOUSE_ADMIN_EMAIL:?set LIGHTHOUSE_ADMIN_EMAIL in .env}
+      LIGHTHOUSE_ADMIN_PASSWORD: ${LIGHTHOUSE_ADMIN_PASSWORD:?set LIGHTHOUSE_ADMIN_PASSWORD in .env (8 characters or more)}
+      # Optional. Unset means unset: an empty value is the same as not setting them.
+      LIGHTHOUSE_PUBLIC_URL: ${LIGHTHOUSE_PUBLIC_URL:-}
+      LIGHTHOUSE_SUITE_APPS: ${LIGHTHOUSE_SUITE_APPS:-}  # Name=https://address pairs for the app switcher
+      LIGHTHOUSE_YARD_URL: ${LIGHTHOUSE_YARD_URL:-}  # with the secret: Yard manages the accounts
+      LIGHTHOUSE_SUITE_SECRET: ${LIGHTHOUSE_SUITE_SECRET:-}
+      LIGHTHOUSE_TRUSTED_PROXY_HEADERS: ${LIGHTHOUSE_TRUSTED_PROXY_HEADERS:-}  # X-Forwarded-For behind one reverse proxy
+      ALLOW_PRIVATE_NETWORK_FEEDS: ${ALLOW_PRIVATE_NETWORK_FEEDS:-}  # true to follow feeds on your own network
+      LIGHTHOUSE_ALLOW_ADMIN_UI: ${LIGHTHOUSE_ALLOW_ADMIN_UI:-}  # true to open PocketBase's dashboard at /_/
+    restart: unless-stopped
+
+volumes:
+  lighthouse-data:

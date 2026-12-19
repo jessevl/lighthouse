@@ -1,0 +1,17 @@
+/*
+ * @file jar.css
+ * @description Where the highlight jar stands: 120 by 132 beside the Highlights heading in a book's side panel. The jar is a picture and says nothing the text beside it does not; the Highlights view's group headers have none (at 28 by 32 it read as a smudge).
+ * Used by: BookSidePanel.
+ */
+.bk-jarhead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bk-jar {
+  display: block;
+  flex: none;
+  width: 120px;
+  height: 132px;
+}

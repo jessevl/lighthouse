@@ -1,0 +1,37 @@
+# Outside calls made for the app
+
+Go: `backend/internal/outside`. The app asks Lighthouse for comments and definitions, and Lighthouse fetches, caches and paces them, so the browser does not talk to these services. Same sign-in and `{error_message}` errors as every `/v1` route.
+
+| Method | Path | What it returns |
+| --- | --- | --- |
+| `GET` | `/v1/comments/hn/:id` | `{story, comments}` for Hacker News item `:id` (a positive integer). |
+| `GET` | `/v1/dictionary/:lang/:word` | A word's definitions from Wiktionary (`en.wiktionary.org/api/rest_v1/page/definition`, fixed host): `{word, language, parts: [{part_of_speech, senses: [{definition, example?}]}], url}`, up to 4 parts and 3 senses each, markup stripped, kept 24 hours in memory. `:lang` is a language tag (`nl`, `en-GB`) reduced to its code; `:word` letters, marks, digits, apostrophes, hyphens and spaces (60 at most), else `400`. `404` when there is no entry in that language (a capitalised word is tried in lower case), `502` when Wiktionary cannot be reached. |
+| `GET` | `/v1/comments/reddit/:subreddit/:postId` | `{post, comments}` for a Reddit post. `:subreddit` is letters, digits and `_`; `:postId` is letters and digits. |
+
+The shapes:
+
+- **Hacker News** (`hn.algolia.com/api/v1/items/:id`, one request). `story` is `{id, type: "story", by?, time, title?, url?, text?, score?, descendants}` (`time` in Unix seconds, `descendants` counts every comment under the story). `comments` is the list of top-level comments `{id, by, time, text, parent, depth, children?}`; a top-level comment without an author (deleted) is dropped with its replies, a nested one stays as `by: "[deleted]"` so the replies under it keep their place. `text` is HTML from Hacker News; the app sanitises it.
+- **Reddit** (`www.reddit.com/r/:subreddit/comments/:postId.json?raw_json=1&limit=100`). `post` is `{id, title, author, selftext?, selftext_html?, url, permalink, score, num_comments, created_utc, subreddit, subreddit_name_prefixed}` (`permalink` is absolute), `comments` is `{id, author, body, body_html, created_utc, score, replies?, depth, is_submitter, distinguished?, stickied, permalink}`; "load more" stubs are skipped.
+
+Errors: `400` for an invalid id or name (nothing invalid reaches the outside URL, and the hosts are fixed), `404` "Thread not found" when the service has no such thread, `502` "Hacker News is not reachable right now" or "Reddit is not reachable right now" for any other failure (a timeout, a refusal or rate limit, an answer over the size cap, an unreadable answer). The app treats a failed load as an empty thread and tries again when the story is reopened.
+
+## TV
+
+`GET /v1/tv/channels` returns the TV lineup, `{channels, checked_at}` (`checked_at` in ms since the epoch). Each channel is `{id, name, group, language, logo, quality, streams}`: `id` is iptv-org's channel id, `group` is `nature`, `knowledge`, `travel`, `news`, `cosy` or `concerts`, `language` is ISO 639-3 (`eng`), `logo` a picture URL, `quality` the best stream's height (`"1080p"`, or empty) and `streams` up to four HLS playlists that answered the server's last check, best first. A channel none of whose streams answered is left out (most often it is geo-blocked where the server is).
+
+The lineup is `backend/internal/tv/lineup.go`: about 50 free channels in English (with a slow, cosy shelf: a fireplace, the sea, Bob Ross, smooth jazz; and concerts: Qello Concerts, Stingray DJAZZ, Qwest TV Jazz & Beyond, Stingray Classica; `group` is one of nature, knowledge, travel, cosy, concerts, news), each allowed only on the hosts its broadcaster or a free, ad-supported service (Tubi, Amagi, Wurl, MediaTailor, Ottera, Samsung TV Plus, Rakuten) plays it from. The server fetches iptv-org's index (`iptv-org.github.io/api`: `streams.json`, `feeds.json`, `logos.json`, at most 48 MB each, 60 s), keeps a channel's streams that are https, from an allowed host, of a feed in the channel's language, need no user agent or referrer and are not marked geo-blocked or not 24/7, best quality first, then tries each through `SafeFetch` (10 s, the first 64 KB must hold `#EXTM3U`). Picks that play on Samsung TV Plus or the Roku Channel name the channel there (`Via`, as a guide is named) and are asked of i.mjh.nz's redirect service (`jmp2.uk`, through `SafeFetch`, redirect not followed); the address it gives is kept only on that service's own playout hosts, so the viewer's device fetches from the service under its rules. Pluto TV's redirects carry a session made for a US address and are not used. Kept 12 hours. The files are read as they arrive, keeping only the lineup's channels, and asked for again with their ETag: an unchanged file (304) is not downloaded or read again, and only the stream checks run.
+
+`GET /v1/tv/guide` returns `{programmes, logos, checked_at}` (`logos` maps a channel id to its picture in the guide file, for channels iptv-org has no logo for): `programmes` maps a channel id to its programmes in time order, from half an hour before the guide's rebuild (`checked_at`) to twelve hours after it, each `{start, stop, title, subtitle?, description?, image?, category?, episode?}` (times in ms; `description` at most 600 characters; `image` https only). A pick names its guide as `<file>#<channel>` in i.mjh.nz's XMLTV files (`https://i.mjh.nz/<file>.xml.gz`, at most 48 MB unpacked), on the platform its stream comes from where there is one; a channel without a guide is missing from `programmes`. Kept 4 hours, and served while a new one is made until it is 8 hours old (after that a request waits for the new one). Each file is read as it arrives and only the programmes of the lineup's channels are parsed; it is asked for again with its ETag, and an unchanged one's programmes are used again for up to 12 hours. A file that fails leaves its channels out; with none read, `503`.
+
+Both answers are made once per rebuild: gzipped when the request accepts it, with a weak `ETag` (`If-None-Match` gets `304`) and `Cache-Control: private, max-age=300`.
+
+Both are kept in memory; once old, the kept one is served while a new one is made beside the request, and a failed refresh keeps the old one. The first request waits up to 90 s for the first one; with none, `503` ("The channel list could not be fetched right now", "The programme guide could not be fetched right now"). The same for every user.
+
+## Caching, pacing and limits
+
+- **Cache.** A thread is kept **5 minutes** in memory (the reader opens one story's thread several times; comments change slowly), at most 500 threads per service, the oldest dropped first. Failures are never cached. Concurrent requests for one thread share one upstream call. The cache is per process and starts empty after a restart.
+- **Pacing.** At least 100 ms between calls to `hn.algolia.com` and 1 s between calls to `www.reddit.com` (Reddit allows few unauthenticated requests); concurrent callers queue behind each other.
+- **Limits.** Each call has a 10 s timeout and its body is read up to 8 MiB; a larger answer is an error, not a truncated thread. Requests carry the User-Agent `Lighthouse/1.0 (+https://github.com/jessevl/lighthouse)` (Reddit refuses requests without a meaningful one) and no cookies or credentials.
+- **Why no SSRF check here.** The hosts are fixed in code and the only caller-supplied parts are validated ids; the address check of `SafeFetch` is for URLs users supply.
+
+Channel and subreddit search are in [listen-watch.md](listen-watch.md#channel-and-subreddit-search).

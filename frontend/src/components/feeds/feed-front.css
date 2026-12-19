@@ -1,0 +1,198 @@
+/* A feed's front page: the band, the name, one line, the best of the month, and the prune card. */
+.lh-ff {
+  margin: 12px 16px 4px;
+  overflow: hidden;
+}
+.lh-ff-band {
+  height: 72px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  overflow: hidden;
+}
+.lh-ff-body {
+  padding: 14px 16px;
+}
+.lh-ff-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.lh-ff-fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+}
+.lh-ff-title {
+  font: 600 31px/1.15 Literata, Georgia, serif;
+  letter-spacing: -0.01em;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+.lh-ff-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  flex: none;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.lh-ff-site:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+.lh-ff-line {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.lh-ff-h {
+  margin: 14px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+.lh-ff-best ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lh-ff-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: calc(100% + 16px);
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+.lh-ff-row:hover {
+  background: var(--color-surface-hover);
+}
+.lh-ff-rt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 14px/1.3 Literata, Georgia, serif;
+}
+.lh-ff-rm {
+  flex: none;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+.lh-ff-prune {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--color-surface-inset);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.lh-ff-prune p {
+  margin: 0;
+}
+.lh-ff-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.lh-ff-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 0;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--color-text-primary);
+  color: var(--paper);
+}
+.lh-ff-btn.quiet {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.lh-ff-btn.quiet:hover {
+  background: var(--color-surface-hover);
+}
+
+/* On the phone: the same, smaller. */
+@media (max-width: 640px) {
+  .lh-ff {
+    margin: 8px 12px 2px;
+  }
+  .lh-ff-band {
+    height: 56px;
+  }
+  .lh-ff-body {
+    padding: 10px 12px 12px;
+  }
+  .lh-ff-title {
+    font-size: 24px;
+  }
+  .lh-ff-site span {
+    display: none;
+  }
+  .lh-ff-prune {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* E-ink: two inks, 1.5px outlines, no tints. The pattern draws itself in lines. */
+html.theme-eink .lh-ff {
+  box-shadow: none;
+  border: 1.5px solid #000;
+}
+html.theme-eink .lh-ff-band {
+  border-bottom: 1.5px solid #000;
+}
+html.theme-eink .lh-ff-fav {
+  background: transparent !important;
+  box-shadow: 0 0 0 1.5px #000 !important;
+}
+html.theme-eink .lh-ff-line,
+html.theme-eink .lh-ff-h,
+html.theme-eink .lh-ff-rm,
+html.theme-eink .lh-ff-site {
+  color: #9a9a9a;
+}
+html.theme-eink .lh-ff-row:hover,
+html.theme-eink .lh-ff-site:hover {
+  background: transparent;
+}
+html.theme-eink .lh-ff-prune {
+  background: transparent;
+  border: 1.5px solid #9a9a9a;
+}
+html.theme-eink .lh-ff-btn {
+  background: transparent;
+  color: #000;
+  border: 1.5px solid #000;
+}
+html.theme-eink .lh-ff-btn.quiet {
+  border-color: #9a9a9a;
+  color: #9a9a9a;
+}

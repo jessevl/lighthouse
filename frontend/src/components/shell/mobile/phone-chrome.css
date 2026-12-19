@@ -1,0 +1,335 @@
+/*
+ * The phone chrome: the header row and large title, the tab bar, the Feeds and Saved screens, the sheets
+ * and the e-ink outlines. Tokens only, so light, dark and e-ink follow.
+ */
+
+/* ---------- the phone root ---------- */
+.lh-phone {
+  /* Frameer's header sits in the flow above the screen, so a view starts right under it: no header offset to pad by. */
+  --lh-head-row: 0px;
+  --app-header-offset: 0px;
+  --phone-mini-h: 0px;
+  --phone-bottom-chrome: calc(22px + 66px + 16px + var(--phone-mini-h) + var(--safe-area-bottom));
+  --app-navbar-offset: var(--phone-bottom-chrome);
+  background: var(--canvas);
+}
+
+/* ---------- the large title collapses without moving the screen ----------
+   Frameer shrinks the large title's height as the list scrolls, which moves the whole screen up in layout: the browser counts that as a
+   layout shift (0.079 on a phone) whenever a scroll comes with a tap. Here the title keeps its height and the list rises over it with a
+   transform instead (--title-p is the same 0 to 1), and the stage grows at its bottom edge, which is not a move. */
+.lh-phone[data-large-title] .fr-lt {
+  height: var(--lh-lt-h);
+}
+.lh-phone[data-large-title] .lh-phone-stage {
+  margin-bottom: calc(var(--lh-lt-h) * var(--title-p, 0) * -1);
+}
+.lh-phone[data-large-title] .lh-phone-scroll {
+  transform: translateY(calc(var(--lh-lt-h) * var(--title-p, 0) * -1));
+}
+
+/* ---------- the segmented row of Listen and Watch ---------- */
+.lh-psegs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-3);
+}
+.lh-psegs button {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 13.5px/1 Geist, system-ui, sans-serif;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lh-psegs button[data-on='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+.lh-psegs button:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 1px;
+}
+
+/* ---------- Feeds and Saved screens ---------- */
+.lh-phone-feeds {
+  --lh-pr-h: 46px;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.lh-phone-feeds .lh-pane {
+  border-left: 0;
+  height: auto;
+  padding: 0 12px;
+}
+.lh-phone-feeds .lh-pane-scroll {
+  overflow: visible;
+}
+.lh-phone-feeds .lh-pr {
+  font-size: 15.5px;
+}
+.lh-phone-feeds .lh-ptl {
+  display: none;
+}
+.lh-phone-feeds .lh-pin {
+  display: none !important;
+}
+.lh-phone-later {
+  min-height: 100%;
+}
+.lh-lrows {
+  list-style: none;
+  margin: 0 16px;
+  padding: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.lh-lrows li + li {
+  border-top: 1px solid var(--line);
+}
+.lh-lrow {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 100%;
+  min-height: 74px;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+}
+.lh-lrow:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.lh-lmain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lh-lmain .lh-tt {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-lmeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.lh-lth {
+  width: 56px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+/* ---------- the sheets ---------- */
+.lh-sheet {
+  left: 8px !important;
+  right: 8px !important;
+  bottom: calc(8px + var(--safe-area-bottom)) !important;
+  border-radius: 36px !important;
+  background: var(--paper) !important;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15) !important;
+}
+.lh-sheet.translate-y-full {
+  translate: 0 calc(100% + 24px) !important;
+}
+/* the 40x5 handle */
+.lh-sheet > div:first-child > div {
+  width: 40px;
+  height: 5px;
+  background: var(--line-2);
+}
+.lh-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 16px 14px;
+  color: var(--ink);
+}
+.lh-sheet-head h2 {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+.lh-sheet-story {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+.lh-sheet-story .th {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--paper-3) center / cover;
+}
+.lh-sheet-story .tt {
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-sheet-story .sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lh-li:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.lh-lis {
+  border-radius: 18px;
+  background: var(--paper-2);
+  overflow: hidden;
+  --icon-bg: var(--paper-2);
+}
+.lh-li {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.lh-li:last-child {
+  border-bottom: 0;
+}
+.lh-li .gi-line:not(.gi-fixed),
+.lh-li svg {
+  color: var(--ink-2);
+}
+.lh-li .lb {
+  flex: 1;
+  min-width: 0;
+}
+.lh-li .vl {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.lh-vseg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--paper-2);
+}
+.lh-vseg + .lh-vseg {
+  margin-top: 8px;
+}
+.lh-vseg-b {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.lh-vseg-b[data-on='true'] {
+  background: var(--paper);
+  box-shadow: var(--shadow-pill);
+  color: var(--coral-ink);
+}
+
+/* ---------- e-ink: outlines, no glass, no motion ---------- */
+html.theme-eink .fr-lt-sub {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+html.theme-eink .fr-tabs {
+  background: #fff;
+  border: 1.5px solid #000;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html.theme-eink .fr-tab[data-on='true'] .gi-line {
+  color: #fff;
+  --icon-bg: #000;
+}
+html.theme-eink .fr-tab[data-on='true'] {
+  background: #000;
+  color: #fff;
+}
+html.theme-eink .fr-pb,
+html.theme-eink .fr-ptools,
+html.theme-eink .fr-phead-title,
+html.theme-eink .lh-psegs {
+  background: #fff;
+  border: 1.5px solid #000;
+  box-shadow: none;
+}
+html.theme-eink .lh-psegs button[data-on='true'] {
+  background: #000;
+  color: #fff;
+  box-shadow: none;
+}
+html.theme-eink .lh-sheet {
+  border: 1.5px solid #000;
+  box-shadow: none !important;
+}
+
+/* The compact title pill: a long name ends in an ellipsis and never loses its start (a flex box with centred text clips both ends). */
+.fr-phead-title.lh-phead-title {
+  display: block;
+  line-height: 48px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+/* ---------- e-ink on the phone: two inks, black for every word ----------
+   The mid grey (#9a9a9a) is for outlines and rules; text, the tab labels and the segment that is off are black, and the small
+   lighthouse in the tools pill is drawn in black and white like the rest of the pill. */
+html.theme-eink .lh-phone {
+  --ink-2: #000;
+  --ink-3: #000;
+}
+html.theme-eink .lh-phone .lh-sync-lh canvas {
+  filter: grayscale(1) contrast(4) brightness(0.8);
+}

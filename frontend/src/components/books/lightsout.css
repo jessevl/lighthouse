@@ -1,0 +1,78 @@
+/*
+ * @file lightsout.css
+ * @description Lights out as a full screen: the night picture takes the left two thirds at full height and the words the last third; below 720 px the picture sits above the words. The overlay is a `.dark` wrapper, so the clay tokens are the dark ones whatever the theme (e-ink leaves the class off and keeps its greys). Tokens only.
+ * Used by: LightsOut.
+ */
+.lh-lightsout {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.lh-lightsout-pic {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.lh-lightsout-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 32px clamp(20px, 3vw, 44px);
+}
+.lh-lightsout-words h2 {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.lh-lightsout-words p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.lh-lightsout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.lh-lightsout-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line, currentColor);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lh-lightsout-btn:focus-visible {
+  outline: 2px solid var(--coral-line, var(--coral));
+  outline-offset: 2px;
+}
+.lh-lightsout-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.lh-lightsout-primary {
+  border-color: transparent;
+  background: var(--coral-strong);
+  color: white;
+}
+@media (max-width: 720px) {
+  .lh-lightsout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .lh-lightsout-words {
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}

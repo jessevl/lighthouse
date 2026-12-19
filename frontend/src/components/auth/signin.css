@@ -1,0 +1,103 @@
+/*
+ * @file signin.css
+ * @description What the sign-in screens add to Frameer's AuthShell and AuthArt: the "Change server address" link (coral, like the other suite apps' sign-in links, Frameer's AuthLink) with its error, and the four floating cards. The frame, the chip, the fields, the buttons, the field of the art and the tiles' float are Frameer's. Every colour is a token. The sweep stops under reduced motion and e-ink; e-ink draws the field and cards as outlines (two inks, no shadow or blur).
+ * Used by: SignInArt, ServerAddress.
+ */
+.signin-server {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.signin-change {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  color: var(--coral-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+.signin-change:hover {
+  text-decoration: underline;
+}
+.signin-change:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (pointer: coarse) {
+  .signin-change {
+    min-height: 44px;
+  }
+}
+.signin-srv-error {
+  margin: 0;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* A card is a tile of the art: it fills the tile's width and sets its own height. */
+.signin-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper) 70%, transparent), 0 16px 30px -16px color-mix(in srgb, var(--coral-ink) 55%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.signin-card small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.signin-badge {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+.dark .signin-badge {
+  color: var(--canvas);
+}
+
+/* E-ink: two inks, outlines instead of tints and shadows. AuthArt paints its field and its tiles' borders inline, so these need !important. */
+html.theme-eink [data-auth-art] {
+  background: var(--paper) !important;
+  border: 1.5px solid var(--line-2);
+}
+html.theme-eink [data-auth-art] .signin-tile {
+  border-color: var(--line-2) !important;
+  box-shadow: none;
+}
+html.theme-eink .signin-card {
+  background: var(--paper);
+  border: 1.5px solid var(--line-2);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* The badges are ink tiles with paper marks, so their icons are not black on black */
+html.theme-eink .signin-badge,
+html.theme-eink .signin-badge .gi-line {
+  color: var(--paper);
+}

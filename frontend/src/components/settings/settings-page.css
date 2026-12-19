@@ -1,0 +1,136 @@
+/*
+ * @file settings-page.css
+ * @description Settings as a section of the shell: the stage page under the docked bar (the crumb, the status at its right end, the scroller that passes under the bar), the phone screens (the list, a page) and the e-ink look of Frameer's settings kit, whose parts draw the pane's list, the page's frame and every group.
+ * Tokens only. Motion: none. E-ink: two inks, 1.5 px outlines, no tints or shadows; the current row inverts (shell.css).
+ * Used by: SettingsNav, SettingsPage.
+ */
+
+.lh-st-about {
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.lh-st-mono {
+  font-family: 'Geist Mono', monospace;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- stage: the bar's crumb and status ---------- */
+.lh-st-crumbs {
+  min-width: 0;
+}
+.lh-st-crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.lh-st-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.lh-st-crumb {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.lh-st-crumb-sep {
+  color: var(--ink-2);
+}
+.lh-st-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* ---------- stage: the page ---------- */
+/* The page fills the stage; its scroller reaches up behind the docked bar and starts the page below it, so what scrolls passes under the bar's blur (as in Feeds and Listen). */
+.lh-st-page {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ink);
+}
+.lh-st-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: var(--bar-height);
+  scroll-padding-top: var(--bar-height);
+}
+/* The groups of a page, one above the other with the kit's air between them. */
+.lh-st-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* ---------- phone ---------- */
+/* The list keeps the phone's 12 px edge; a page's frame brings its own. */
+.lh-st-phone {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+  padding: var(--app-header-offset) 12px calc(var(--phone-bottom-chrome, 96px) + 12px);
+}
+.lh-st-phone[data-section] {
+  padding-left: 0;
+  padding-right: 0;
+}
+.lh-st-phone .lh-st-about {
+  padding: 18px 8px 0;
+}
+.lh-st-phone-status {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 0 12px;
+}
+.lh-st-phone-status:empty {
+  display: none;
+}
+
+/* ---------- e-ink: two inks, outlines, nothing tinted ---------- */
+/* The kit's cards, tiles and bars take the e-ink tokens (black lines, white paper); what follows is what tokens cannot say: 1.5 px outlines, and selection inverted instead of a tint. */
+html.theme-eink [data-settings-page] .rounded-2xl,
+html.theme-eink .lh-pane nav[aria-label='Settings'] input,
+html.theme-eink .lh-st-phone input[type='search'] {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+html.theme-eink .lh-pane nav[aria-label='Settings'] a[aria-current='page'],
+html.theme-eink .lh-st-phone a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+html.theme-eink [data-settings-page] button[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+html.theme-eink .lh-st-crumb,
+html.theme-eink .lh-st-crumb-sep {
+  color: var(--ink);
+}
+html.theme-eink .lh-st-about {
+  color: var(--color-text-secondary);
+}
+/* The kit's switch: off is an outlined track with a black knob, on a black track with a white knob. */
+html.theme-eink [data-settings-page] button[role='switch'][aria-checked='false'] > span {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+html.theme-eink [data-settings-page] button[role='switch'][aria-checked='false'] > span > span {
+  background: var(--ink);
+}

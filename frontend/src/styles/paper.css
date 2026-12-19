@@ -1,0 +1,68 @@
+/*
+ * @file paper.css
+ * @description Paper and a breath of light: the grain and the hour's faint wash on the app's paper surfaces (the stage card, the docked pane, the phone's screen), laid behind their content so type and pictures stay clean. The wash variables come from Frameer's `usePaper`; the grain is Frameer's four static PNG tiles (`frameer/src/styles/grain/`), picked here by screen density the way Frameer's `paper.css` does it (a screen under 1.5 device pixels per CSS pixel takes the fainter `-low` tile; a tile is 256 device pixels, so its CSS size is 256 / density). This is not Frameer's `paper.css` itself because that styles `.paper-surface`, which Lighthouse already uses with a card look. The tile urls are relative to `src/index.css`, not to this file: Tailwind inlines this import and Vite then resolves urls from the entry. Off in print, with forced colours and in e-ink.
+ * Used by: the desktop and phone shells (`.lh-paper`).
+ */
+.lh-paper {
+  --paper-grain: url('./frameer/src/styles/grain/light-low.png');
+  --paper-grain-size: 256px;
+  position: relative;
+  isolation: isolate;
+}
+
+.dark .lh-paper {
+  --paper-grain: url('./frameer/src/styles/grain/dark-low.png');
+}
+
+@media (min-resolution: 1.25dppx) {
+  .lh-paper {
+    --paper-grain-size: 204.8px;
+  }
+}
+
+@media (min-resolution: 1.5dppx) {
+  .lh-paper {
+    --paper-grain: url('./frameer/src/styles/grain/light.png');
+    --paper-grain-size: 170.667px;
+  }
+  .dark .lh-paper {
+    --paper-grain: url('./frameer/src/styles/grain/dark.png');
+  }
+}
+
+@media (min-resolution: 2dppx) {
+  .lh-paper {
+    --paper-grain-size: 128px;
+  }
+}
+
+@media (min-resolution: 3dppx) {
+  .lh-paper {
+    --paper-grain-size: 85.333px;
+  }
+}
+
+.lh-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--paper-wash, none), var(--paper-grain) 0 0 / var(--paper-grain-size);
+}
+
+.dark .lh-paper::before {
+  background: var(--paper-wash-dark, none), var(--paper-grain) 0 0 / var(--paper-grain-size);
+}
+
+@media print, (forced-colors: active) {
+  .lh-paper::before {
+    display: none;
+  }
+}
+
+/* E-ink is flat: no grain, no wash. */
+html.theme-eink .lh-paper::before {
+  display: none;
+}

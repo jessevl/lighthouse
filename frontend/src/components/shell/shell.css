@@ -1,0 +1,709 @@
+/*
+ * @file shell.css
+ * @description The desktop shell's geometry: the frame, the rail on the canvas, the one card (the docked pane as its left part, then the stage), the docked bar and its controls. It is the suite's frame (Frameer's `AppFrame`: rail on the canvas, pane and stage in one card) drawn as a grid, because the frame eases its columns (frameMotion) and has a band row under the card and a full view, which AppFrame's flex row does not have. E-ink: outlines instead of shadows, the current rail button and pane row are inverted (black fill, white text), no blur and no motion.
+ * While the frame eases (data-moving, set by frameMotion's driver) the stage's content keeps the width it will end at, anchored right, and the docking pane keeps its docked width (its part of the card clips it), so neither re-flows on every frame of the ease.
+ * Used by: DesktopShell and the parts it renders.
+ */
+
+/* ---------- frame ---------- */
+/* Three columns: the rail (on the canvas, flush left), the docked pane and the stage, with no gap: the pane and the stage are one card. `--lh-side-w` is rail + pane (frameMotion reads it). `--rail-surface` tells Frameer's Rail the surface it stands on, so its line icons occlude with the canvas. */
+.lh-frame {
+  display: grid;
+  --rail-surface: var(--canvas);
+  --lh-side-w: 293px;
+  grid-template-columns: 62px calc(var(--lh-side-w) - 62px) minmax(0, 1fr);
+  gap: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 10px 10px 10px 0;
+  height: 100dvh;
+  width: 100vw;
+  box-sizing: border-box;
+  background: var(--canvas);
+  color: var(--ink);
+  overflow: hidden;
+  transition: grid-template-columns 0.32s var(--spring);
+}
+/* The rail runs the full height; the pane and the stage stop above the band row, which sits under the card (pane and stage). Empty, it has no height and no gap above it. */
+.lh-frame > .lh-side {
+  grid-column: 1 / 3;
+  grid-row: 1 / -1;
+}
+.lh-frame > .lh-stage {
+  grid-column: 3;
+  grid-row: 1;
+}
+.lh-band-slot {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+.lh-band-slot:has(> .lh-band) {
+  margin-top: 10px;
+}
+/* A story is open (or the pane floats, or there is none): the pane column closes and the card is the stage alone. */
+.lh-frame[data-pane='tucked'] {
+  --lh-side-w: 62px;
+}
+
+/* ---------- the side: the rail on the canvas, the pane in the card ---------- */
+/* A subgrid over the frame's first two columns and both rows: no card, fill or grain of its own, so the rail sits on the canvas. */
+.lh-side {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  min-height: 0;
+}
+.lh-side > [data-testid='rail'] {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  min-height: 0;
+}
+/* The docked pane is the card's left part: paper and grain (`.lh-card.lh-paper`), the card's left corners, and a line on its right where the stage begins (the stage drops its left border and corners against it). */
+.lh-side-pane.lh-card {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+}
+.lh-frame[data-pane='docked'] > .lh-stage.lh-card {
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* The current section's icon is coral ink (Frameer's rail leaves it grey); e-ink inverts it below. */
+.lh-side [data-testid='rail'] [aria-current='page'] {
+  color: var(--coral-ink);
+}
+
+.lh-rb {
+  all: unset;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.lh-rb:hover {
+  background: var(--hover);
+}
+.lh-rb:hover,
+.lh-rb:focus-visible {
+  color: var(--ink);
+}
+.lh-rb:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-rb.sm {
+  width: 30px;
+  height: 30px;
+}
+
+/* The pane: its heading row flush with the card's top edge, then the rows. */
+.lh-pane {
+  padding: 0 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+.lh-pane-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* room for focus rings inside the scroll box */
+  margin: 0 -10px;
+  padding: 2px 10px;
+}
+/* The heading row (FRAME_PANE_HEAD: the bar's height, colour and hairline) spans the pane's full width, level with the docked bar beside it, so the bar's hairline runs on unbroken across the card. 10 px below it to the first row. */
+.lh-ptl {
+  margin: 0 -10px 6px;
+}
+.lh-ptl h2 {
+  margin: 0;
+}
+.lh-pk {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 16px 8px 6px;
+  display: flex;
+  align-items: center;
+}
+.lh-pk h3 {
+  margin: 0;
+  flex: 1;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-pk .meta {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+.lh-pr {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: var(--lh-pr-h, 32px);
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 0;
+  flex: none;
+}
+.lh-pr .gi-line:not(.gi-fixed) {
+  color: var(--ink-2);
+}
+.lh-pr:hover {
+  background: var(--hover);
+}
+.lh-pr:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-pr[disabled] {
+  cursor: default;
+  opacity: 0.5;
+}
+.lh-pr[disabled]:hover {
+  background: transparent;
+}
+.lh-pr .lb {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.lh-pr .c {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lh-fail {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+html.theme-eink .lh-fail {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.lh-pin {
+  all: unset;
+  box-sizing: border-box;
+  display: none;
+  position: absolute;
+  right: 6px;
+  top: calc((var(--lh-pr-h, 32px) - 22px) / 2);
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.lh-pr-wrap:hover .lh-pin,
+.lh-pin:focus-visible {
+  display: grid;
+}
+.lh-pr-wrap:hover .c {
+  visibility: hidden;
+}
+.lh-pin:hover {
+  color: var(--ink);
+  background: var(--paper-3);
+}
+.lh-pin:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-pr[aria-current] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  color: var(--coral-ink);
+}
+.lh-pr[aria-current] .gi-line,
+.lh-pr[aria-current] .c {
+  color: var(--coral-ink);
+}
+.lh-pr.sub {
+  padding-left: 30px;
+}
+.lh-pr-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+  flex: none;
+}
+.lh-pr-wrap > .lh-pr {
+  flex: 1;
+}
+.lh-pr-wrap > .lh-chev-btn + .lh-pr {
+  padding-left: 4px;
+}
+.lh-chev-btn {
+  all: unset;
+  box-sizing: border-box;
+  width: 20px;
+  height: var(--lh-pr-h, 32px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-3);
+  flex: none;
+}
+.lh-chev-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+  border-radius: 6px;
+}
+.lh-chev-btn svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.32s var(--spring);
+}
+.lh-chev-btn[data-open='false'] svg {
+  transform: rotate(-90deg);
+}
+.lh-fav {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.lh-fav.sm {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+.lh-fav > * {
+  width: 100%;
+  height: 100%;
+}
+.lh-pane-foot {
+  flex: none;
+  padding: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lh-pane-note {
+  padding: 10px 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* Moving: the pane that docks is laid out once at its docked width (its column less the rail's 62 px and its two borders) and revealed as the card grows, not squeezed through every width in between. */
+.lh-frame[data-moving] .lh-side-pane .lh-pane {
+  width: calc(var(--lh-side-w) - 64px);
+}
+
+/* ---------- stage ---------- */
+/* Moving: the card's edge eases over content laid out at its end width, anchored to the right edge so the pane seems to slide; the content re-flows once, when the ease ends. */
+.lh-frame[data-moving] .lh-stage {
+  justify-content: flex-end;
+}
+.lh-frame[data-moving] .lh-stage-main {
+  flex: none;
+  width: var(--lh-stage-target);
+  contain: layout paint;
+}
+.lh-frame[data-moving] .lh-full {
+  left: auto;
+  width: var(--lh-stage-full);
+}
+.lh-stage.lh-card {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  --app-header-offset: var(--bar-height);
+  container: lh-stage / inline-size;
+}
+/* The full view (Full screen, e-ink, lifted, any story from Today) fills the stage card. `contain` makes it the box the reader's fixed layers are placed in. */
+.lh-full {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: var(--color-surface-primary);
+  border-radius: inherit;
+  overflow: hidden;
+  contain: layout paint;
+}
+.lh-stage-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.lh-stage-list {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.lh-stage-listbody {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+/* A story is open: the list is a fixed 340px column beside the story. */
+.lh-stage-main[data-reading='true'] .lh-stage-list {
+  flex: none;
+  width: 340px;
+  border-right: 1px solid var(--line);
+}
+.lh-stage-story {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* ---------- side panel slot ---------- */
+.lh-side-panel {
+  --lh-panel-w: 340px;
+  width: var(--lh-panel-w);
+  flex: none;
+  border-left: 1px solid var(--line);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+}
+/* The panel's own 56px header row, level with the bar: a panel's content starts with one. */
+.lh-side-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  flex: none;
+  height: var(--bar-height);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.lh-side-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Medium and Narrow: no room to dock the panel, so it floats as a card over the story and leaves the bar alone. */
+.lh-stage:not([data-layout='wide']) .lh-side-panel {
+  position: absolute;
+  top: 74px;
+  right: 22px;
+  bottom: 22px;
+  width: 318px;
+  max-width: calc(100% - 44px);
+  z-index: 45;
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+html.theme-eink .lh-stage:not([data-layout='wide']) .lh-side-panel {
+  box-shadow: none;
+  border: 1.5px solid #000;
+}
+/* A story in the full view covers the stage (z-index 50): the side panel (Now playing from the rail's player, say) floats over it as a card, under the reader's bar. */
+.lh-stage:has(> .lh-full) .lh-side-panel {
+  position: absolute;
+  top: 74px;
+  right: 22px;
+  bottom: 22px;
+  width: 318px;
+  max-width: calc(100% - 44px);
+  z-index: 60;
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+html.theme-eink .lh-stage:has(> .lh-full) .lh-side-panel {
+  box-shadow: none;
+  border: 1.5px solid #000;
+}
+/* It slides in from the right edge like the floating pane (12 px and a fade on the spring), and back out when it closes. */
+.lh-side-panel {
+  animation: lh-side-in 0.32s var(--spring) both;
+}
+.lh-side-panel[data-leaving='true'] {
+  pointer-events: none;
+  animation: lh-side-out 0.22s ease-in both;
+}
+@keyframes lh-side-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lh-side-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+html.theme-eink .lh-side-panel,
+html.theme-eink .lh-side-panel[data-leaving='true'] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-side-panel,
+  .lh-side-panel[data-leaving='true'] {
+    animation: none;
+  }
+}
+
+/* A story's discussion takes a wide panel: docked, up to 680 px and never more than half the stage; floating, up to 680 px. */
+.lh-side-panel[data-size='wide'] {
+  --lh-panel-w: min(680px, 50%);
+}
+.lh-stage:not([data-layout='wide']) .lh-side-panel[data-size='wide'],
+.lh-stage:has(> .lh-full) .lh-side-panel[data-size='wide'] {
+  width: 680px;
+}
+
+/* Narrow: the story covers the list (Close brings the list back). */
+.lh-stage[data-layout='narrow'] .lh-stage-main[data-reading='true'] .lh-stage-list {
+  display: none;
+}
+
+/* ---------- docked bar ---------- */
+.lh-dock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--bar-height);
+  box-sizing: border-box;
+  padding: 0 14px 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+}
+.lh-dock-title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-dock-count {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.lh-seg {
+  display: inline-flex;
+  background: var(--paper-3);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+  flex: none;
+}
+.lh-sb {
+  all: unset;
+  box-sizing: border-box;
+  height: 28px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.lh-sb.ic {
+  padding: 0;
+  width: 34px;
+}
+.lh-sb:hover {
+  color: var(--ink);
+}
+.lh-sb:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-sb[aria-pressed='true'] {
+  --icon-bg: var(--paper);
+  background: var(--paper);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+}
+.lh-tool {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  flex: none;
+}
+.lh-tool:hover,
+.lh-tool:focus-visible {
+  background: var(--paper-2);
+}
+.lh-tool:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-tool[aria-pressed='true'] {
+  background: var(--paper-3);
+}
+html.theme-eink .lh-tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  --icon-bg: var(--ink);
+}
+
+/* ---------- fallbacks ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lh-dock {
+    background: var(--paper);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lh-dock {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-frame,
+  .lh-float,
+  .lh-float-pane,
+  .lh-chev-btn svg {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- e-ink: outlines, inverted current, no blur, no motion ---------- */
+html.theme-eink .lh-frame,
+html.theme-eink .lh-float,
+html.theme-eink .lh-float-pane,
+html.theme-eink .lh-chev-btn svg {
+  transition: none;
+  animation: none !important;
+}
+html.theme-eink .lh-dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--paper);
+}
+html.theme-eink .lh-float,
+html.theme-eink .lh-float-pane {
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+}
+html.theme-eink [data-testid='rail'] [aria-current],
+html.theme-eink .lh-pr[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+  --icon-bg: var(--ink);
+}
+html.theme-eink .lh-pr[aria-current] .gi-line,
+html.theme-eink .lh-pr[aria-current] .c,
+html.theme-eink [data-testid='rail'] [aria-current] .gi-line {
+  color: var(--paper);
+}
+html.theme-eink .lh-sb[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+  --icon-bg: var(--ink);
+}
+html.theme-eink .lh-sb[aria-pressed='true'] .gi-line {
+  color: var(--paper);
+}
+html.theme-eink .lh-seg,
+html.theme-eink .lh-tool {
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+}
+

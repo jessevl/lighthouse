@@ -1,0 +1,1160 @@
+/**
+ * Today's pages. Page geometry for the desktop and the phone.
+ * A page is exactly the page box's content and never scrolls. Two typefaces, Geist and Literata, and no mono: headlines Geist 650, the Opener's name Geist 700, excerpts Literata roman, figures Geist tabular.
+ * A tile is radius var(--ed-r) (16, 14 on the phone) on paper-2 with a 1px hairline and the picture flush with its edge; on the phone the page has no paper of its own and lies on the canvas, its tiles on paper. A section's hue shows only as a dot (--ed-dot) or the Opener's rule (--ed-dot too: coral for Top stories); no wall of colour sits behind text.
+ * Dark: headlines stay full ink, excerpts ink-2, pictures dim 6%. E-ink: no gradient, shadow or blur; text over a picture sits in a solid paper box with a 1.5px outline; pictures are grayscale; the page turns instantly.
+ */
+.ed-page {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* edition.css also styles `.ed-page` (the frame a page turns in: absolute, inset 0). A PageView root is the grid inside it, in flow, filling its parent's content box (the page box's inset is the parent's padding). */
+.ed-page[data-grid] {
+  position: relative;
+  inset: auto;
+}
+
+/* ---------------------------------------------------------------- a story tile */
+.ed-story {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ed-r, 16px);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+}
+/* A story read since the last reflow keeps its place: its headline at 60% and a quiet "Read" chip. */
+.ed-story[data-read] .ed-hl {
+  opacity: 0.6;
+}
+
+.ed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--ed-pad, 12px);
+}
+.ed-story[data-layout='stack'] .ed-body {
+  flex: none;
+}
+/* A stack tile without a picture: the text has the whole tile, from the top (StoryPanel fits it to all of it). */
+.ed-story[data-layout='stack'][data-pic='no'] .ed-body {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+/* A big tile without a picture is a feature: the headline and its larger deck sit in the middle of the tile. */
+.ed-story[data-layout='stack'][data-pic='no'][data-feature='true'] .ed-body {
+  justify-content: center;
+  gap: 12px;
+}
+.ed-story[data-feature='true'] .ed-dek {
+  color: var(--ink);
+}
+
+.ed-pic-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--paper-3);
+}
+/* The feed's pattern where a big tile has no picture. */
+.ed-pat {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.ed-pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* A story without a picture is a plain tile on paper-2, its text at the foot of overlay and split tiles. */
+.ed-story[data-pic='no'][data-layout='overlay'],
+.ed-story[data-pic='no'][data-layout='split'] {
+  justify-content: flex-end;
+}
+
+.ed-src {
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The title is the slot's one button; its ::after covers the slot. */
+.ed-hl {
+  all: unset;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif);
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  /* The line is tighter than the glyphs: pad the box so the last line's descenders are not cut, and pull it back so the layout is unchanged. */
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  hyphens: manual;
+  min-width: 0;
+}
+.ed-hl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.ed-hl:focus-visible::after {
+  outline: 2px solid var(--coral);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
+/* The excerpt: Literata roman, never italic. */
+.ed-dek {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font: 400 14px/1.45 Literata, Georgia, serif;
+  color: var(--ink-2);
+}
+.ed-story[data-role='lead'] .ed-dek {
+  font-size: 16px;
+}
+.ed-story[data-role='side'] .ed-dek {
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- key badges: after a key press */
+.ed-num {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 12px/1 var(--font-sans, 'Geist Variable', sans-serif);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.ed-page[data-keys='true'] .ed-num {
+  display: inline-grid;
+}
+/* On the phone a text-only tile has no picture to put the badge on, so its first line (kicker or headline) starts to the right of it. */
+.ed-page[data-keys='true'] .ed-story[data-pic='no']:not([data-feature='true']) .ed-body > :first-child {
+  text-indent: 30px;
+}
+
+.ed-read {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font: 600 10px/1 var(--font-sans, 'Geist Variable', sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- overlay: text on the picture over a scrim */
+.ed-story[data-layout='overlay'] {
+  justify-content: flex-end;
+  color: var(--ed-on-pic);
+}
+.ed-story[data-layout='overlay'] .ed-pic-box {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  flex: none;
+  margin: 0;
+  border-radius: 0;
+}
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-pic-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ed-scrim);
+}
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-hl,
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-src {
+  color: var(--ed-on-pic);
+}
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-src {
+  opacity: 0.9;
+}
+/* The cover's lead runs a long headline up the picture, so its kicker sits where the scrim is still thin: the scrim is laid twice (the same token) and the kicker is fully opaque. */
+.ed-cover-lead.ed-story[data-layout='overlay'][data-pic='yes'] .ed-pic-box::after {
+  background: var(--ed-scrim), var(--ed-scrim);
+}
+.ed-cover-lead.ed-story[data-layout='overlay'][data-pic='yes'] .ed-src {
+  opacity: 1;
+}
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-dek {
+  color: var(--ed-on-pic);
+  opacity: 0.88;
+}
+/* A clay object is pale, so a scrim and white text would not be legible on it. Where the text would take most of the tile (a phone's lead) the object has its own band at the top (the box's height is set inline) and the headline is set in ink on paper below it: nothing overlaps the text. */
+.ed-story[data-layout='overlay'][data-art='tight'] {
+  background: var(--paper-2);
+}
+.ed-story[data-layout='overlay'][data-art='tight'] .ed-pic-box {
+  inset: 0 0 auto 0;
+  z-index: 0;
+}
+.ed-story[data-layout='overlay'][data-art='tight'] .ed-pic-box::after {
+  content: none;
+}
+.ed-story[data-layout='overlay'][data-pic='yes'][data-art='tight'] .ed-hl,
+.ed-story[data-layout='overlay'][data-pic='yes'][data-art='tight'] .ed-src,
+.ed-story[data-layout='overlay'][data-pic='yes'][data-art='tight'] .ed-dek,
+html.dark .ed-story[data-layout='overlay'][data-pic='yes'][data-art='tight'] .ed-hl {
+  color: var(--ink);
+}
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-num,
+.ed-story[data-layout='overlay'][data-pic='yes'] .ed-read {
+  background: var(--ed-quote-bg);
+  color: var(--ed-quote-ink);
+}
+.ed-story[data-layout='overlay'][data-pic='no'] {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- cover: the lead, then "In today's edition" as rows */
+.ed-cover-lead .ed-num {
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+}
+.ed-cover-lead[data-role='lead'] .ed-hl {
+  letter-spacing: -0.028em;
+}
+
+.ed-edition {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: var(--ed-r, 16px);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+.ed-edition-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ed-edition-head b {
+  flex: none;
+  font-weight: 650;
+  color: var(--ink);
+}
+.ed-edition-head span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.ed-rows {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.ed-row-item {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.ed-row-item[data-more] {
+  flex: 0 0 40px;
+}
+.ed-row {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 10px 2px 6px;
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--ink);
+}
+.ed-row:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.ed-row-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.ed-row-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-row-count {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.ed-row-hls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+/* Each headline is its own item: a short dash in the gutter under the section's dot, the text indented to the section name (a wrapped line keeps that indent), so two titles never read as one sentence. */
+.ed-row-hl {
+  position: relative;
+  display: block;
+  padding-left: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 14px/18px Literata, Georgia, serif;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.ed-row-hl[data-read] {
+  opacity: 0.6;
+}
+.ed-row-hl::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 8px;
+  width: 6px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-3);
+}
+.ed-row[data-wrap] .ed-row-hl {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* The shelf under the cover's rows. */
+.ed-shelf {
+  flex: none;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+.ed-shelf > b {
+  display: block;
+  height: 24px;
+  padding-top: 6px;
+  box-sizing: border-box;
+  font: 650 11px/1.3 Geist, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ed-shelf ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ed-shelf li {
+  height: 52px;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+}
+.ed-shelf-tile {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+/* The book you are reading: its real cover at 40 x 56, the label line, then the title. */
+.ed-shelf li:has(.ed-shelf-tile[data-kind='book']) {
+  height: 68px;
+}
+.ed-shelf-tile[data-kind='book'] {
+  height: 64px;
+}
+.ed-shelf-tile[data-kind='book'] .ed-shelf-cover {
+  width: 40px;
+  height: 56px;
+}
+.ed-shelf-tile:hover {
+  background: var(--hover);
+}
+.ed-shelf-tile:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+.ed-shelf-cover {
+  flex: none;
+  width: 30px;
+  height: 40px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper-3);
+}
+.ed-shelf-cover img,
+.ed-shelf-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ed-shelf-tile:not([data-kind='book']) .ed-shelf-cover {
+  width: 40px;
+}
+.ed-shelf-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ed-shelf-label {
+  font: 600 11px/1.3 Geist, sans-serif;
+  color: var(--coral-ink);
+}
+.ed-shelf-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ed-shelf-sub {
+  font-weight: 400;
+  color: var(--ink-3, var(--ink));
+}
+.ed-shelf-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 400 13px/1.3 Literata, Georgia, serif;
+  color: var(--ink);
+}
+.ed-row-more {
+  flex-direction: row;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.ed-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  flex: none;
+  background: var(--ed-dot, var(--ink-2));
+}
+
+/* ---------------------------------------------------------------- opener and band: the hue is a rule or a dot */
+.ed-opener-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 4px;
+  color: var(--ink);
+}
+/* The section's object, large, at the right of the head. It takes the head's height; the text keeps clear of it by the head's right padding. */
+.ed-opener-art {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  overflow: hidden;
+  border-radius: var(--ed-r, 16px);
+}
+.ed-rule {
+  flex: none;
+  width: 26px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ed-dot, var(--ink-2));
+}
+.ed-opener-name {
+  flex: none;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-sans, 'Geist Variable', system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  /* room for descenders: the name clips, so the last line needs it */
+  padding-bottom: 0.1em;
+  color: var(--ink);
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+.ed-opener-line {
+  flex: none;
+  margin: 0;
+  max-height: 44px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: 400 14px/22px Literata, Georgia, serif;
+  color: var(--ink-2);
+}
+
+.ed-band {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: calc(var(--ed-r, 16px) - 4px);
+  background: var(--paper-3);
+  color: var(--ink);
+  font-size: 13px;
+}
+.ed-band b {
+  font-weight: 650;
+}
+.ed-band span:last-child {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* The phone's section band (templates/Band, SectionBand): the section's fill, the name as a kicker over one summary line, a folder's object at the right end. */
+.ed-sband {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: var(--ed-r, 14px);
+  border: 1px solid var(--line);
+  background: var(--ed-fill, var(--paper-3));
+  color: var(--ink);
+}
+.ed-sband[data-art='true'] {
+  padding-right: 100px;
+}
+.ed-sband .ed-src {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.ed-sband .ed-dot {
+  width: 7px;
+  height: 7px;
+}
+.ed-sband-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+/* The object is drawn a little bigger than its box and runs off the band's right edge, as a picture through a window; the box clips it, so nothing leaves the band. */
+.ed-sband .ed-opener-art {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+}
+.ed-sband .ed-opener-art > * {
+  transform: scale(1.25);
+  transform-origin: 35% 50%;
+}
+
+/* ---------------------------------------------------------------- lead and three, duo */
+.ed-duo .ed-body {
+  margin-top: auto;
+}
+
+/* ---------------------------------------------------------------- spotlight */
+.ed-spotlight[data-layout='split'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ed-spotlight[data-layout='split'] .ed-pic-box {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  grid-column: 1;
+  margin: 0;
+  border-radius: 0;
+}
+.ed-spotlight[data-layout='split'] .ed-body {
+  grid-column: 2;
+  justify-content: flex-start;
+  min-height: 0;
+  overflow: hidden;
+}
+.ed-spotlight .ed-body {
+  gap: 8px;
+}
+.ed-pull {
+  margin: 4px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--coral);
+  font: italic 400 13px/1.4 Literata, Georgia, serif;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.ed-start {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ed-start:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- quote */
+.ed-quotepage {
+  justify-content: flex-start;
+  padding: 24px;
+  background: var(--ed-quote-bg);
+  color: var(--ed-quote-ink);
+  border-color: transparent;
+}
+.ed-quote {
+  font-family: Literata, Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ed-quote-ink);
+  overflow: hidden;
+  min-height: 0;
+  margin: auto 0;
+}
+.ed-quote-src {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-width: 0;
+}
+.ed-quote-thumb {
+  width: 54px;
+  height: 40px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.ed-quote-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ed-quotepage .ed-hl,
+.ed-quotepage .ed-src {
+  color: var(--ed-quote-ink);
+}
+.ed-quotepage .ed-src {
+  opacity: 0.7;
+}
+.ed-quotepage .ed-read {
+  background: var(--ed-quote-ink);
+  color: var(--ed-quote-bg);
+}
+
+/* The open book beside or above the reader's highlight. */
+.ed-quote-row {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: center;
+  gap: 24px;
+}
+.ed-quote-row .ed-quote {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.ed-quote-book {
+  display: block;
+  flex: none;
+}
+.ed-quotepage[data-book='above'] .ed-quote-book {
+  align-self: center;
+  margin-bottom: 24px;
+}
+.ed-quotepage[data-book='above'] .ed-quote {
+  margin: 0 0 auto;
+}
+
+/* The reader's own highlight on the Quote page: a small cover, the source line and a Continue button. */
+.ed-quote-cover {
+  flex: none;
+  width: 32px;
+  height: 48px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ed-quote-cover img,
+.ed-quote-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ed-quote-from {
+  font: 500 14px/1.35 Geist, sans-serif;
+  color: var(--ed-quote-ink);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ed-quote-from i {
+  font-family: Literata, Georgia, serif;
+}
+.ed-quote-go {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  margin-left: auto;
+  height: 34px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 600 13px/1 Geist, sans-serif;
+  color: var(--ed-quote-ink);
+  box-shadow: inset 0 0 0 1px var(--ed-quote-ink);
+}
+.ed-quote-go:hover {
+  background: color-mix(in srgb, var(--ed-quote-ink) 14%, transparent);
+}
+.ed-quote-go:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- briefing */
+.ed-item {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.ed-item-n {
+  flex: none;
+  min-width: 14px;
+  font: 600 13px/1.2 var(--font-sans, 'Geist Variable', sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--coral-ink);
+}
+.ed-item .ed-body {
+  padding: 0;
+  gap: 4px;
+  flex: 1;
+}
+.ed-meta {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Briefing draws its own numerals; the 1-9 badge is not used there. */
+.ed-page[data-template='briefing'] .ed-num {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- next section */
+.ed-next {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.ed-next b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ed-next:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- dark: headlines in full ink, excerpts ink-2, pictures dimmed 6% */
+html.dark .ed-hl,
+html.dark .ed-row-hl,
+html.dark .ed-opener-name {
+  color: var(--ink);
+}
+html.dark .ed-story[data-layout='overlay'][data-pic='yes'] .ed-hl {
+  color: var(--ed-on-pic);
+}
+html.dark .ed-dek,
+html.dark .ed-opener-line {
+  color: var(--ink-2);
+}
+html.dark .ed-page :is(.ed-pic, .ed-quote-thumb) {
+  filter: brightness(0.94);
+}
+
+/* ---------------------------------------------------------------- the phone */
+/* The phone's Today sits on the canvas, like the sister apps' phone screens: the page has no paper of its own (a white box with grey cards in it, edge to edge), and its cards are paper. */
+.ed-root[data-phone='true'] .ed-page {
+  background: transparent;
+}
+.ed-root[data-phone='true'] :is(.ed-story, .ed-edition, .ed-band) {
+  background: var(--paper);
+}
+.ed-root[data-phone='true'] .ed-shelf-tile {
+  background: var(--paper-2);
+}
+/* A one-row tile is a row: the text beside a square thumbnail (StoryPanel's PhoneRow). */
+.ed-story[data-layout='row'] {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--ed-pad, 9px) var(--ed-pad, 9px) var(--ed-pad, 9px) calc(var(--ed-pad, 9px) + 3px);
+}
+.ed-story[data-layout='row'] .ed-body {
+  flex: 1 1 auto;
+  gap: 3px;
+  padding: 0;
+}
+/* The row's headline is set like a list's: semibold, its lines a little apart, so two lines and an excerpt fit beside the thumbnail. A half-width picture card (data-card) is set the same way. */
+.ed-story[data-layout='row'] .ed-hl,
+.ed-story[data-card='true'] .ed-hl,
+.ed-list .ed-hl {
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+.ed-story[data-layout='row'] .ed-src {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.ed-story[data-layout='row'] .ed-dek {
+  line-height: 1.4;
+}
+.ed-thumb {
+  position: relative;
+  flex: none;
+  width: var(--ed-thumb, 68px);
+  height: var(--ed-thumb, 68px);
+  overflow: hidden;
+  border-radius: calc(var(--ed-r, 14px) - 4px);
+  background: var(--paper-3);
+}
+.ed-page[data-keys='true'] .ed-story[data-layout='row'] .ed-body > :first-child {
+  text-indent: 30px;
+}
+/* A filled strip (a Lead and three page's one-row side on a filled page): its text covers most of the picture, so the scrim is laid twice (the same token), as on the cover's lead. */
+.ed-strip.ed-story[data-layout='overlay'][data-pic='yes'] .ed-pic-box::after {
+  background: var(--ed-scrim), var(--ed-scrim);
+}
+.ed-strip.ed-story[data-layout='overlay'][data-pic='yes'] .ed-src {
+  opacity: 1;
+}
+/* The Briefing's list: one paper card filling the page, its rows split by hairlines and sharing the height. */
+.ed-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ed-r, 14px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ed-list .ed-item {
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: 8px 12px;
+  border-radius: 0;
+}
+/* A line's text sits in the middle of its share of the list; the number keeps to the headline's first line. */
+.ed-item-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.ed-list .ed-item-in .ed-item-n {
+  min-width: 16px;
+  padding-top: 2px;
+}
+.ed-list .ed-item:first-child {
+  border-top: 0;
+}
+.ed-list .ed-meta {
+  font-size: 11.5px;
+}
+.ed-list .ed-item-n {
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- E-ink */
+html.theme-eink .ed-story,
+html.theme-eink .ed-edition,
+html.theme-eink .ed-band,
+html.theme-eink .ed-sband,
+html.theme-eink .ed-next {
+  box-shadow: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+html.theme-eink .ed-sband .ed-opener-art {
+  display: none;
+}
+html.theme-eink .ed-sband[data-art='true'] {
+  padding-right: 14px;
+}
+html.theme-eink .ed-list {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-thumb {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+html.theme-eink .ed-item {
+  border: 0;
+  border-top: 1.5px solid var(--ink);
+}
+/* E-ink: two inks, 1.5 px outlines, covers in grayscale. */
+html.theme-eink .ed-shelf,
+html.theme-eink .ed-shelf-tile {
+  background: var(--paper);
+  border-color: var(--ink);
+  border-width: 1.5px;
+}
+html.theme-eink .ed-shelf-tile:hover {
+  background: var(--paper);
+}
+html.theme-eink .ed-shelf-sub,
+html.theme-eink .ed-shelf-label,
+html.theme-eink .ed-shelf > b {
+  color: var(--ink);
+}
+html.theme-eink .ed-shelf-cover,
+html.theme-eink .ed-quote-cover {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-shelf-cover :is(img, svg),
+html.theme-eink .ed-quote-cover :is(img, svg) {
+  filter: grayscale(1);
+}
+html.theme-eink .ed-quote-go {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-quote-go:hover {
+  background: var(--paper);
+}
+html.theme-eink .ed-pat {
+  border-bottom: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-row-item {
+  border-top: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-rule {
+  background: var(--ink);
+}
+html.theme-eink .ed-page :is(.ed-pic, .ed-quote-thumb, img) {
+  filter: grayscale(1);
+}
+html.theme-eink .ed-story[data-layout='overlay'] .ed-pic-box::after {
+  content: none;
+}
+/* Text over a picture sits in a solid paper box with an outline. */
+html.theme-eink .ed-story[data-layout='overlay'][data-pic='yes'] .ed-body {
+  margin: 8px;
+  padding: 8px 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-story[data-layout='overlay'][data-pic='yes'] .ed-hl,
+html.theme-eink .ed-story[data-layout='overlay'][data-pic='yes'] .ed-src,
+html.theme-eink .ed-story[data-layout='overlay'][data-pic='yes'] .ed-dek {
+  color: var(--ink);
+  opacity: 1;
+}
+html.theme-eink .ed-quotepage {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-quote,
+html.theme-eink .ed-quote-from,
+html.theme-eink .ed-quote-go,
+html.theme-eink .ed-quotepage .ed-hl,
+html.theme-eink .ed-quotepage .ed-src {
+  color: var(--ink);
+}
+html.theme-eink .ed-num,
+html.theme-eink .ed-read {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-src,
+html.theme-eink .ed-dek,
+html.theme-eink .ed-meta,
+html.theme-eink .ed-row-count,
+html.theme-eink .ed-row-more,
+html.theme-eink .ed-opener-line,
+html.theme-eink .ed-edition-head {
+  color: var(--ink);
+}
+html.theme-eink .ed-hl:focus-visible::after,
+html.theme-eink .ed-start:focus-visible,
+html.theme-eink .ed-row:focus-visible,
+html.theme-eink .ed-next:focus-visible {
+  outline-color: var(--ink);
+  outline-width: 3px;
+}
+html.theme-eink .ed-start {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Nothing moves. */
+.ed-story,
+.ed-row,
+.ed-hl,
+.ed-next {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ed-next,
+  .ed-start {
+    transition: transform 160ms var(--spring), opacity var(--lh-fade);
+  }
+}

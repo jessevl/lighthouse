@@ -1,0 +1,181 @@
+/*
+ * The Commonplace's bar and story groups. The cards, group heads and buttons are the books' (`bk-hl*`, `bk-pill`), so a
+ * highlight looks the same whether it came from a book or a story. Two inks under e-ink, outlines of 1.5 px.
+ */
+.cp-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cp-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.cp-seg {
+  display: inline-flex;
+  gap: 6px;
+}
+.cp-hues {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.cp-hue {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.cp-hue i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+}
+.cp-hue[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.cp-hue:hover {
+  background: var(--hover);
+}
+.cp-hue:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.cp-search {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.cp-search input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+.cp-search input::placeholder {
+  color: var(--ink-2);
+}
+.cp-search:focus-within {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.bk-hlexp:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cp-feed {
+  width: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.cp-static {
+  cursor: default;
+}
+.cp-none {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.cp .bk-hlcard .meta {
+  min-width: 0;
+}
+.cp .bk-hlcard .cp-where {
+  min-width: 0;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp .bk-hlcard .cp-date {
+  white-space: nowrap;
+}
+.cp-wait {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+/* The bar keeps its height while the count line changes, so typing in the search never moves the list. */
+.cp .bk-hlbar {
+  min-height: 20px;
+}
+
+html.theme-eink .cp-search {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .cp-hue i {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+  background: transparent !important;
+}
+html.theme-eink .cp-hue[aria-pressed='true'] {
+  box-shadow: none;
+  outline: 1.5px solid var(--ink);
+}
+html.theme-eink .cp-hue[aria-pressed='true'] i {
+  background: var(--ink) !important;
+}
+html.theme-eink .cp-hue:hover {
+  background: none;
+}
+/* The six colours paint as one underline under e-ink, so there is nothing to filter by. */
+html.theme-eink .cp-hues {
+  display: none;
+}
+
+/* The phone's bar is one row: search, a Filter button (kind, colour and order live in its sheet) and a More menu with Export. */
+.cp-compact {
+  flex-wrap: nowrap;
+}
+.cp-compact .cp-search {
+  flex: 1 1 0;
+}
+.cp-compact .cp-search input {
+  text-overflow: ellipsis;
+}
+.cp-filter {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cp-filter[data-on] {
+  color: var(--coral-ink);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+.cp-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 8px 12px;
+}
+.cp-sheet h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.cp-sheet .cp-hues {
+  margin-left: 0;
+}
+html.theme-eink .cp-filter[data-on] {
+  color: #000;
+  box-shadow: inset 0 0 0 1.5px #000;
+}

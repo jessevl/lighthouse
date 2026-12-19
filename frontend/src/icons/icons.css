@@ -1,0 +1,270 @@
+/*
+ * @file icons.css
+ * @description The line icon runtime CSS: the `.gi-line` base (grey, coral for fixed icons, text color for `gi-inherit`), the transitions and rest states of the parts that move (`.st`, `.lid`, `.rib` ...), the hover and focus gestures (`.icon-hv`, buttons, links, menu rows) and the `gi-*` keyframes. Gestures only run with `prefers-reduced-motion: no-preference` and never under `html.theme-eink`, which also drops the tint fill of every icon and keeps its shapes.
+ * Used by: LineIcon.
+ */
+:root {
+  /* Menus and popovers. Frameer's tokens do not define these. */
+  --dur-base: 200ms;
+  /* Side panels, sheets, and the icon gestures. */
+  --dur-gentle: 320ms;
+  /* The surface an icon sits on; its shapes occlude what is behind them with this. */
+  --icon-bg: var(--paper, #FFFFFF);
+}
+
+.gi-line {
+  color: var(--ink-2);
+  transition: color var(--dur-base);
+}
+.gi-line.gi-fixed { color: var(--coral); }
+/* In toolbars and menus the icon takes the text color of its button. The surface behind it varies, so nothing occludes the lines. */
+.gi-line.gi-inherit { color: inherit; --icon-bg: transparent; }
+:is(.icon-hv, button, a, [role='menuitem'], [role='option'], [role='treeitem'], [role='tab']):is(:hover, :focus-visible) .gi-line:not(.gi-fixed, .gi-inherit) { color: var(--ink); }
+:is(.icon-hv, button, a, [role='menuitem'], [role='option'], [role='treeitem'], [role='tab']):is(:hover, :focus-visible) .gi-line .fs { stroke: var(--coral); }
+/* The current rail section and pane row. */
+[aria-current='page'] > .gi-line:not(.gi-fixed),
+[aria-current='page'] .gi-line:not(.gi-fixed) { color: var(--coral-ink); }
+
+.gi-line :is(.st, .pop, .lid, .front, .s1, .s2, .s3, .arrow, .arr, .pl, .lens, .pane, .door, .hands, .n1, .n2, .n3, .dup, .drop, .rays, .day, .jl, .l1, .l3, .r1, .r2, .r3, .clap, .bounce, .spk, .tw1, .tw2, .q1, .q2, .q3, .q4, .gear, .burst, .led, .lift, .fanb, .ca, .cb, .sun, .cd, .b1, .b2, .tk, .br, .rg, .dt, .dp1, .dp2, .dp3, .fn, .ar, .d1, .d2, .d3, .eye, .pu, .lk1, .lk2, .dn, .tray, .mv, .pen, .ul, .plc, .tg, .hb, .ah, .slt, .mt, .pt, .wv, .tri, .sq, .ci, .dr, .hd, .er, .crm, .cr) {
+  transition: transform var(--dur-gentle) var(--spring, cubic-bezier(.2,.9,.25,1.15)), opacity var(--dur-base);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* The side panel's icons are static: no hover gesture. */
+.gi-line.gi-static, .gi-line.gi-static * { animation: none !important; }
+.gi-line.gi-static [class] { transform: none !important; }
+.gi-line :is(.fon, .dk) { transition: opacity var(--dur-base); }
+.gi-line :is(.tick, .prog, .ul) { transition: stroke-dashoffset var(--dur-gentle); }
+.gi-line .vb { transform-box: view-box; transform-origin: 12px 12px; }
+/* The turns pivot on the tag's hole and the clock's center. */
+.gi-line .tg { transform-box: view-box; transform-origin: 8px 8px; }
+.gi-line .hb { transform-box: view-box; transform-origin: 12.5px 12px; }
+.gi-line :is(.fon, .burst, .dk, .drop, .dp1, .dp2, .dp3, .crm) { opacity: 0; }
+.gi-line .tick { stroke-dasharray: 16; stroke-dashoffset: 16; }
+.gi-line .prog { stroke-dasharray: 57; stroke-dashoffset: 57; }
+.gi-line .pulse { stroke-dasharray: 32; }
+.gi-line .ul { stroke-dasharray: 8; stroke-dashoffset: 8; }
+.gi-line .dr { stroke-dasharray: 30; }
+.gi-line :is(.lid, .clap) { transform-origin: left bottom; }
+.gi-line .front { transform-origin: center bottom; }
+.gi-line .b2 { transform-origin: center top; }
+.gi-line .wv { transform-origin: center bottom; }
+.gi-line :is(.door, .pane, .jl) { transform-origin: left center; }
+
+/* New parts. `.eq` bars grow from the baseline, `.flip` (the envelope flap) from its left edge. */
+.gi-line :is(.rib, .spin, .ndl, .flip, .eq) {
+  transition: transform var(--dur-gentle) var(--spring, cubic-bezier(.2,.9,.25,1.15)), opacity var(--dur-base);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gi-line .tick2 { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset var(--dur-gentle); }
+.gi-line .eq { transform-origin: center bottom; }
+.gi-line .flip { transform-origin: left center; }
+.gi-line :is(.spin, .ndl) { transform-box: view-box; transform-origin: 12px 12px; }
+
+/* Frameer's part vocabulary for the wider set (Frameer's motion.css, which Lighthouse does not load): `go*` nudge, `cw`/`ccw`/`half` turn, `twist` (close) and `shake` (alerts) wobble, `grow` (plus), `press` (pause), `ink` draws a stroke in (check), `u1`-`u3` grow bars. `.ndl` stays Lighthouse's (the Discover needle above). */
+.gi-line :is(.go, .go-l, .go-u, .go-d, .go-ur, .go-ul, .go-dr, .go-dl, .cw, .ccw, .half, .twist, .shake, .grow, .press, .lean, .u1, .u2, .u3, .swing, .flap, .ring, .spinx, .pull, .tilt, .hand, .beam) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gi-line .ink { stroke-dasharray: 10; }
+.gi-line :is(.u1, .u2, .u3, .tilt) { transform-origin: center bottom; }
+.gi-line .swing { transform-origin: center top; }
+.gi-line .flap { transform-origin: left center; }
+.gi-line :is(.half, .vb.cw) { transform-box: view-box; transform-origin: 12px 12px; }
+.gi-line .hand { transform-box: view-box; transform-origin: 12px 13px; }
+.gi-line .beam { transform-box: view-box; transform-origin: 12px 7.4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .gi-line :is(.go, .go-l, .go-u, .go-d, .go-ur, .go-ul, .go-dr, .go-dl, .cw, .ccw, .half, .grow, .lean, .pull, .tilt, .hand, .beam) {
+    transition: transform var(--dur-gentle) var(--spring, cubic-bezier(.2,.9,.25,1.15));
+  }
+}
+
+/* A state, not a gesture: `gi-on` (or LineIcon's `on`, `data-on`) keeps the fill showing (a starred story's star). */
+.gi-line.gi-on .fon,
+.gi-line[data-on='true'] .fon { opacity: 1; }
+.gi-line[data-on='true'] { --icon-on: currentColor; }
+
+/* Hover and focus gestures: off with reduced motion and under e-ink. */
+@media (prefers-reduced-motion: no-preference) {
+html:not(.theme-eink) :is(.icon-hv, button, a, [role='menuitem'], [role='option'], [role='treeitem'], [role='tab']):is(:hover, :focus-visible) .gi-line {
+  & .fon { opacity: 1; }
+  & .tick { stroke-dashoffset: 0; transition-delay: 0.1s; }
+  & .st { transform: scale(1.15) rotate(-14deg); }
+  & .burst { animation: gi-burst 0.6s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .lid { transform: translateY(-1.6px) rotate(-16deg); }
+  & .front { transform: skewX(-10deg) scaleY(0.82); }
+  & .s1 { animation: gi-drift 1.4s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) infinite; }
+  & .s2 { animation: gi-drift 1.4s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.15s infinite; }
+  & .s3 { animation: gi-drift 1.4s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.3s infinite; }
+  & .prog { stroke-dashoffset: 10; transition: stroke-dashoffset 1.2s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .arrow { animation: gi-rise 1s var(--ease-out, cubic-bezier(0,0,.2,1)) infinite; }
+  & .pop { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .arr { transform: translate(2px, -2px); }
+  & .pl { transform: rotate(135deg); }
+  & .dk { opacity: 0.45; }
+  & .lens { transform: rotate(-14deg) scale(1.1); }
+  & .pane { transform: scaleX(0.35); }
+  & .door { transform: scaleX(0.3); }
+  & .hands { transform: rotate(360deg); transition-duration: 0.8s; }
+  & .n1 { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .n2 { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.08s; }
+  & .n3 { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.16s; }
+  & .pulse { animation: gi-draw 0.7s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .dup { transform: translate(1.6px, 1.6px); }
+  & .drop { animation: gi-drop 0.8s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .rays { transform: rotate(45deg); }
+  & .day { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .jl { animation: gi-grow 0.5s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .l1 { transform: translateY(-1.6px); }
+  & .l3 { transform: translateY(1.4px); }
+  & .r1 { animation: gi-slide 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .r2 { animation: gi-slide 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.06s backwards; }
+  & .r3 { animation: gi-slide 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.12s backwards; }
+  & .clap { animation: gi-clap 0.5s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .bounce { animation: gi-bounce 0.6s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .spk { transform: rotate(15deg) scale(1.1); }
+  & .tw1 { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.1s; }
+  & .tw2 { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.2s; }
+  & .q1 { transform: translate(-0.8px, -0.8px); }
+  & .q2 { transform: translate(0.8px, -0.8px); }
+  & .q3 { transform: translate(-0.8px, 0.8px); }
+  & .q4 { transform: translate(0.8px, 0.8px); }
+  & .gear { transform: rotate(90deg); }
+  & .led { animation: gi-blink 0.9s steps(2) infinite; }
+  & .lift { transform: translateY(-1px); }
+  & .fanb { transform: rotate(6deg); }
+  & .ca { transform: translateY(-1.3px); }
+  & .cb { transform: translateY(-1.3px); transition-delay: 0.07s; }
+  & .sun { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.12s; }
+  & .cd { transform: translate(6.7px, -2.9px); }
+  & .b1 { animation: gi-slide 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .b2 { transform: scaleY(1.14); }
+  & .tk { animation: gi-slide 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.08s backwards; }
+  & .br { transform: scale(0.84); }
+  & .rg { transform: scale(1.12); transition-delay: 0.06s; }
+  & .dt { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.14s; }
+  & .dp1 { animation: gi-drop 0.8s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .dp2 { animation: gi-drop 0.8s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.12s; }
+  & .dp3 { animation: gi-drop 0.8s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.24s; }
+  & .fn { animation: gi-squeeze 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.2s; }
+  & .ar { animation: gi-nudge 0.6s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.1s; }
+  & .d1 { animation: gi-bounce 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .d2 { animation: gi-bounce 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.08s; }
+  & .d3 { animation: gi-bounce 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.16s; }
+  & .eye { animation: gi-blinkeye 0.42s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .pu { animation: gi-look 0.9s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.3s; }
+  & .lk1 { animation: gi-pull1 0.55s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .lk2 { animation: gi-pull2 0.55s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .dn { animation: gi-fall 0.7s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .tray { animation: gi-dip 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.28s; }
+  & .mv { transform: translateX(1.8px); transition-delay: 0.06s; }
+  & .pen { transform: translate(-1.2px, 1px) rotate(-8deg); }
+  & .ul { stroke-dashoffset: 0; transition-delay: 0.1s; }
+  & .plc { transform: rotate(90deg) scale(1.1); transition-delay: 0.08s; }
+  & .tg { animation: gi-swing 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .hb { transform: rotate(-360deg); transition-duration: 0.8s; }
+  & .ah { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.3s; }
+  & .slt { animation: gi-slide 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.1s backwards; }
+  & .mt { transform: translateY(-0.8px); }
+  & .pt { transform: translate(-1.2px, -1.2px); }
+  & .wv { animation: gi-wave 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .tri { transform: rotate(14deg); }
+  & .sq { transform: rotate(-12deg); transition-delay: 0.05s; }
+  & .ci { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.1s; }
+  & .dr { animation: gi-drawl 0.6s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .hd { animation: gi-pop 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.3s; }
+  & .er { animation: gi-rub 0.6s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .crm { animation: gi-drop 0.8s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.2s; }
+  & .cr { animation: gi-blink 0.9s steps(2) infinite; }
+  /* Lighthouse additions (the icon sheet). */
+  & .tick2 { stroke-dashoffset: 0; transition-delay: 0.26s; }
+  & .spin { transform: rotate(180deg); transition-duration: 0.6s; }
+  & .ndl { transform: rotate(200deg); transition-duration: 0.7s; }
+  & .rib { animation: gi-nudge 0.6s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.1s; }
+  & .eq1 { animation: gi-eq 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .eq2 { animation: gi-eq 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.1s; }
+  & .eq3 { animation: gi-eq 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.2s; }
+  & .eq4 { animation: gi-eq 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.3s; }
+  & .eq5 { animation: gi-eq 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)) 0.4s; }
+  & .flip { transform: skewY(-6deg) scaleX(0.86); transition-delay: 0.04s; }
+  /* Frameer's part vocabulary. */
+  & .go { transform: translateX(1.8px); }
+  & .go-l { transform: translateX(-1.8px); }
+  & .go-u { transform: translateY(-1.8px); }
+  & .go-d { transform: translateY(1.8px); }
+  & .go-ur { transform: translate(1.3px, -1.3px); }
+  & .go-ul { transform: translate(-1.3px, -1.3px); }
+  & .go-dr { transform: translate(1.3px, 1.3px); }
+  & .go-dl { transform: translate(-1.3px, 1.3px); }
+  & .cw { transform: rotate(24deg); }
+  & .ccw { transform: rotate(-24deg); }
+  & .half { transform: rotate(180deg); transition-duration: 0.6s; }
+  & .twist { animation: gi-twist 0.5s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .shake { animation: gi-rub 0.5s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .grow { transform: scale(1.14); }
+  & .press { animation: gi-dip 0.45s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .lean { transform: skewX(-9deg); }
+  & .ink { animation: gi-ink 0.55s var(--ease-out, cubic-bezier(0,0,.2,1)); }
+  & .ink2 { animation-delay: 0.12s; animation-fill-mode: backwards; }
+  & .u1 { animation: gi-bar 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)); }
+  & .u2 { animation: gi-bar 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.07s backwards; }
+  & .u3 { animation: gi-bar 0.5s var(--spring, cubic-bezier(.2,.9,.25,1.15)) 0.14s backwards; }
+  & .swing { animation: gi-swing 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .flap { animation: gi-flap 0.7s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .ring { animation: gi-ring 0.6s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .spinx { animation: gi-spinx 0.6s var(--ease-in-out, cubic-bezier(.4,0,.2,1)); }
+  & .pull { transform: translate(1.2px, -1.2px); }
+  & .tilt { transform: rotate(-6deg); }
+  & .hand { transform: rotate(90deg); }
+  & .beam { transform: rotate(-9deg); }
+}
+}
+
+@keyframes gi-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes gi-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3.5px); } }
+@keyframes gi-rise { 0% { transform: translateY(3px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-2px); opacity: 0; } }
+@keyframes gi-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 70% { transform: scale(0.92); } 100% { transform: scale(1.05); } }
+@keyframes gi-draw { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes gi-drop { 0% { opacity: 0; transform: translateY(-4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(6px); } }
+@keyframes gi-grow { from { transform: scaleX(0.2); } }
+@keyframes gi-slide { from { transform: translateX(-3px); opacity: 0.2; } }
+@keyframes gi-clap { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-14deg); } }
+@keyframes gi-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-2.4px); } }
+@keyframes gi-blink { 50% { opacity: 0.2; } }
+@keyframes gi-squeeze { 40% { transform: scaleX(0.9); } }
+@keyframes gi-nudge { 40% { transform: translateY(2px); } }
+@keyframes gi-blinkeye { 45% { transform: scaleY(0.12); } }
+@keyframes gi-look { 25% { transform: translateX(-1.6px); } 65% { transform: translateX(1.6px); } }
+@keyframes gi-pull1 { 40% { transform: translate(1.4px, -1.4px); } }
+@keyframes gi-pull2 { 40% { transform: translate(-1.4px, 1.4px); } }
+@keyframes gi-fall { 0% { transform: translateY(-3.5px); opacity: 0; } 50% { opacity: 1; } }
+@keyframes gi-dip { 40% { transform: translateY(1px); } }
+@keyframes gi-swing { 25% { transform: rotate(-12deg); } 60% { transform: rotate(7deg); } }
+@keyframes gi-wave { 25% { transform: rotate(-10deg); } 60% { transform: rotate(8deg); } }
+@keyframes gi-drawl { from { stroke-dashoffset: 30; } }
+@keyframes gi-rub { 25% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } 75% { transform: translateX(-1px); } }
+
+@keyframes gi-eq { 35% { transform: scaleY(0.45); } 70% { transform: scaleY(1.15); } }
+@keyframes gi-twist { 40% { transform: rotate(18deg); } 75% { transform: rotate(-5deg); } }
+@keyframes gi-ink { from { stroke-dashoffset: 10; } }
+@keyframes gi-bar { from { transform: scaleY(0.35); } }
+@keyframes gi-flap { 30% { transform: skewY(-7deg); } 65% { transform: skewY(4deg); } }
+@keyframes gi-ring { 20% { transform: rotate(-12deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } }
+@keyframes gi-spinx { 50% { transform: scaleX(0.3); } }
+
+/* Icons whose drawing hides a part until the gesture plays: with no gesture (reduced motion, e-ink) show it. */
+@media (prefers-reduced-motion: reduce) {
+  .gi-line[data-line='markallread'] :is(.tick, .tick2) { stroke-dashoffset: 0; }
+}
+
+/* E-ink: icons keep their shapes but drop the tint fill; nothing moves. */
+html.theme-eink .gi-line {
+  & path[fill$='_lt)'], & path[fill$='_s16)'], & circle[fill$='_s16)'] { fill: none; }
+  &, & * { animation: none !important; transition: none !important; }
+  & [class] { transform: none; }
+  &[data-line='markallread'] :is(.tick, .tick2) { stroke-dashoffset: 0; }
+  /* Two inks: icons rest in black, not the hairline grey, and lose their coloured strokes */
+  & { color: var(--ink); }
+  & .ul { stroke: currentColor !important; }
+}

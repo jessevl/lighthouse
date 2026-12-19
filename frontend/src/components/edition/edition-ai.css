@@ -1,0 +1,50 @@
+/**
+ * @file edition-ai.css
+ * @description The cover's editor's note (EditionAi.tsx) on Frameer's AI mark: it sits in the cover's "In today's
+ * edition" block above the section rows, one or two paragraphs of prose in the sans with the cited stories' pills after
+ * each sentence. The mark brings its tint and, on e-ink, its dashed outline; nothing here adds a shadow or motion.
+ */
+.ed-note {
+  flex: none;
+  margin: 0 0 8px;
+}
+.ed-note-para {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ed-note-para + .ed-note-para {
+  margin-top: 8px;
+}
+.ed-note-sent .fr-ai-cite {
+  margin-left: 4px;
+}
+/* Opened on a short cover: the note takes the block and scrolls; the rows wait under "Show less". */
+.ed-note-open {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ed-note-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 13px/1.45 var(--font-sans);
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ed-note-toggle:hover {
+  color: var(--ink);
+}
+.ed-note-toggle:focus-visible {
+  outline: 2px solid var(--focus, var(--ink));
+  outline-offset: 2px;
+  border-radius: 4px;
+}

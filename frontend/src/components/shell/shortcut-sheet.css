@@ -1,0 +1,167 @@
+/**
+ * The keyboard shortcut sheet (ShortcutSheet.tsx): a paper card over the scrim, the groups in two columns,
+ * each shortcut a row of key caps and what it does. Tokens only; it appears with the one fade (--lh-fade).
+ * E-ink: no shadow, no tinted scrim, a 1.5 px ink outline, key caps outlined in ink, the hover inverted.
+ */
+
+.lh-keys {
+  box-sizing: border-box;
+  width: min(720px, calc(100vw - 48px));
+  max-width: none;
+  max-height: min(680px, calc(100vh - 48px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-float);
+  overflow: hidden;
+}
+.lh-keys[open] {
+  animation: lh-fade-in var(--lh-fade) both;
+}
+.lh-keys::backdrop {
+  background: var(--scrim);
+}
+.lh-keys:focus {
+  outline: none;
+}
+
+.lh-keys-in {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.lh-keys-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 6px 24px;
+}
+.lh-keys-pic {
+  display: block;
+  flex: none;
+  width: 130px;
+  height: 86px;
+}
+.lh-keys-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.lh-keys-x {
+  all: unset;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lh-keys-x:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.lh-keys-x:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.lh-keys-groups {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 24px 24px;
+  columns: 2 280px;
+  column-gap: 32px;
+}
+
+.lh-keys-group {
+  break-inside: avoid;
+  padding-top: 14px;
+}
+.lh-keys-kick {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.lh-keys-group dl {
+  margin: 0;
+}
+.lh-keys-row {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lh-keys-row:last-child {
+  border-bottom: 0;
+}
+.lh-keys-row dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lh-keys-row dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.lh-keys-row kbd {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-glyph);
+  border: 1px solid var(--line-2);
+  background: var(--paper-2);
+  font: 600 11.5px/1 inherit;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+html.theme-eink .lh-keys {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+  animation: none;
+}
+html.theme-eink .lh-keys::backdrop {
+  background: var(--paper);
+}
+html.theme-eink .lh-keys-x:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-keys-x:focus-visible {
+  outline-color: var(--ink);
+}
+/* The rules between rows in the second ink, so the card's outline stays the one black line. */
+html.theme-eink .lh-keys-row {
+  border-bottom-color: var(--ink-2);
+}
+html.theme-eink .lh-keys-row kbd {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-keys[open] {
+    animation: none;
+  }
+}

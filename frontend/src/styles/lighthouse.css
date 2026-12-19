@@ -1,0 +1,72 @@
+/**
+ * Lighthouse app-level tokens that Frameer's Drift set does not define.
+ * Values are the app's own tokens on top of Frameer's.
+ */
+:root {
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* The one fade the chrome uses. */
+  --lh-fade: 180ms ease-out;
+  /* The capsule's glass (Main .cap-bar) and its dark twin (.lh-capsule[data-dark]). */
+  --cap-bg: rgba(255, 255, 255, 0.86);
+  --cap-bg-dark: rgba(36, 33, 32, 0.82);
+  /* The article text's side margin: 40 px on a wide screen, 20 px on the phone (components/entries/pagedReader.css). */
+  --reader-gutter: 40px;
+  /* The one glass of floating chrome that follows the theme (the phone reader's capsule): paper, 86 % opaque, under a 14 px blur. */
+  --chrome-glass: color-mix(in srgb, var(--paper) 86%, transparent);
+  /* A row lifted by a drag (Organize --lift). --shadow-float comes from Frameer's tokens. */
+  --shadow-lift: 0 2px 4px rgba(28, 27, 26, 0.08), 0 14px 28px -10px rgba(28, 27, 26, 0.3);
+  /* Today's pages (the cover and the templates): the scrim under text on a picture, the text on it, the quote page, the headline range. */
+  --ed-scrim: linear-gradient(180deg, rgba(20, 14, 18, 0) 30%, rgba(20, 14, 18, 0.78) 100%);
+  --ed-on-pic: #ffffff;
+  --ed-quote-bg: var(--ink);
+  --ed-quote-ink: var(--paper);
+  --ed-hl-min: 13.5px;
+  --ed-hl-max: 44px;
+  /* A phone landing's picture (Books, Listen, Watch): it fades into the paper at its foot, and the title overlaps that foot by --ph-overlap. */
+  --ph-fade: linear-gradient(to bottom, #000 58%, transparent 98%);
+  --ph-overlap: 52px;
+}
+
+html.dark {
+  --ed-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.84) 100%);
+}
+
+/* E-ink: shadows are outlines (eink.css), and nothing fades. */
+html.theme-eink {
+  --shadow-lift: none;
+  --lh-fade: 0ms;
+  /* No gradient on Today's pages: text sits in solid paper boxes. */
+  --ed-scrim: none;
+  /* Nothing fades on e-ink: the picture ends cleanly and the title starts below it. */
+  --ph-fade: none;
+  --ph-overlap: 0px;
+}
+
+/* The one fade a surface uses to appear. */
+.lh-fade-in {
+  animation: lh-fade-in var(--lh-fade) both;
+}
+@keyframes lh-fade-in {
+  from { opacity: 0; }
+}
+html.theme-eink .lh-fade-in {
+  animation: none;
+}
+
+/* A card on the stage: Drift's soft shadow. E-ink turns it into an outline (eink.css). */
+.lh-card {
+  background: var(--paper);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring: linear;
+    --ease-out: linear;
+    --ease-in-out: linear;
+    --lh-fade: 0ms;
+  }
+}

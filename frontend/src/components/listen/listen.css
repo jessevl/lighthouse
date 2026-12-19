@@ -1,0 +1,1198 @@
+/*
+ * @file listen.css
+ * @description Listen's views, built like the Feeds list: the view frame (bar, a body that scrolls in a centred 920 px column, the foot line pinned), Up next rows, New's tray, the show page (header, Show settings, episode rows), the pane's show rows with the New dot, and the phone's segmented screens. Tokens only. Motion: the fade only. E-ink: two inks, 1.5 px outlines, no tints, shadows or motion, pictures in grayscale, the Playing and New marks drawn as outlines.
+ * The root is `.lh-lv` (`.lh-listen` belongs to the story's Listen button).
+ * Used by: ListenView, ListenPane and the views they hold.
+ */
+
+/* Pictures */
+.lh-art {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  background: var(--paper-3);
+  color: var(--ink-2);
+  box-sizing: border-box;
+}
+.lh-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lh-art-plain {
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+}
+.lh-art-letter {
+  font-family: Literata, Georgia, serif;
+  font-weight: 600;
+  line-height: 1;
+}
+html.theme-eink .lh-art img {
+  filter: grayscale(1);
+}
+html.theme-eink .lh-art,
+html.theme-eink .lh-art-plain {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+/* ---------- the frame: bar, scrolling column, foot line ---------- */
+.lh-lv {
+  min-width: 0;
+}
+.lh-lv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  outline: none;
+  padding-top: var(--under-bar, 0px);
+  scroll-padding-top: calc(var(--under-bar, 0px) + 16px);
+}
+.lh-lv-col {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1010px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 22px 28px 48px;
+  display: flex;
+  flex-direction: column;
+}
+.lh-lv-foot {
+  position: relative;
+  background: var(--paper);
+}
+.lh-listen-empty {
+  flex: 1;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lh-listen-day {
+  padding: 18px 12px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lh-listen-day:first-child {
+  padding-top: 2px;
+}
+
+/* ---------- rows (Up next, Downloaded, History, Manage shows) ---------- */
+.lh-listen-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lh-listen-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 80px;
+  padding: 10px 16px 10px 6px;
+  border-radius: 16px;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+}
+.lh-listen-row:hover,
+.lh-listen-row:focus-within {
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: var(--shadow-pill);
+}
+.lh-listen-row[data-playing] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+  box-shadow: none;
+}
+/* A carried row lifts and follows the pointer (a transform set by useRowReorder); on drop the spring settles it. Reduced motion and e-ink: it still follows, but nothing animates or scales. */
+.lh-listen-row[data-lifted],
+.lh-listen-prow[data-lifted] {
+  position: relative;
+  z-index: 3;
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: var(--shadow-pill);
+  transform-origin: center;
+  transition: transform 320ms var(--spring), box-shadow 320ms var(--spring);
+  will-change: transform;
+}
+.lh-listen-row[data-carried],
+.lh-listen-prow[data-carried] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-listen-row[data-lifted],
+  .lh-listen-prow[data-lifted] {
+    transition: none;
+  }
+}
+html.theme-eink .lh-listen-row[data-lifted],
+html.theme-eink .lh-listen-prow[data-lifted] {
+  transition: none;
+  box-shadow: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+.lh-listen-row[data-drop]::before,
+.lh-listen-row[data-drop]::after {
+  content: none;
+}
+.lh-listen-row[data-drop='before']::before,
+.lh-listen-row[data-drop='after']::after,
+.lh-listen-prow[data-drop='before']::before,
+.lh-listen-prow[data-drop='after']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--coral);
+  z-index: 1;
+}
+.lh-listen-row[data-drop='before']::before,
+.lh-listen-prow[data-drop='before']::before {
+  top: -3px;
+}
+.lh-listen-row[data-drop='after']::after,
+.lh-listen-prow[data-drop='after']::after {
+  bottom: -3px;
+}
+.lh-listen-grip {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 22px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  cursor: grab;
+  border-radius: 8px;
+}
+.lh-listen-row:hover .lh-listen-grip,
+.lh-listen-row:focus-within .lh-listen-grip,
+.lh-listen-grip:focus-visible {
+  color: var(--ink-3);
+}
+.lh-listen-grip:hover {
+  color: var(--ink-2);
+}
+.lh-listen-grip:focus-visible,
+.lh-listen-main:focus-visible,
+.lh-listen-ico:focus-visible,
+.lh-listen-pill:focus-visible,
+.lh-listen-link:focus-visible,
+.lh-listen-step button:focus-visible,
+.lh-listen-managebtn:focus-visible,
+.lh-ep-play:focus-visible,
+.lh-show-settings > summary:focus-visible,
+.lh-show-site:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 1px;
+}
+.lh-listen-main {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.lh-listen-main[disabled] {
+  cursor: default;
+}
+.lh-listen-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lh-listen-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.lh-listen-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-listen-title.serif {
+  font-family: Literata, Georgia, serif;
+}
+.lh-listen-meta {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.lh-listen-len {
+  flex: none;
+  min-width: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.lh-listen-len[data-strong] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.lh-listen-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.lh-listen-tag.hot {
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+}
+html.theme-eink .lh-listen-tag,
+html.theme-eink .lh-listen-tag.hot {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.lh-listen-prog {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: var(--line-2);
+  position: relative;
+  overflow: hidden;
+}
+.lh-listen-prog i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  border-radius: 2px;
+}
+.lh-listen-prog[data-live] i {
+  background: var(--coral);
+}
+html.theme-eink .lh-listen-prog {
+  background: var(--paper);
+  outline: 1px solid var(--ink);
+}
+html.theme-eink .lh-listen-prog[data-live] i {
+  background: var(--ink);
+}
+html.theme-eink .lh-listen-row:hover,
+html.theme-eink .lh-listen-row:focus-within {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-listen-row[data-playing] {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+/* Row actions: on hover and focus (always on a touch screen) */
+.lh-listen-actions {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.lh-listen-row:hover .lh-listen-actions,
+.lh-listen-row:focus-within .lh-listen-actions {
+  display: flex;
+}
+@media (hover: none) {
+  .lh-listen-actions {
+    display: flex;
+  }
+}
+.lh-listen-ico {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lh-listen-ico:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.lh-listen-ico.strong {
+  color: var(--ink);
+}
+html.theme-eink .lh-listen-ico:hover {
+  outline: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.lh-listen-ico[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* End of Up next */
+.lh-listen-end {
+  margin-top: 14px;
+  padding: 16px 12px 0;
+  border-top: 1px dashed var(--line-2);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+html.theme-eink .lh-listen-end {
+  border-top: 1.5px dashed var(--ink);
+}
+.lh-listen-link {
+  all: unset;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- New ---------- */
+.lh-listen-new {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.lh-listen-ep {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  min-width: 0;
+  border: 1px solid transparent;
+}
+.lh-listen-ep:hover {
+  background: var(--paper-2);
+}
+.lh-listen-ep[data-focused] {
+  background: var(--paper);
+  box-shadow: var(--shadow-pill);
+  border-color: var(--coral-line);
+}
+.lh-listen-ep-quiet {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  gap: 2px;
+}
+.lh-listen-desc {
+  font-family: Literata, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-listen-ep:not([data-focused]) .lh-listen-desc {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.lh-listen-ep-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.lh-listen-pill {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lh-listen-pill:hover {
+  background: var(--paper-2);
+}
+/* New's one action, as Watch later's Play: coral. */
+.lh-listen-pill.primary {
+  background: var(--coral-strong);
+  border-color: var(--coral-strong);
+  color: white;
+}
+.lh-listen-pill.primary:hover {
+  background: color-mix(in srgb, var(--coral-strong) 88%, black);
+}
+.lh-listen-pill.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+/* New's day headings read like Watch's (watch.css .wt-dayhead): sentence case with a count. */
+.lh-listen-dayhead {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--ink);
+}
+.lh-listen-day-n {
+  margin-left: 4px;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lh-listen-pill.ink {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.lh-listen-pill.ink:hover {
+  filter: brightness(1.15);
+}
+.lh-listen-pill.icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.lh-listen-pill[disabled] {
+  cursor: default;
+  opacity: 0.55;
+}
+html.theme-eink .lh-listen-pill {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-listen-pill.primary,
+html.theme-eink .lh-listen-pill.ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-listen-ep[data-focused] {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+.lh-listen-note {
+  margin: auto 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lh-listen-new > section + .lh-listen-note {
+  margin-top: 24px;
+}
+.lh-listen-note > span {
+  flex: 1;
+}
+html.theme-eink .lh-listen-note {
+  border: 1.5px solid var(--ink);
+}
+.lh-tool.small {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  gap: 6px;
+}
+.lh-tool.icon {
+  width: 34px;
+  padding: 0;
+  justify-content: center;
+}
+.lh-tool[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- the show page ---------- */
+.lh-show {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.lh-show-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 6px 4px 4px;
+}
+.lh-show-head > .lh-art {
+  box-shadow: var(--shadow-pill);
+}
+.lh-show-about {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+.lh-show-kick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lh-show-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.lh-show-desc {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 62ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-show-site {
+  align-self: flex-start;
+  font-family: Literata, Georgia, serif;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+  border-radius: 4px;
+}
+.lh-show-site:hover {
+  color: var(--ink);
+}
+.lh-show-facts {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lh-show-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+html.theme-eink .lh-show-head > .lh-art {
+  box-shadow: none;
+}
+
+/* Show settings: folded under the header */
+.lh-show-settings {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-2);
+}
+.lh-show-settings > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 16px;
+  cursor: pointer;
+  border-radius: 16px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.lh-show-settings > summary::-webkit-details-marker {
+  display: none;
+}
+.lh-show-settings > summary > .gi-line {
+  color: var(--ink-2);
+}
+.lh-show-settings-name {
+  font-weight: 600;
+  flex: none;
+}
+.lh-show-settings-sum {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-show-settings[open] .lh-show-settings-sum {
+  visibility: hidden;
+}
+.lh-show-settings[open] .lh-show-settings-chev {
+  transform: rotate(180deg);
+}
+.lh-show-settings .lh-listen-rules {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  padding: 2px 16px 6px;
+  background: transparent;
+}
+html.theme-eink .lh-show-settings {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+html.theme-eink .lh-show-settings .lh-listen-rules {
+  border-top: 1.5px solid var(--ink);
+}
+.lh-listen-rules {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 4px 14px;
+  background: var(--paper-2);
+}
+.lh-listen-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+  flex-wrap: wrap;
+}
+.lh-listen-rule[data-last] {
+  border-bottom: 0;
+}
+.lh-listen-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lh-listen-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.lh-listen-step > span {
+  min-width: 44px;
+  text-align: center;
+}
+.lh-listen-step button {
+  all: unset;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1;
+}
+.lh-listen-step button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+html.theme-eink .lh-listen-step {
+  border: 1.5px solid var(--ink);
+}
+
+/* Episodes */
+.lh-show-episodes {
+  display: flex;
+  flex-direction: column;
+}
+.lh-eps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lh-ep {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+.lh-ep + .lh-ep::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 60px;
+  right: 12px;
+  height: 1px;
+  background: var(--line);
+}
+.lh-ep:hover,
+.lh-ep:focus-within {
+  background: var(--paper-2);
+}
+.lh-ep:hover::before,
+.lh-ep:hover + .lh-ep::before,
+.lh-ep[data-state='playing']::before,
+.lh-ep[data-state='playing'] + .lh-ep::before {
+  opacity: 0;
+}
+.lh-ep[data-state='playing'] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+}
+.lh-ep-play {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.lh-ep-play:hover,
+.lh-ep[data-state='playing'] .lh-ep-play {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.lh-ep-main {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.lh-ep-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.lh-ep[data-state='played'] .lh-ep-title,
+.lh-ep[data-state='skipped'] .lh-ep-title {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.lh-ep-desc {
+  font-family: Literata, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-ep-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.lh-ep-prog {
+  width: 120px;
+  margin-top: 0;
+}
+.lh-ep-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+}
+.lh-ep-add {
+  align-self: center;
+  opacity: 0;
+}
+.lh-ep:hover .lh-ep-add,
+.lh-ep:focus-within .lh-ep-add {
+  opacity: 1;
+}
+/* Download by hand (DownloadButton): once the episode is on this device the button stays in view, in ink, as the row's "downloaded" mark */
+.lh-ep-add.lh-dl[data-saved] {
+  opacity: 1;
+}
+.lh-dl[data-saved] {
+  color: var(--ink);
+}
+@media (hover: none) {
+  .lh-ep-add {
+    opacity: 1;
+  }
+}
+.lh-show-more {
+  align-self: center;
+  margin-top: 14px;
+}
+.lh-listen-quiet {
+  margin: 8px 12px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+html.theme-eink .lh-ep:hover,
+html.theme-eink .lh-ep:focus-within {
+  background: var(--paper);
+  outline: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ep[data-state='playing'] {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ep + .lh-ep::before {
+  background: var(--ink-3);
+}
+html.theme-eink .lh-ep-play {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-ep-add {
+  opacity: 1;
+}
+
+/* ---------- the pane's rows ---------- */
+.lh-listen-prow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.lh-listen-prow > .lh-pr {
+  width: 100%;
+}
+.lh-listen-prow[data-dot] > .lh-pr {
+  padding-right: 24px;
+}
+.lh-listen-prow[data-hot] .c {
+  color: var(--coral-ink);
+  font-weight: 650;
+}
+.lh-listen-prow .lh-art {
+  border: 0;
+}
+.lh-listen-newdot {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 999px;
+  background: var(--coral);
+  pointer-events: none;
+}
+html.theme-eink .lh-listen-newdot {
+  background: var(--ink);
+}
+.lh-listen-shows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- phone ---------- */
+.lh-lv[data-phone='true'] .lh-lv-body {
+  padding: 0 12px;
+}
+.lh-lv-phonetools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 16px 6px;
+}
+.lh-lv[data-phone='true'] .lh-listen-row {
+  min-height: 72px;
+  padding: 8px 10px 8px 8px;
+  gap: 10px;
+}
+.lh-lv[data-phone='true'] .lh-listen-row:hover {
+  box-shadow: none;
+  border-color: transparent;
+  background: transparent;
+}
+.lh-lv[data-phone='true'] .lh-listen-row[data-playing] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+}
+.lh-lv[data-phone='true'] .lh-listen-actions {
+  display: none;
+}
+/* The grip is the touch handle for reordering (the row itself keeps scrolling): always visible on a phone, a 44 px target. */
+.lh-lv[data-phone='true'] .lh-listen-row .lh-listen-grip {
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  color: var(--ink-3);
+  touch-action: none;
+}
+.lh-lv[data-phone='true'] .lh-listen-main {
+  gap: 12px;
+}
+.lh-lv[data-phone='true'] .lh-listen-title {
+  font-size: 15px;
+}
+/* Up next's rows on the phone give a title up to three lines, as New does (it was cut at one line next to the length). */
+.lh-lv[data-phone='true'] .lh-listen-row .lh-listen-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.lh-lv[data-phone='true'] .lh-listen-len {
+  min-width: 0;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep {
+  padding: 12px 8px;
+  gap: 12px;
+}
+/* The focused card's four actions share one line at 390 (they wrapped, leaving the more button alone below). */
+.lh-lv[data-phone='true'] .lh-listen-ep-actions {
+  gap: 6px;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-actions .lh-listen-pill {
+  padding: 0 10px;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-actions .lh-listen-pill.icon {
+  padding: 0;
+}
+.lh-lv[data-phone='true'] .lh-listen-empty {
+  min-height: 52vh;
+}
+/* New's rows on the phone: a title of up to three lines, one labelled primary action and the more button, both at least 44 px; Skip shows on the focused card (a tap on the row) and S/Skip all stay. */
+.lh-lv[data-phone='true'] .lh-listen-ep:not([data-focused]) .lh-listen-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-quiet {
+  gap: 0;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-quiet .lh-listen-ico {
+  width: 44px;
+  height: 44px;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-quiet .lh-listen-ico.skip {
+  display: none;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-quiet .lh-listen-ico:not(.skip):has(.lh-listen-ico-label) {
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+}
+.lh-lv[data-phone='true'] .lh-listen-ep-quiet .lh-listen-ico-label {
+  display: none;
+}
+/* Compact rows: the excerpt waits behind a tap (the focused row shows it), so four episodes fit under the header at 390 x 844. */
+.lh-lv[data-phone='true'] .lh-listen-ep:not([data-focused]) .lh-listen-desc {
+  display: none;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep:not([data-focused]) .lh-listen-title {
+  line-height: 1.3;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep:not([data-focused]) {
+  align-items: center;
+  padding-block: 8px;
+}
+.lh-lv[data-phone='true'] .lh-listen-new section + section {
+  margin-top: 6px;
+}
+.lh-lv[data-phone='true'] .lh-listen-ep[data-focused] {
+  margin: 6px 0 10px;
+  /* A tapped row opens its actions but is not framed: every row has one style. */
+  background: var(--paper-2);
+  box-shadow: none;
+  border-color: transparent;
+}
+.lh-listen-ico-label {
+  display: none;
+}
+.lh-lv[data-phone='true'] .lh-show-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding-top: 8px;
+}
+.lh-lv[data-phone='true'] .lh-show-head > .lh-art {
+  width: 168px !important;
+  height: 168px !important;
+}
+.lh-lv[data-phone='true'] .lh-show-about {
+  align-items: center;
+}
+.lh-lv[data-phone='true'] .lh-show-actions {
+  justify-content: center;
+}
+.lh-lv[data-phone='true'] .lh-show-settings-sum {
+  display: none;
+}
+.lh-lv[data-phone='true'] .lh-ep {
+  padding: 14px 6px;
+}
+.lh-lv[data-phone='true'] .lh-ep-add {
+  opacity: 1;
+}
+.lh-lv-phoneshows {
+  --lh-pr-h: 46px;
+  padding: 0 4px;
+}
+.lh-lv-phoneshows .lh-pr {
+  font-size: 15.5px;
+}
+.lh-listen-managebtn {
+  all: unset;
+  box-sizing: border-box;
+  margin: 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 9px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lh-lv[data-phone='true'] .lh-show-site {
+  align-self: center;
+}
+.lh-lv[data-phone='true'] .lh-ep:hover:not([data-state='playing']),
+.lh-lv[data-phone='true'] .lh-ep:focus-within:not([data-state='playing']) {
+  background: transparent;
+}
+
+/* ---------- the phone's swipe on an Up next row (useRowSwipe) ---------- */
+.lh-lv[data-phone='true'] .lh-listen-row {
+  touch-action: pan-y;
+}
+.lh-listen-row[data-swipe] {
+  z-index: 1;
+  background: var(--paper);
+  border-color: var(--line-2);
+}
+.lh-listen-row[data-swipe]::before {
+  position: absolute;
+  top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lh-listen-row[data-swipe='next']::before {
+  content: 'Play next';
+  left: 8px;
+}
+.lh-listen-row[data-swipe='remove']::before {
+  content: 'Remove';
+  right: 8px;
+}
+.lh-listen-row[data-swipe][data-swipe-ready]::before {
+  background: var(--coral);
+  color: var(--paper);
+}
+html.theme-eink .lh-listen-row[data-swipe]::before {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+html.theme-eink .lh-listen-row[data-swipe][data-swipe-ready]::before {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Downloaded on a phone: title first (up to three lines), then the show and size; Remove is the trash icon alone at 44 px so the title keeps the width. */
+.lh-lv[data-phone='true'] .lh-dl-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.lh-lv[data-phone='true'] .lh-dl-remove {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.lh-lv[data-phone='true'] .lh-dl-remove-label {
+  display: none;
+}

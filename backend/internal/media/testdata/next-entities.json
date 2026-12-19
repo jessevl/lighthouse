@@ -1,0 +1,234 @@
+{
+ "onResponseReceivedEndpoints": [
+  {
+   "reloadContinuationItemsCommand": {
+    "slot": "RELOAD_CONTINUATION_SLOT_HEADER",
+    "continuationItems": [
+     {
+      "commentsHeaderRenderer": {}
+     }
+    ]
+   }
+  },
+  {
+   "reloadContinuationItemsCommand": {
+    "slot": "RELOAD_CONTINUATION_SLOT_BODY",
+    "continuationItems": [
+     {
+      "commentThreadRenderer": {
+       "renderingPriority": "RENDERING_PRIORITY_PINNED_COMMENT",
+       "isModeratedElqComment": false,
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentKey": "EhpVZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZyAoKAE%3D",
+         "sharedKey": "EgAgKygB",
+         "toolbarStateKey": "EhpVZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZyAsKAE%3D",
+         "toolbarSurfaceKey": "Eh1VZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZy8xMiBGKAE%3D",
+         "pinnedText": "Pinned by @paperplanets",
+         "commentId": "UgyExampleComment014AaABAg",
+         "commentSurfaceKey": "Eh1VZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZy8xMiBPKAE%3D",
+         "sharedSurfaceKey": "EhVWSUVXSU5HX0NPTlRFWFRfV0FUQ0gg9AIoAQ%3D%3D",
+         "inlineRepliesKey": "empty_inline_replies"
+        }
+       }
+      }
+     },
+     {
+      "commentThreadRenderer": {
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "isModeratedElqComment": false,
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentKey": "EhpVZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZyAoKAE%3D",
+         "sharedKey": "EgAgKygB",
+         "toolbarStateKey": "EhpVZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZyAsKAE%3D",
+         "toolbarSurfaceKey": "Eh1VZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZy8xMiBGKAE%3D",
+         "commentId": "UgwExampleComment024AaABAg",
+         "commentSurfaceKey": "Eh1VZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZy8xMiBPKAE%3D",
+         "sharedSurfaceKey": "EhVWSUVXSU5HX0NPTlRFWFRfV0FUQ0gg9AIoAQ%3D%3D",
+         "inlineRepliesKey": "empty_inline_replies"
+        }
+       }
+      }
+     },
+     {
+      "commentThreadRenderer": {
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "isModeratedElqComment": false,
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentKey": "EhpVZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZyAoKAE%3D",
+         "sharedKey": "EgAgKygB",
+         "toolbarStateKey": "EhpVZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZyAsKAE%3D",
+         "toolbarSurfaceKey": "Eh1VZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZy8xMiBGKAE%3D",
+         "commentId": "UgxExampleComment034AaABAg",
+         "commentSurfaceKey": "Eh1VZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZy8xMiBPKAE%3D",
+         "sharedSurfaceKey": "EhVWSUVXSU5HX0NPTlRFWFRfV0FUQ0gg9AIoAQ%3D%3D",
+         "inlineRepliesKey": "empty_inline_replies"
+        }
+       }
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+       "continuationEndpoint": {
+        "commandMetadata": {
+         "webCommandMetadata": {
+          "sendPost": true,
+          "apiUrl": "/youtubei/v1/next"
+         }
+        },
+        "continuationCommand": {
+         "token": "NEXT_PAGE_TOKEN",
+         "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EhpVZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZyAoKAE%3D",
+     "type": "ENTITY_MUTATION_TYPE_REPLACE",
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EhpVZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgyExampleComment014AaABAg",
+        "content": {
+         "content": "Try Tidewater 👉 https://www.example.com/r/AbCd\nThe first month is free. Thanks to Tidewater for sponsoring this video!"
+        },
+        "publishedTime": "1 day ago",
+        "replyLevel": 0,
+        "authorButtonA11y": "@paperplanets",
+        "toolbarStateKey": "EhpVZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZyAsKAE%3D",
+        "translateButtonEntityKey": "EhpVZ3lFeGFtcGxlQ29tbWVudDAxNEFhQUJBZyD_ASgB"
+       },
+       "author": {
+        "channelId": "UCpaperplanets0000000000",
+        "displayName": "@paperplanets",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ytc/paperplanets=s88-c-k-c0x00ffffff-no-rj",
+        "isVerified": true,
+        "isCurrentUser": false,
+        "isCreator": true,
+        "innerBadgeA11y": "@paperplanets, verified user",
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "1K",
+        "likeCountNotliked": "1K",
+        "replyCount": "40",
+        "likeButtonA11y": "Like this comment along with 1K other people",
+        "engagementToolbarStyle": {
+         "value": "ENGAGEMENT_TOOLBAR_STYLE_VALUE_DEFAULT"
+        },
+        "likeCountA11y": "1K likes",
+        "replyCountA11y": "40 replies",
+        "likeInactiveTooltip": "Like",
+        "likeActiveTooltip": "Unlike",
+        "dislikeInactiveTooltip": "Dislike",
+        "dislikeActiveTooltip": "Remove dislike",
+        "heartActiveTooltip": "❤ by @paperplanets"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZyAoKAE%3D",
+     "type": "ENTITY_MUTATION_TYPE_REPLACE",
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EhpVZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgwExampleComment024AaABAg",
+        "content": {
+         "content": "The part at 2:15 is the best bit. More at https://example.com/notes"
+        },
+        "publishedTime": "1 day ago",
+        "replyLevel": 0,
+        "authorButtonA11y": "@viewer1",
+        "toolbarStateKey": "EhpVZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZyAsKAE%3D",
+        "translateButtonEntityKey": "EhpVZ3dFeGFtcGxlQ29tbWVudDAyNEFhQUJBZyD_ASgB"
+       },
+       "author": {
+        "channelId": "UCviewer1",
+        "displayName": "@viewer1",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/viewer1=s88-c-k-c0x00ffffff-no-rj",
+        "isVerified": false,
+        "isCurrentUser": false,
+        "isCreator": false,
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "1.2K",
+        "likeCountNotliked": "1.2K",
+        "replyCount": "12",
+        "likeButtonA11y": "Like this comment along with 29K other people",
+        "engagementToolbarStyle": {
+         "value": "ENGAGEMENT_TOOLBAR_STYLE_VALUE_DEFAULT"
+        },
+        "likeCountA11y": "29K likes",
+        "replyCountA11y": "138 replies",
+        "likeInactiveTooltip": "Like",
+        "likeActiveTooltip": "Unlike",
+        "dislikeInactiveTooltip": "Dislike",
+        "dislikeActiveTooltip": "Remove dislike"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZyAoKAE%3D",
+     "type": "ENTITY_MUTATION_TYPE_REPLACE",
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EhpVZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgxExampleComment034AaABAg",
+        "content": {
+         "content": "Lovely video."
+        },
+        "publishedTime": "1 day ago",
+        "replyLevel": 0,
+        "authorButtonA11y": "@viewer2",
+        "toolbarStateKey": "EhpVZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZyAsKAE%3D",
+        "translateButtonEntityKey": "EhpVZ3hFeGFtcGxlQ29tbWVudDAzNEFhQUJBZyD_ASgB"
+       },
+       "author": {
+        "channelId": "UCviewer2",
+        "displayName": "@viewer2",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/viewer2=s88-c-k-c0x00ffffff-no-rj",
+        "isVerified": false,
+        "isCurrentUser": false,
+        "isCreator": false,
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "1",
+        "likeCountNotliked": "",
+        "replyCount": "",
+        "creatorThumbnailUrl": "https://yt3.ggpht.com/ytc/paperplanets=s88-c-k-c0x00ffffff-no-rj",
+        "likeButtonA11y": "Like this comment along with 25K other people",
+        "engagementToolbarStyle": {
+         "value": "ENGAGEMENT_TOOLBAR_STYLE_VALUE_DEFAULT"
+        },
+        "likeCountA11y": "25K likes",
+        "replyCountA11y": "632 replies",
+        "likeInactiveTooltip": "Like",
+        "likeActiveTooltip": "Unlike",
+        "dislikeInactiveTooltip": "Dislike",
+        "dislikeActiveTooltip": "Remove dislike"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

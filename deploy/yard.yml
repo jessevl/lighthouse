@@ -1,0 +1,31 @@
+# Lighthouse for Yard (docs/api/suite.md in the Yard repository). Yard copies this file at release, fills the variables
+# below and deploys it; do not edit the values by hand. For a plain Docker install use docker-compose.yml.
+#
+# The image tag is the release this file shipped with; the release bump commit keeps it equal to VERSION.
+services:
+  lighthouse:
+    image: ghcr.io/jessevl/lighthouse:0.7.11
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3011:3011"
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      LIGHTHOUSE_PUBLIC_URL: ${LIGHTHOUSE_PUBLIC_URL}
+      LIGHTHOUSE_SETUP_TOKEN: ${LIGHTHOUSE_SETUP_TOKEN}
+      LIGHTHOUSE_YARD_URL: ${LIGHTHOUSE_YARD_URL}
+      LIGHTHOUSE_SUITE_SECRET: ${LIGHTHOUSE_SUITE_SECRET}
+      LIGHTHOUSE_TRUSTED_PROXY_HEADERS: ${LIGHTHOUSE_TRUSTED_PROXY_HEADERS}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3011/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      yard.name: Lighthouse
+      yard.web-port: "3011"
+      yard.health-url: /health
+      yard.backup.mode: stop
+      yard.files: /data/books

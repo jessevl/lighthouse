@@ -1,0 +1,224 @@
+/*
+ * The story bar: one set of rules for the
+ * docked skin, which also sits across the top of the desktop full view (components/entries/pagedReader.css gives it its 56 px row). Only buttons are flex:none, so a long name
+ * ellipsises instead of pushing a button out of the bar.
+ */
+.lh-sbar {
+  --sb-ink: var(--ink-2);
+  --sb-ink-hot: var(--ink);
+  --sb-hover: var(--paper-2);
+  --sb-line: var(--line-2);
+  --sb-pill: var(--paper-3);
+  --sb-pressed: var(--coral-ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.lh-sbar[data-skin='docked'] {
+  flex: 1 1 auto;
+  height: 100%;
+  padding: 0 10px;
+}
+/* The buttons of one group sit as close as the bar's gap. */
+.lh-sgroup {
+  display: contents;
+}
+
+.lh-sbtn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--sb-ink);
+}
+.lh-sbtn:hover,
+.lh-sbtn:focus-visible {
+  background: var(--sb-hover);
+  color: var(--sb-ink-hot);
+}
+.lh-sbtn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-sbtn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.lh-sbtn[aria-pressed='true'] {
+  --icon-bg: var(--coral-soft);
+  background: var(--coral-soft);
+  color: var(--sb-pressed);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+.lh-sbtn .aa {
+  font: 600 15px/1 Literata, Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+/* Exit: the docked skin draws none beside the list; it comes back when the story covers the list (Narrow). */
+.lh-sbar[data-skin='docked'] .lh-sexit {
+  display: none;
+}
+.lh-sbar[data-skin='docked'][data-exit='true'] .lh-sexit,
+[data-stage-layout='narrow'] .lh-sbar[data-skin='docked'] .lh-sexit {
+  display: grid;
+}
+
+/* A worded exit ("Back to Today") is a pill, not a circle. */
+.lh-sbar[data-skin='docked'][data-exit='true'] .lh-sexit.lh-sexit-worded,
+[data-stage-layout='narrow'] .lh-sbar[data-skin='docked'] .lh-sexit.lh-sexit-worded {
+  width: auto;
+  padding: 0 12px 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* How many actions are waiting in More */
+.lh-sdot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 9.5px/15px 'Geist Mono', monospace;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Previous / next */
+.lh-spill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--sb-pill);
+  border-radius: 999px;
+  padding: 2px;
+}
+.lh-spill .lh-sbtn {
+  width: 32px;
+  height: 30px;
+}
+
+.lh-svs {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--sb-line);
+  margin: 0 4px;
+}
+
+/* Where the story came from: the folder path gives way first (it shrinks to nothing before the feed name is cut), then the feed ellipsises. The full names are in tooltips. */
+.lh-scrumb {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 13.5px;
+  color: var(--sb-ink);
+  white-space: nowrap;
+}
+.lh-scrumb-path {
+  flex: 0 100000 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.lh-scrumb-folder {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-scrumb-sep {
+  flex: none;
+}
+.lh-scrumb-feed {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sb-ink-hot);
+  font-weight: 600;
+}
+.lh-sfav {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ring, var(--line-2));
+  border-radius: 5px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.lh-sfav > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* E-ink: a pressed toggle is inverted, the divider and the pill are outlines. */
+html.theme-eink .lh-sbtn {
+  color: #000;
+}
+html.theme-eink .lh-sbtn[aria-pressed='true'] {
+  background: #000;
+  color: #fff;
+  --icon-bg: #000;
+  box-shadow: none;
+}
+html.theme-eink .lh-sbtn[aria-pressed='true'] .gi-line {
+  color: #fff;
+}
+html.theme-eink .lh-spill {
+  background: transparent;
+  outline: 1.5px solid #000;
+  outline-offset: -1.5px;
+}
+html.theme-eink .lh-sdot {
+  background: #000;
+  color: #fff;
+}
+html.theme-eink .lh-svs {
+  background: #000;
+}
+
+/* Read later: the ribbon fills when the story is kept. */
+:is(.lh-sbtn, .lh-capsule .qb)[aria-pressed='true'] .gi-line .rib path {
+  fill: currentColor;
+  fill-opacity: 0.9;
+}
+
+/* Listen while the voice prepares (the article is fetched, the model loads, the first words render): the sound bars keep moving. Still under reduced motion and e-ink. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.theme-eink) :is(.lh-sbtn, .lh-capsule .qb, .lh-listen)[aria-busy='true'] .gi-line .eq {
+    animation: gi-eq 0.9s var(--ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+  }
+  html:not(.theme-eink) :is(.lh-sbtn, .lh-capsule .qb, .lh-listen)[aria-busy='true'] .gi-line .eq2 { animation-delay: 0.1s; }
+  html:not(.theme-eink) :is(.lh-sbtn, .lh-capsule .qb, .lh-listen)[aria-busy='true'] .gi-line .eq3 { animation-delay: 0.2s; }
+  html:not(.theme-eink) :is(.lh-sbtn, .lh-capsule .qb, .lh-listen)[aria-busy='true'] .gi-line .eq4 { animation-delay: 0.3s; }
+  html:not(.theme-eink) :is(.lh-sbtn, .lh-capsule .qb, .lh-listen)[aria-busy='true'] .gi-line .eq5 { animation-delay: 0.4s; }
+}

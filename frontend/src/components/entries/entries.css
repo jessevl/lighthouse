@@ -1,0 +1,787 @@
+/**
+ * Rows, the lead block and group headers of the story list.
+ * Geometry: the wide stage, the 340px list beside a story and the phone. Row heights are fixed per density so the list can be windowed.
+ * Read rows lose the dot and go to ink-2 at weight 500; nothing is faded.
+ */
+
+/* ---------- time group header, inline and never sticky ---------- */
+.lh-timegroup {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 8px;
+}
+.lh-timegroup[data-wide='false'] {
+  padding: 0 16px 8px;
+}
+/* Across the cards grid, with the grid's own gap around it */
+.lh-timegroup[data-cards='true'] {
+  padding: 8px 2px 0;
+}
+.lh-timegroup[data-cards='true']:first-child {
+  padding-top: 0;
+}
+.lh-timegroup .kick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  line-height: 14px;
+}
+.lh-timegroup .sub {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 14px;
+}
+
+/* ---------- the wide list: a centred column of 920px ---------- */
+.lh-listcol {
+  box-sizing: border-box;
+  width: 100%;
+}
+.lh-listcol[data-wide='true'] {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 22px 28px 0;
+}
+.lh-vlist {
+  position: relative;
+}
+.lh-vi {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.lh-vi.row {
+  justify-content: stretch;
+}
+
+/* ---------- a row ---------- */
+.lh-row {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  color: var(--ink);
+  overflow: hidden;
+}
+.lh-row:hover {
+  background: var(--paper-2);
+}
+.lh-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.lh-row[data-pic='false'] {
+  grid-template-columns: 8px minmax(0, 1fr);
+}
+.lh-row[data-wide='true'] {
+  grid-template-columns: 10px minmax(0, 1fr) 84px;
+  gap: 14px;
+  padding: 0 16px 0 18px;
+  border: 1px solid var(--line);
+  border-width: 1px 1px 0;
+}
+.lh-row[data-wide='true'][data-pic='false'] {
+  grid-template-columns: 10px minmax(0, 1fr);
+}
+.lh-row[data-wide='true'][data-first='true'] {
+  border-radius: var(--radius-list) var(--radius-list) 0 0;
+}
+.lh-row[data-wide='true'][data-last='true'] {
+  border-bottom-width: 1px;
+  border-radius: 0 0 var(--radius-list) var(--radius-list);
+}
+.lh-row[data-wide='true'][data-first='true'][data-last='true'] {
+  border-radius: var(--radius-list);
+}
+/* Compact rows are 54px (60 on the phone): the thumbnail shrinks to the narrow size. */
+.lh-row[data-wide='true'][data-compact='true'] {
+  grid-template-columns: 10px minmax(0, 1fr) 56px;
+}
+.lh-row[data-wide='true'][data-compact='true'][data-pic='false'] {
+  grid-template-columns: 10px minmax(0, 1fr);
+}
+
+/* The selected row: tinted and ringed on its own edges (no inset), so its text, dot and picture stay on the other rows' lines. */
+.lh-row[data-selected='true'] {
+  background: var(--coral-soft);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  border-radius: 0;
+  border-bottom-color: transparent;
+}
+.lh-row[data-selected='true'][data-wide='true'][data-first='true'] {
+  border-radius: var(--radius-list) var(--radius-list) 0 0;
+}
+.lh-row[data-selected='true'][data-wide='true'][data-last='true'] {
+  border-radius: 0 0 var(--radius-list) var(--radius-list);
+}
+.lh-row[data-selected='true'][data-wide='true'][data-first='true'][data-last='true'] {
+  border-radius: var(--radius-list);
+}
+
+.lh-ud {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--coral);
+  justify-self: center;
+}
+.lh-row[data-wide='true'] .lh-ud {
+  width: 8px;
+  height: 8px;
+}
+.lh-ud.rd {
+  background: transparent;
+}
+
+.lh-rmain {
+  min-width: 0;
+}
+.lh-tt {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-row[data-phone='true'] .lh-tt {
+  font-size: 15px;
+  line-height: 20px;
+}
+.lh-row[data-phone='true']:not([data-compact='true']) .lh-tt {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.lh-row[data-wide='true'] .lh-tt {
+  font-size: 15px;
+  line-height: 20px;
+}
+.lh-tt.rd {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+/* Read stories step back. Lists show read stories too, so a read one keeps its place but its picture fades and
+   loses colour, and its headline is lighter (above); a pointer over it or picking it brings the picture back.
+   Text stays at --ink-2, never below body contrast. E-ink keeps its halftones as they are. */
+html:not(.theme-eink) :is(.lh-row, .lh-card-item, .lh-lc, .lh-mini)[data-read='true'] img {
+  opacity: 0.45;
+  filter: saturate(0.4);
+  transition: opacity var(--lh-fade), filter var(--lh-fade);
+}
+html:not(.theme-eink) :is(.lh-row, .lh-card-item, .lh-lc, .lh-mini)[data-read='true']:is(:hover, :focus-within, [data-selected='true']) img {
+  opacity: 1;
+  filter: none;
+}
+.lh-ex {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-row[data-wide='true'] .lh-ex {
+  margin-top: 3px;
+}
+/* Roomy: two lines of excerpt (96px rows). */
+.lh-row[data-roomy='true'] .lh-ex {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* "Also in NOS, BBC": each source opens its own story. */
+.lh-also {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.lh-also-open {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 4px;
+}
+/* A source as a small paper pill: ink, never coral (it names a source; the row's action is opening it). */
+.lh-also-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 11em;
+  height: 18px;
+  padding: 0 7px;
+  font: 600 11px/16px var(--font-sans);
+  color: var(--ink-2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.lh-also-pill:hover,
+.lh-also-pill:focus-visible {
+  color: var(--ink);
+  background: var(--hover);
+}
+.lh-also-more {
+  font-variant-numeric: tabular-nums;
+}
+html.theme-eink .lh-also-pill {
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-also-pill:hover,
+html.theme-eink .lh-also-pill:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lh-also-open {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-2);
+}
+.lh-also-open:hover {
+  background: var(--hover);
+}
+.lh-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+  margin-top: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lh-row[data-wide='true'] .lh-meta {
+  font-size: 12.5px;
+  margin-top: 5px;
+}
+.lh-meta > * {
+  flex: none;
+}
+.lh-meta .feed {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-meta .dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--ink-3);
+}
+.lh-meta .fav {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+  display: block;
+}
+.lh-meta .fav img,
+.lh-meta .fav svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lh-th {
+  width: 56px;
+  height: 44px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--paper-3);
+  display: block;
+  flex: none;
+}
+.lh-row[data-wide='true']:not([data-compact='true']) .lh-th {
+  width: 84px;
+  height: 62px;
+  border-radius: var(--radius-thumb);
+}
+.lh-th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- the lead block ---------- */
+.lh-list-top[data-lead='true'] {
+  padding-bottom: 2px;
+}
+.lh-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 4px;
+}
+.lh-lead[data-solo='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lh-lc {
+  box-sizing: border-box;
+  position: relative;
+  cursor: pointer;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  -webkit-touch-callout: none;
+}
+.lh-lc:hover,
+.lh-mini:hover {
+  background: var(--paper-2);
+}
+.lh-lc:has(.lh-stretch:focus-visible),
+.lh-mini:has(.lh-stretch:focus-visible) {
+  outline: 2px solid var(--coral-line);
+  outline-offset: -1px;
+}
+/* The title is the one button of a lead card; its ::after covers the whole card, so click, focus and gestures work anywhere on it. */
+.lh-stretch {
+  all: unset;
+  cursor: pointer;
+}
+.lh-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.lh-lc .pic {
+  height: 196px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.lh-lc .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lh-lc .pic[data-whole] img {
+  object-fit: contain;
+}
+.lh-lc .body {
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lh-lc .body .lh-meta {
+  margin: 0;
+  font-size: 12.5px;
+}
+.lh-lc .ttl {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lh-lc .ttl.rd {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.lh-lc .exc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-side3 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.lh-mini {
+  box-sizing: border-box;
+  position: relative;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-list);
+  flex: 1;
+  min-width: 0;
+  -webkit-touch-callout: none;
+}
+.lh-mini .lh-meta {
+  margin: 0 0 5px;
+  font-size: 12.5px;
+}
+.lh-mini .lh-tt {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ink);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lh-mini .lh-tt.rd {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.lh-mini .lh-th {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-thumb);
+}
+/* List layout: one compact lead, a larger row with a thumbnail (about two rows tall), inset like the rows */
+.lh-lead[data-compact='true'] {
+  display: block;
+  margin: 4px 16px 4px;
+}
+.lh-lead[data-compact='true'] .lh-lc {
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 0;
+}
+.lh-lead[data-compact='true'] .lh-lc .pic {
+  flex: 0 0 144px;
+  height: 88px;
+}
+.lh-lead[data-compact='true'] .lh-lc .body {
+  padding: 8px 16px;
+  gap: 3px;
+  justify-content: center;
+  min-width: 0;
+}
+.lh-lead[data-compact='true'] .lh-lc .ttl {
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Above the cards grid: the grid's 16 px inset */
+.lh-cards-lead {
+  padding: 16px 16px 4px;
+}
+
+/* ---------- Cards: paper cards on the same tokens ---------- */
+.lh-card-item {
+  /* Off-screen cards skip layout and paint; 'auto' remembers a card's real height once seen, so the grid does not jump. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-list);
+}
+.lh-card-item:hover {
+  background: var(--paper-2);
+}
+.lh-card-item[data-selected='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+  box-shadow: 0 0 0 1px var(--coral-line);
+}
+
+/* On the phone Cards are compact: the picture a small square beside the title, no excerpt, so three or more stories show per screen (a full-width card showed one). */
+.lh-cards-grid[data-compact='true'] {
+  gap: 8px;
+  padding: 8px 12px;
+}
+.lh-cards-grid[data-compact='true'] .lh-card-item {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: stretch;
+  contain-intrinsic-size: auto 112px;
+}
+.lh-cards-grid[data-compact='true'] .lh-card-pic {
+  aspect-ratio: auto;
+  width: 88px;
+  height: 100%;
+  min-height: 88px;
+}
+.lh-cards-grid[data-compact='true'] .lh-card-pic > * {
+  height: 100%;
+}
+.lh-cards-grid[data-compact='true'] .lh-card-body {
+  padding: 10px 12px;
+  min-width: 0;
+}
+.lh-cards-grid[data-compact='true'] .lh-card-item:not(:has(.lh-card-pic)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- e-ink: selection inverts, nothing is tinted ---------- */
+html.theme-eink .lh-row[data-selected='true'],
+html.theme-eink .lh-card-item[data-selected='true'] {
+  background: var(--ink);
+  box-shadow: none;
+}
+html.theme-eink .lh-row[data-selected='true'] .lh-tt,
+html.theme-eink .lh-row[data-selected='true'] .lh-ex,
+html.theme-eink .lh-row[data-selected='true'] .lh-meta {
+  color: var(--paper);
+}
+html.theme-eink .lh-row[data-selected='true'] .lh-ud {
+  background: var(--paper);
+}
+/* ---------- e-ink: the list pages instead of scrolling ---------- */
+html.theme-eink [data-paged='true'] {
+  overflow-y: hidden;
+}
+.lh-listcol:focus {
+  outline: none;
+}
+.lh-pagecount {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.fr-phead-row .lh-pagecount {
+  height: 38px;
+}
+.lh-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 52px;
+}
+.lh-pager button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 38px;
+  min-width: 96px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+}
+.lh-pager button:disabled {
+  border-color: var(--ink-2);
+  color: var(--ink-2);
+  cursor: default;
+}
+.lh-pager span {
+  font-size: 13px;
+  color: var(--ink);
+  min-width: 56px;
+  text-align: center;
+}
+/* Unread is a solid dot, read an open 1.5px ring */
+html.theme-eink .lh-ud {
+  background: var(--ink);
+  box-sizing: border-box;
+}
+html.theme-eink .lh-ud.rd {
+  background: transparent;
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-row[data-selected='true'] .lh-ud.rd {
+  background: transparent;
+  border-color: var(--paper);
+}
+/* The lead block draws a ring for a read story, as the rows do: the dot is not drawn for it, so the title's class says it */
+html.theme-eink .lh-lc .body:has(> .ttl.rd) > .inline-flex::before,
+html.theme-eink .lh-mini > div:has(> .lh-tt.rd) > .inline-flex::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-lc .body:has(> .ttl.rd) > .inline-flex:has(.lh-ck)::before,
+html.theme-eink .lh-mini > div:has(> .lh-tt.rd) > .inline-flex:has(.lh-ck)::before {
+  display: none;
+}
+html.theme-eink .lh-row:not([data-selected='true']):hover,
+html.theme-eink .lh-lc:hover,
+html.theme-eink .lh-mini:hover {
+  background: var(--hover);
+}
+html.theme-eink .lh-row {
+  border-color: var(--line);
+}
+/* Lead cards are 1.5 px outlines */
+html.theme-eink .lh-lc,
+html.theme-eink .lh-mini {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .lh-lc:has(.lh-stretch:focus-visible),
+html.theme-eink .lh-mini:has(.lh-stretch:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+
+/* ---------- Continue (Delight vignette 3): up to three 38 px rows above Today ---------- */
+.lh-cont {
+  margin: 0 0 14px;
+}
+.lh-listcol:not([data-wide='true']) .lh-cont {
+  padding: 4px 16px 6px;
+  margin: 0;
+}
+.lh-cont-kick {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lh-cont-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lh-cont-row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  min-width: 0;
+}
+.lh-cont-row:hover {
+  background: var(--paper-2);
+}
+.lh-cont-row:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-cont-title {
+  flex: 1;
+  min-width: 0;
+  font: 600 12.5px/1.2 Literata, Georgia, serif;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-cont-meta {
+  flex: none;
+  font: 500 11px 'Geist Mono', ui-monospace, monospace;
+  color: var(--ink-2);
+}
+.lh-cont-ring {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: conic-gradient(var(--coral) 0 var(--p, 0%), var(--line-2) var(--p, 0%) 100%);
+  -webkit-mask: radial-gradient(circle, transparent 6.5px, black 7px);
+  mask: radial-gradient(circle, transparent 6.5px, black 7px);
+}
+.lh-cont-cover {
+  flex: none;
+  width: 18px;
+  height: 26px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper-3);
+}
+.lh-cont-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* E-ink: the ring becomes a bordered track with a black arc, rows are outlined. */
+html.theme-eink .lh-cont-row {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+html.theme-eink .lh-cont-ring {
+  background: conic-gradient(var(--ink) 0 var(--p, 0%), var(--paper) var(--p, 0%) 100%);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+html.theme-eink .lh-cont-cover {
+  border: 1.5px solid var(--ink);
+  box-sizing: border-box;
+}
+
+/* ---------- Mark all read (Delight vignette 2): rows slide away top to bottom, 30 ms apart ---------- */
+@keyframes lh-sweep {
+  to {
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+}
+.lh-vi.row[data-clearing='true'] {
+  animation: lh-sweep 260ms var(--ease-out) var(--i, 0ms) both;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-vi.row[data-clearing='true'] {
+    animation: none;
+  }
+}
+html.theme-eink .lh-vi.row[data-clearing='true'] {
+  animation: none;
+}

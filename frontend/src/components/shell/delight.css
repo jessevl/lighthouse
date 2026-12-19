@@ -1,0 +1,48 @@
+/* Shelf and pane delights. Motion is a lift (--spring) or a fade (--lh-fade). */
+
+/* +N chip (vignette 8): 20 px, coral-soft with a coral-line inset, Geist Mono 11. */
+.lh-pr .lh-newchip {
+  margin-left: auto;
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  font: 600 11px/20px var(--font-mono, 'Geist Mono', monospace);
+  animation: lh-chip-in 260ms var(--spring) both;
+}
+.lh-pr .lh-newchip + .c {
+  margin-left: 6px;
+}
+@keyframes lh-chip-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Still frame: outlined, no slide, no shadow. */
+@media (prefers-reduced-motion: reduce) {
+  .lh-pr .lh-newchip {
+    animation: none;
+  }
+}
+html.theme-eink .lh-pr .lh-newchip {
+  animation: none;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  border: 1.5px solid var(--line);
+  line-height: 17px;
+}
+
+/* The docked count's number: tabular Geist Mono, ticking (400 ms) in DockedBar. */
+.lh-tick-n {
+  font-family: var(--font-mono, 'Geist Mono', monospace);
+  font-variant-numeric: tabular-nums;
+}

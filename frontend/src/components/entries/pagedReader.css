@@ -1,0 +1,84 @@
+/*
+ * @file pagedReader.css
+ * @description The article reader's full-view and phone chrome: the 56 px row that holds the docked story bar across the top of the full view, the faint edge arrows (38 px, in full only when the pointer nears their side), the reading card that floats over the page, and the phone reader's variables (top clearance under its capsule, 20 px gutters) and its foot line, in flow under the page. The foot line itself is ui/foot-line.css with reader/reader-footer.css; the story bar is reader/story-bar.css.
+ * E-ink outlines the card, shows the arrows in full and drops blur, shadow and every fade.
+ * Used by: ArticleReader.
+ */
+/* The bar across the top of the full view: the docked skin's classes in the same 56 px row as the stage bar. */
+.pr-bar {
+  position: relative;
+  z-index: 56;
+  flex: none;
+  display: flex;
+  height: var(--bar-height, 56px);
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+html.theme-eink .pr-bar {
+  border-bottom-color: #000;
+  background: #fff;
+}
+/* The edge arrows: faint, and in full when the pointer is near that side (the stage's data-near), on focus, or under e-ink. */
+.pr-stage .pr-edge {
+  opacity: 0.22 !important;
+  transition: opacity var(--lh-fade, 160ms ease), color 120ms ease, border-color 120ms ease;
+}
+.pr-stage[data-near='prev'] .pr-edge[aria-label='Previous page'],
+.pr-stage[data-near='next'] .pr-edge[aria-label='Next page'],
+.pr-stage .pr-edge:focus-visible,
+.pr-stage .pr-edge:hover {
+  opacity: 1 !important;
+}
+.pr-stage .pr-edge.pr-edge-off {
+  opacity: 0 !important;
+}
+html.theme-eink .pr-stage .pr-edge {
+  opacity: 1 !important;
+  transition: none;
+}
+html.theme-eink .pr-stage .pr-edge.pr-edge-off {
+  opacity: 0 !important;
+}
+/* The phone reader: the capsule floats 16 px from the top (46 px high), so the story starts 10 px below it; 20 px side margins; the foot line is in flow under the page. */
+.pr-phone {
+  --reader-gutter: 20px;
+  --reader-top-clear: calc(max(16px, env(safe-area-inset-top, 0px)) + 56px);
+  --reader-bottom-clear: 12px;
+}
+.pr-phone-foot {
+  flex: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--color-surface-primary);
+}
+.pr-phone-foot .lh-foot {
+  border-top: 0;
+  padding: 0 var(--reader-gutter);
+}
+.pr-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+}
+.pr-card {
+  position: absolute;
+  right: 16px;
+  top: calc(var(--bar-height, 56px) + 12px);
+  bottom: 48px;
+  width: 340px;
+  max-width: calc(100% - 32px);
+  z-index: 45;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(28, 27, 26, 0.06), var(--shadow-float);
+}
+html.theme-eink .pr-card {
+  box-shadow: none;
+  border: 1.5px solid #000;
+  background: #fff;
+}

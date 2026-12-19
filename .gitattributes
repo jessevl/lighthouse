@@ -1,0 +1,2 @@
+# The router generator writes LF; keep it so, or Windows checkouts show it as changed.
+frontend/src/routeTree.gen.ts text eol=lf

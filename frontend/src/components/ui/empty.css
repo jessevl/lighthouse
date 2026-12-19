@@ -1,0 +1,302 @@
+/*
+ * @file empty.css
+ * @description EmptyState: card geometry, picture hues and the small motions.
+ * The picture floats over a breathing shadow while one accent makes its gesture. Everything plays three cycles and then rests;
+ * EmptyState replays it when the pointer or focus returns. Nothing moves under prefers-reduced-motion or html.theme-eink,
+ * and under e-ink the picture is line art: two inks, no tints.
+ * Used by: components/ui/EmptyState.tsx.
+ */
+@import '../../icons/hues.css';
+
+.es {
+  /* Board hues, built from the shared tokens: a pale top stop and the hue itself. */
+  --es-coral-a: color-mix(in srgb, var(--coral) 35%, white);
+  --es-coral-b: var(--coral);
+  --es-amber-a: color-mix(in srgb, var(--hue-yellow-stroke) 30%, white);
+  --es-amber-b: var(--hue-yellow-stroke);
+  --es-blue-a: color-mix(in srgb, var(--hue-blue-stroke) 25%, white);
+  --es-blue-b: var(--hue-blue-stroke);
+  --es-purple-a: color-mix(in srgb, var(--hue-purple-stroke) 25%, white);
+  --es-purple-b: var(--hue-purple-stroke);
+  --es-teal-a: color-mix(in srgb, var(--hue-teal-stroke) 25%, white);
+  --es-teal-b: var(--hue-teal-stroke);
+  --es-gray-a: color-mix(in srgb, var(--hue-gray-stroke) 18%, white);
+  --es-gray-b: var(--hue-gray-stroke);
+  --es-slate-a: color-mix(in srgb, var(--ink-3) 22%, white);
+  --es-slate-b: var(--ink-3);
+  --es-back-coral: color-mix(in srgb, var(--coral) 30%, white);
+  --es-back-blue: color-mix(in srgb, var(--hue-blue-stroke) 18%, white);
+  --es-back-purple: color-mix(in srgb, var(--hue-purple-stroke) 18%, white);
+  --es-back-teal: color-mix(in srgb, var(--hue-teal-stroke) 28%, white);
+  --es-back-gray: color-mix(in srgb, var(--hue-gray-stroke) 20%, white);
+  --es-light: #fff7f1;
+
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.es-title {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.es-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 240px;
+}
+
+.es-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.es-pic {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+
+.es-art {
+  position: absolute;
+  inset: 4px;
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+}
+
+.es-shadow {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: -4px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.08;
+}
+
+.es-acc {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  right: -8px;
+  top: -4px;
+  overflow: visible;
+}
+
+.es-acc * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.es-cta,
+.es-sec {
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.es-cta {
+  border: 1px solid transparent;
+  background: var(--coral-strong);
+  color: #fff;
+  font-weight: 600;
+}
+
+.es-sec {
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.es-cta:focus-visible,
+.es-sec:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+}
+
+/* Compact: a pane, a column or a side panel. */
+.es-compact {
+  flex-direction: row;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--paper-2);
+  border: 1px dashed var(--line-2);
+  text-align: left;
+}
+
+.es-compact .es-pic {
+  width: 52px;
+  height: 52px;
+}
+
+.es-compact .es-art {
+  inset: 2px;
+  width: 48px;
+  height: 48px;
+}
+
+.es-compact .es-shadow {
+  left: 12px;
+  right: 12px;
+  bottom: -3px;
+  height: 5px;
+}
+
+.es-compact .es-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.es-compact .es-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.es-compact .es-body {
+  font-size: 12.5px;
+  max-width: none;
+}
+
+.es-compact .es-actions {
+  margin: 0 0 0 auto;
+}
+
+/* A clay object (the EmptyState scene prop): it fills Frameer's slot size and draws its own shadow, so none of the SVG picture's parts apply. */
+.es-pic-clay {
+  width: 168px;
+  height: 120px;
+}
+
+.es-compact .es-pic-clay {
+  width: 88px;
+  height: 64px;
+}
+
+/* Motion: three cycles, then rest. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.theme-eink) .es-art {
+    animation: es-float 4.8s ease-in-out 3;
+  }
+
+  html:not(.theme-eink) .es-shadow {
+    animation: es-breathe 4.8s ease-in-out 3;
+  }
+
+  html:not(.theme-eink) .es-tw { animation: es-twinkle 2.4s ease-in-out 3; }
+  html:not(.theme-eink) .es-s1 { animation: es-drift 1.4s ease-in-out 3; }
+  html:not(.theme-eink) .es-s2 { animation: es-drift 1.4s ease-in-out 0.15s 3; }
+  html:not(.theme-eink) .es-s3 { animation: es-drift 1.4s ease-in-out 0.3s 3; }
+  html:not(.theme-eink) .es-tick { stroke-dasharray: 16; animation: es-tick 3.2s ease-out 3; }
+  html:not(.theme-eink) .es-a1 { animation: es-sig 2.4s ease-out 3; }
+  html:not(.theme-eink) .es-a2 { animation: es-sig 2.4s ease-out 0.2s 3; }
+  html:not(.theme-eink) .es-a3 { animation: es-sig 2.4s ease-out 0.4s 3; }
+  html:not(.theme-eink) .es-up { animation: es-rise 2s ease-out 3; }
+  html:not(.theme-eink) .es-lens { animation: es-sweep 3.6s ease-in-out 3; }
+  html:not(.theme-eink) .es-zz { animation: es-zz 3s ease-in-out 3; }
+  html:not(.theme-eink) .es-zz2 { animation: es-zz 3s ease-in-out 0.6s 3; }
+}
+
+@keyframes es-float { 50% { transform: translateY(-5px); } }
+@keyframes es-breathe { 50% { transform: scaleX(0.84); opacity: 0.045; } }
+@keyframes es-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes es-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
+@keyframes es-tick { 0% { stroke-dashoffset: 16; } 30%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+@keyframes es-sig { 0% { opacity: 0.2; } 30%, 70% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes es-rise { 0% { transform: translateY(3px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-3px); opacity: 0; } }
+@keyframes es-sweep { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-3px, 1px) rotate(-12deg); } }
+@keyframes es-zz { 0% { opacity: 0; transform: translate(0, 2px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(3px, -4px); } }
+
+/* E-ink: still, line art. Open strokes (.es-ln) stay open; every other shape is white with a black outline; highlights go. */
+html.theme-eink .es-shadow,
+html.theme-eink .es-hl {
+  display: none;
+}
+
+html.theme-eink .es {
+  border-width: 1.5px;
+}
+
+html.theme-eink .es-art :is(path, rect, circle, ellipse):not(.es-ln),
+html.theme-eink .es-acc :is(path, rect, circle, ellipse):not(.es-ln) {
+  fill: var(--paper);
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-opacity: 1;
+  stroke-width: 1.5;
+}
+
+html.theme-eink .es-art .es-ln,
+html.theme-eink .es-acc .es-ln {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 1;
+}
+
+html.theme-eink .es-acc text {
+  fill: var(--ink);
+}
+
+html.theme-eink .es-cta {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Caught up: the Lighthouse mark, and its light sweeping across once (Delight vignette 1). The light is a second picture over the mark that rests invisible. */
+.es-mark {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+}
+.es-lightsvg {
+  pointer-events: none;
+  animation: none !important;
+}
+.es-beam {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 44px 26px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.theme-eink) .es-beam[data-play='true'] {
+    animation: es-beam 1.2s var(--ease-out) 1 both;
+  }
+}
+@keyframes es-beam {
+  0% { opacity: 0; transform: rotate(-22deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(22deg); }
+}
+html.theme-eink .es-beam {
+  display: none;
+}

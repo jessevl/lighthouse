@@ -1,0 +1,86 @@
+/*
+ * The phone shell: swipe reveals, the labelled tab bar, the header row and large title, the Feeds and Saved
+ * screens, the reader capsule and the story actions sheet. Colours come from the Frameer and Lighthouse tokens, so light, dark and
+ * e-ink follow without a rule of their own; e-ink only flattens the glass into outlines and stops the motion.
+ */
+
+/* ---------- swipe rows ---------- */
+.lh-swipe {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  --lh-swipe-on: #fff;
+}
+html.dark .lh-swipe {
+  --lh-swipe-on: #0f1f15;
+}
+.lh-swipe-fg {
+  position: relative;
+  height: 100%;
+  background: var(--paper);
+  will-change: transform;
+}
+.lh-swipe[data-dragging='false'] .lh-swipe-fg {
+  transition: transform 0.22s var(--ease-out);
+}
+.lh-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+}
+.lh-swipe[data-reveal='read'] .lh-swipe-read,
+.lh-swipe[data-reveal='actions'] .lh-swipe-acts {
+  display: flex;
+}
+.lh-swipe-read {
+  background: var(--hue-green-stroke);
+  color: var(--lh-swipe-on);
+  padding-left: 20px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lh-swipe-acts {
+  justify-content: flex-end;
+  background: var(--paper-3);
+}
+.lh-swipe-act {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 72px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lh-swipe-act[data-act='later'] {
+  background: var(--hue-blue-fill);
+  color: var(--hue-blue-ink);
+}
+.lh-swipe-act:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-swipe[data-dragging='false'] .lh-swipe-fg {
+    transition: none;
+  }
+}
+html.theme-eink .lh-swipe[data-dragging='false'] .lh-swipe-fg {
+  transition: none;
+}
+html.theme-eink .lh-swipe-read {
+  background: #000;
+  color: #fff;
+}
+html.theme-eink .lh-swipe-act[data-act] {
+  background: #fff;
+  color: #000;
+  border-left: 1.5px solid #000;
+}

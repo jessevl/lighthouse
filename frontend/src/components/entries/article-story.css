@@ -1,0 +1,282 @@
+/*
+ * The story header: feed, author, age and minutes on one quiet line, a Literata title,
+ * then the Listen pill and quiet chips for status. The colours are the page's (reader-surface remaps the
+ * `--color-*` tokens), so a Sepia or Dusk page carries them along.
+ */
+.lh-story-head {
+  margin-bottom: 26px;
+}
+/* One line: a long byline ("Robert Mackey (now); Shrai Popat, Lucy Campbell and …") gives way, and a feed's name keeps
+   at most half the line, each with an ellipsis and the whole text in its tooltip; the dots, age and minutes never wrap off on their own. */
+.lh-story-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.lh-story-meta > * {
+  flex: none;
+}
+.lh-story-meta b,
+.lh-story-meta .lh-story-author {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lh-story-meta b {
+  flex: 0 6 auto;
+  max-width: 50%;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.lh-story-meta .lh-story-author {
+  /* Never squeezed to nothing between two dots: the feed's name gives way first. */
+  flex: 0 1 auto;
+  min-width: min(6ch, max-content);
+}
+/* Where the line cannot hold the author without cutting a name (a phone), the author moves to a line of its own under it, whole. */
+.lh-story-head {
+  container-type: inline-size;
+}
+.lh-story-byline {
+  display: none;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width: 460px) {
+  .lh-story-meta .lh-story-by {
+    display: none;
+  }
+  /* With the author off the line, the feed's name has the whole of what the age and minutes leave. */
+  .lh-story-meta b {
+    flex: 0 1 auto;
+    max-width: none;
+  }
+  .lh-story-byline {
+    display: block;
+  }
+}
+.lh-story-title {
+  margin: 14px 0 16px;
+  font-size: clamp(26px, 5vw, 36px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+}
+.lh-story-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lh-listen {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-emphasis);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.lh-listen svg {
+  color: var(--coral-ink);
+}
+.lh-listen:hover,
+.lh-listen:focus-visible {
+  background: var(--color-surface-secondary);
+}
+.lh-listen:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.lh-listen[aria-pressed='true'] {
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+}
+.lh-chip {
+  all: unset;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+.lh-chip-btn {
+  cursor: pointer;
+}
+.lh-chip-btn:hover,
+.lh-chip-btn:focus-visible {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+.lh-chip-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+
+html.theme-eink .lh-listen,
+html.theme-eink .lh-chip {
+  border-color: var(--ink);
+  background: transparent;
+}
+html.theme-eink .lh-listen[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .lh-listen[aria-pressed='true'] svg {
+  color: var(--paper);
+}
+html.theme-eink .lh-listen svg.gi-line {
+  color: var(--ink);
+}
+html.theme-eink .lh-listen[aria-pressed='true'] svg.gi-line {
+  color: var(--paper);
+}
+
+/*
+ * Typesetting. Widows and orphans, balanced headings and a drop cap, pull quote and footnotes that
+ * lib/article-typesetting adds to the story's HTML. The colours are the page's, so every scheme carries them.
+ */
+.lh-article-body p,
+.lh-article-body li {
+  orphans: 2;
+  widows: 2;
+}
+.lh-article-body p {
+  text-wrap: pretty;
+}
+.lh-article-body h1,
+.lh-article-body h2,
+.lh-article-body h3,
+.lh-article-body h4,
+.lh-article-body h5,
+.lh-article-body h6,
+.lh-article-body .article-standfirst {
+  text-wrap: balance;
+}
+
+/* The drop cap (pages only): three lines of Literata. */
+.lh-article-body p.lh-dropcap::first-letter {
+  float: left;
+  font-family: 'Lighthouse Literata', Georgia, serif;
+  font-size: 3.3em;
+  line-height: 0.82;
+  font-weight: 600;
+  padding: 0.06em 0.09em 0 0;
+  color: var(--color-text-primary);
+}
+@supports (initial-letter: 3) {
+  .lh-article-body p.lh-dropcap::first-letter {
+    initial-letter: 3;
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0 0.09em 0 0;
+  }
+}
+
+/* The pull quote (two-column pages): one sentence in italic with a short coral rule on top. */
+.lh-article-body aside.lh-pull {
+  break-inside: avoid;
+  margin: 1.4em 0;
+  font-family: 'Lighthouse Literata', Georgia, serif;
+  font-style: italic;
+  font-size: 1.35em;
+  line-height: 1.35;
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+.lh-article-body aside.lh-pull::before {
+  content: '';
+  display: block;
+  width: 2.2rem;
+  height: 3px;
+  margin-bottom: 0.6em;
+  background: var(--coral);
+}
+html.theme-eink .lh-article-body aside.lh-pull::before {
+  background: var(--ink);
+}
+
+/* Footnotes: the reference opens a note where it is read; the original list stays under "Notes". */
+.lh-article-body .lh-notes-title {
+  margin-top: 2em;
+  font-size: 1em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+.lh-article-body .lh-mnote {
+  display: none;
+}
+[data-margin-notes] .lh-article-body .lh-mnote {
+  display: block;
+  position: absolute;
+  left: calc(100% - 2.5rem + 1.25rem);
+  width: 7.5rem;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  hyphens: auto;
+  color: var(--color-text-secondary);
+}
+[data-margin-notes] {
+  position: relative;
+}
+.lh-fn-pop {
+  position: fixed;
+  z-index: 60;
+  width: min(20rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: var(--shadow-lift);
+  animation: lh-fade-in var(--lh-fade) both;
+}
+html.theme-eink .lh-fn-pop {
+  border: 1.5px solid #000;
+  box-shadow: none;
+  animation: none;
+}
+html.dark.theme-eink .lh-fn-pop {
+  border-color: #fff;
+}
+
+/* The loading skeleton of a story shows only if the text is slower than 250 ms: a story that arrives at once never flashes it, so nothing is
+   drawn and then pulled away (a layout shift). Invisible boxes do not count as shifts. */
+.lh-late {
+  visibility: hidden;
+  animation: lh-late 0s linear 250ms forwards;
+}
+@keyframes lh-late {
+  to { visibility: visible; }
+}
+html.theme-eink .lh-late {
+  animation: none;
+  visibility: visible;
+}
