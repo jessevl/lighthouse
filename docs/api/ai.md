@@ -15,8 +15,8 @@ Machine text is stored with Lighthouse's own records (`ai_texts`, `entry_ai`) an
   "show": {"summary": true, "today": true, "voice": true, "related": true, "translate": true, "digest": true},
   "hidden": [],
   "languages": ["en"],
-  "voice_by_lang": {"en": "en-alba", "nl": "nl-daan"},
-  "voices": [{"id": "en-alba", "name": "Alba", "lang": "en-GB", "gender": "female"}, {"id": "nl-daan", "name": "Daan", "lang": "nl-NL", "gender": "male"}],
+  "voice_by_lang": {"en": "en-charles", "nl": "nl-alba"},
+  "voices": [{"id": "en-charles", "name": "Charles", "lang": "en-GB", "gender": "male"}, {"id": "nl-alba", "name": "Alba", "lang": "nl-NL", "gender": "female"}],
   "models": {"text": "Qwen3.5-4B", "embed": "multilingual-e5-small", "voice": "Pocket TTS"},
   "device": "cpu",
   "admin": {"managed": true, "url": "http://compass:8040", "token_set": true, "switches": {"summary": true}}
