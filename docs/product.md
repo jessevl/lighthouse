@@ -46,7 +46,7 @@ Today is a daily edition of your unread stories, made once and laid out in pages
 - **Now playing** has show notes with timestamps that seek, chapters, and a transcript that follows the voice when the feed has one.
 - **Sleep timer** by minutes, end of chapter or end of episode.
 - **Downloads** of the first episodes in Up next are automatic (3 by default, Wi-Fi only); any episode can be downloaded by hand.
-- **Stories read aloud** in English by a computer voice that runs on your own server, when Compass is connected.
+- **Stories read aloud** in English or Dutch by a computer voice that runs on your own server, when Compass is connected.
 - Playback controls also work on the lock screen and with media keys.
 
 ## Watch

@@ -1,7 +1,7 @@
 /**
  * TTS Store
- * The server voice behind Listen: Compass (the suite's AI companion) speaks a story's passages on the Lighthouse server
- * (Kokoro, English only); this store asks for them one at a time and stays about two ahead of playback, so the first
+ * The server voice behind Listen: Compass (the suite's AI companion) speaks a story's passages on the Lighthouse server;
+ * this store asks for them one at a time and stays about two ahead of playback, so the first
  * words play soon after Listen and nothing is made that may never be heard. The server cuts the story into passages
  * (GET /v1/entries/:id/speech), so the device, the background work that speaks Up next ahead, and the offline copies
  * ask for the same ones. A passage downloaded with Up next plays from the device (lib/offline/speech-copies).
@@ -131,9 +131,9 @@ function e2ePassageSeconds(): number {
   return typeof flag === 'number' && flag > 0 ? flag : 1;
 }
 
-/** The person's voice (Settings, Speech; kept on the server so the voice made ahead is theirs). */
-export function currentVoice(): string {
-  return useAiStore.getState().status?.voice ?? '';
+/** The person's voice for a language (Settings, Speech; kept on the server so the voice made ahead is theirs). */
+function currentVoice(lang: string): string {
+  return useAiStore.getState().status?.voice_by_lang?.[lang || 'en'] ?? '';
 }
 
 /** The story loads paused (the band after a reload). Consumed by its first passage. */
@@ -249,7 +249,7 @@ export const useTTSStore = create<TTSState>()(
           .then((answer) => {
             if (mine !== textRequest) return;
             set({ fetchingTextFor: null });
-            if (answer.passages.length > 0) get().generate(answer.passages, entry, currentVoice() || answer.voice);
+            if (answer.passages.length > 0) get().generate(answer.passages, entry, currentVoice(answer.lang) || answer.voice);
           })
           .catch(() => {
             if (mine === textRequest) set({ fetchingTextFor: null });

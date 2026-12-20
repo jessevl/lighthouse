@@ -9,7 +9,7 @@ import { setSheetOpen } from '@/lib/player/store';
 import { currentSectionIndex, elapsedSeconds, extractHeadings, formatClock, sectionsFor } from '@/lib/listen-passages';
 import { AiSpark } from '@frameer/components/ui/ai';
 import { useTTSStore } from '@/stores/tts';
-import { orderedVoices, useAiStore } from '@/stores/ai';
+import { useAiStore, voiceLang } from '@/stores/ai';
 import './listen.css';
 
 /** The story text, passage by passage, the spoken one lit and the earlier ones quiet. */
@@ -71,15 +71,20 @@ export function StorySections({ html }: { html: string }) {
 }
 
 /**
- * The computer voice, marked with the AI spark, with a menu of the first eight voices and a way to the full list in
+ * The computer voice, marked with the AI spark, with a menu of eight voices for the story's language and a way to the full list in
  * Settings, Speech (it leaves the phone's Now playing sheet for that page).
  */
 export function VoiceChip() {
   const voices = useAiStore((s) => s.status?.voices);
-  const voice = useAiStore((s) => s.status?.voice ?? '');
+  const spoken = useTTSStore((s) => s.voice);
+  const lang = useMemo(() => {
+    const v = voices?.find((x) => x.id === spoken);
+    return v ? voiceLang(v) : 'en';
+  }, [voices, spoken]);
+  const voice = useAiStore((s) => s.status?.voice_by_lang?.[lang] ?? '');
   const [open, setOpen] = useState(false);
   const openSettings = useOpenSettings();
-  const list = useMemo(() => orderedVoices(voices ?? []).slice(0, 8), [voices]);
+  const list = useMemo(() => (voices ?? []).filter((v) => voiceLang(v) === lang).slice(0, 8), [voices, lang]);
   const voiceName = voices?.find((v) => v.id === voice)?.name ?? voice;
   const model = useAiStore((s) => s.status?.models.voice);
   return (

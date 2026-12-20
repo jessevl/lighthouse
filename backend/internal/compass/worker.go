@@ -493,25 +493,25 @@ func (s *Service) speechStep(ctx context.Context, caps *Caps) (bool, error) {
 		return false, err
 	}
 	for _, r := range rows {
-		voice := s.VoiceFor(r.UserID, caps)
-		if voice == "" {
-			return false, nil
-		}
 		passages, lang, err := s.passages(ctx, r.UserID, r.EntryID, false)
-		if err != nil || (lang != "" && lang != "en") {
+		if err != nil {
 			continue
 		}
+		voice, ok := caps.voice(s.VoiceFor(r.UserID, lang, caps))
+		if !ok {
+			continue // no voice speaks this language
+		}
 		for _, p := range passages {
-			if _, err := os.Stat(s.speechFile(voice, p)); err == nil {
+			if _, err := os.Stat(s.speechFile(voice.ID, p)); err == nil {
 				continue
 			}
-			item := "voice:" + s.speechFile(voice, p)
+			item := "voice:" + s.speechFile(voice.ID, p)
 			if s.worker.gaveUp(item) {
 				break
 			}
 			if err := s.speakToCache(ctx, voice, p, Later, nil); err != nil {
 				if s.worker.giveUp(item, err) {
-					break // not English after all, too long, or Compass keeps failing on it: leave this story
+					break // too long, or Compass keeps failing on it: leave this story
 				}
 				return false, err
 			}

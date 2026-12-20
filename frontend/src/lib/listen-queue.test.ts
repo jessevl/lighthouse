@@ -44,7 +44,7 @@ beforeEach(() => {
   vi.mocked(api.addToQueue).mockImplementation(async (b) => ({ id: String(++seq + 100), queue: b.queue, kind: b.kind, entry_id: b.entry_id ?? null, ref: '', title: b.title ?? '', position: 1, added_at: 0, entry: null }));
   registerEngine({ kind: 'story', load, play: vi.fn(), pause: vi.fn(), seek: vi.fn(), setRate: vi.fn(), stop: vi.fn() });
   // The computer voice is there: Compass offers it.
-  useAiStore.setState({ status: { can: { voice: true }, show: {}, voices: [], voice: 'af_heart', languages: ['en'], hidden: [], models: {}, configured: true } as unknown as AiStatus });
+  useAiStore.setState({ status: { can: { voice: true }, show: {}, voices: [{ id: 'en-alba', name: 'Alba', lang: 'en-GB', gender: 'female' }], voice_by_lang: { en: 'en-alba' }, languages: ['en'], hidden: [], models: {}, configured: true } as unknown as AiStatus });
   useTTSStore.setState({ currentEntry: null, chunks: [], generationStatus: 'idle' });
 });
 

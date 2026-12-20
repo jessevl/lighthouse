@@ -24,7 +24,7 @@ const FEATURES: { id: AiFeature; label: string; hint: string; line: LineName }[]
   { id: 'today', label: "Today's editor's note", hint: 'A short note on the cover about what matters today', line: 'edition' },
   { id: 'digest', label: 'While you were away', hint: 'A digest after three days or more', line: 'briefing' },
   { id: 'translate', label: 'Translate', hint: 'Stories in a language you do not read', line: 'globe' },
-  { id: 'voice', label: 'Computer voice', hint: 'Listen to English stories', line: 'speech' },
+  { id: 'voice', label: 'Computer voice', hint: 'Listen to stories', line: 'speech' },
   { id: 'related', label: 'One story, every source', hint: 'Fold the same news from several feeds', line: 'lead' },
 ];
 

@@ -183,24 +183,51 @@ func (s *Service) Languages(userID string) []string {
 	return DefaultLanguages
 }
 
-// VoiceFor is a person's voice, or Compass's first.
-func (s *Service) VoiceFor(userID string, caps *Caps) string {
-	if v, ok := s.Settings.Get("speech.voice", settings.UserScope(userID)); ok {
-		if str, ok := v.(string); ok && str != "" {
-			if caps == nil {
-				return str
-			}
-			for _, voice := range caps.Voices {
-				if voice.ID == str {
-					return str
-				}
+// voiceKey is the setting that holds a person's voice for a language. English has the plain key.
+func voiceKey(lang string) string {
+	if lang == "en" {
+		return "speech.voice"
+	}
+	return "speech.voice." + lang
+}
+
+// VoiceFor is the voice that reads a language to a person: the one they chose, or Compass's first for it. An unknown
+// language ("") counts as English. The answer is "" when no voice speaks the language.
+func (s *Service) VoiceFor(userID, lang string, caps *Caps) string {
+	if lang == "" {
+		lang = "en"
+	}
+	v, _ := s.Settings.Get(voiceKey(lang), settings.UserScope(userID))
+	chosen, _ := v.(string)
+	if caps == nil {
+		return chosen
+	}
+	first := ""
+	for _, voice := range caps.Voices {
+		if voice.Language() != lang {
+			continue
+		}
+		if voice.ID == chosen {
+			return chosen
+		}
+		if first == "" {
+			first = voice.ID
+		}
+	}
+	return first
+}
+
+// voicesFor is a person's voice for every language Compass speaks.
+func (s *Service) voicesFor(userID string, caps *Caps) map[string]string {
+	out := map[string]string{}
+	if caps != nil {
+		for _, voice := range caps.Voices {
+			if lang := voice.Language(); out[lang] == "" {
+				out[lang] = s.VoiceFor(userID, lang, caps)
 			}
 		}
 	}
-	if caps != nil && len(caps.Voices) > 0 {
-		return caps.Voices[0].ID
-	}
-	return ""
+	return out
 }
 
 // speechDir is where spoken passages are kept (disposable: a cache like the covers).

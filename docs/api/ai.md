@@ -15,9 +15,9 @@ Machine text is stored with Lighthouse's own records (`ai_texts`, `entry_ai`) an
   "show": {"summary": true, "today": true, "voice": true, "related": true, "translate": true, "digest": true},
   "hidden": [],
   "languages": ["en"],
-  "voice": "af_heart",
-  "voices": [{"id": "af_heart", "name": "Heart", "lang": "en-US", "gender": "female"}],
-  "models": {"text": "Qwen3.5-4B", "embed": "multilingual-e5-small", "voice": "Kokoro-82M"},
+  "voice_by_lang": {"en": "en-alba", "nl": "nl-daan"},
+  "voices": [{"id": "en-alba", "name": "Alba", "lang": "en-GB", "gender": "female"}, {"id": "nl-daan", "name": "Daan", "lang": "nl-NL", "gender": "male"}],
+  "models": {"text": "Qwen3.5-4B", "embed": "multilingual-e5-small", "voice": "Pocket TTS"},
   "device": "cpu",
   "admin": {"managed": true, "url": "http://compass:8040", "token_set": true, "switches": {"summary": true}}
 }
@@ -58,10 +58,10 @@ Today's editor's note is off by default, a switch in the code (`compass.EditorNo
 
 ## Speech
 
-The computer voice is Compass's (Kokoro, English only).
+The computer voice is Compass's. A story is read in its own language by the person's voice for that language, or Compass's first one. A story whose language cannot be told counts as English.
 
-- `GET /v1/entries/{id}/speech` → `{passages: [string], lang, voice, model}`: the story (its full text, fetched when the feed gives a preview) cut into passages that grow from short to long, so the first plays soon.
-- `GET /v1/entries/{id}/speech/{n}?voice=&ahead=1` → `audio/mpeg`, passage `n`, from the server's disk cache (`DATA_DIR/cache/speech`, 512 MB, oldest first) or streamed from Compass while it is cached. `ahead=1` (a copy saved for offline) asks at `later` priority. `422` for a story that is not English.
+- `GET /v1/entries/{id}/speech` → `{passages: [string], lang, voice, model}` (`voice` is empty when none speaks the language): the story (its full text, fetched when the feed gives a preview) cut into passages that grow from short to long, so the first plays soon.
+- `GET /v1/entries/{id}/speech/{n}?voice=&ahead=1` → `audio/mpeg`, passage `n`, from the server's disk cache (`DATA_DIR/cache/speech`, 512 MB, oldest first) or streamed from Compass while it is cached. `ahead=1` (a copy saved for offline) asks at `later` priority. A `voice` of another language than the story is ignored. `422` when no voice speaks the language.
 - `GET /v1/speech/preview?voice=` → `audio/mpeg`, one sentence.
 
 Stories in someone's Up next are spoken ahead in the background.
@@ -75,4 +75,5 @@ Stories in someone's Up next are spoken ahead in the background.
 | `compass.related_threshold` | system | How far a pair must stand out to fold together (0 to 0.5, default 0.06). |
 | `user.ai.hidden` | user | Kinds of AI text this person hides: `summary`, `today`, `digest`. |
 | `user.ai.languages` | user | The languages this person reads (default `["en"]`); the first is where translations go. |
-| `user.speech.voice` | user | The computer voice (a Compass voice id). |
+| `user.speech.voice` | user | The computer voice for English (a Compass voice id). |
+| `user.speech.voice.<lang>` | user | The same for another language, such as `user.speech.voice.nl`. |

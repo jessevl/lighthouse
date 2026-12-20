@@ -22,7 +22,7 @@ export const SETTING_ENTRIES: ReadonlyArray<SettingEntry<SettingsSectionId>> = [
   { section: 'reading', label: 'Remove once read', keywords: 'read later' },
   { section: 'reading', label: 'Today’s editions', keywords: 'today evening edition weekend feed preferences fewer reset' },
   { section: 'reading', label: 'Typography', keywords: 'font typeface columns page colour aa' },
-  { section: 'speech', label: 'Computer voice', keywords: 'voice voices text to speech read aloud kokoro preview' },
+  { section: 'speech', label: 'Computer voice', keywords: 'voice voices text to speech read aloud dutch english preview' },
   { section: 'speech', label: 'Speed', keywords: 'voice rate faster slower' },
   { section: 'feeds', label: 'Your feeds as OPML', keywords: 'import export opml subscriptions move' },
   { section: 'feeds', label: 'Filters', keywords: 'mute words rules regex hide mark read' },

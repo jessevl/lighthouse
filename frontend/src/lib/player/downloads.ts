@@ -266,7 +266,7 @@ export async function syncDownloads(): Promise<void> {
     const ai = useAiStore.getState().status;
     const stories = upNext.filter((i) => i.kind === 'story' && i.entry_id).map((i) => i.entry_id as string);
     const allowed = online && !!ai?.can.voice && connectionAllows(downloadsWifiOnly, conn, usePlayerStore.getState().phone);
-    await syncSpeechCopies(stories, ai?.voice ?? '', allowed);
+    await syncSpeechCopies(stories, Object.values(ai?.voice_by_lang ?? {}), allowed);
   } finally {
     syncing = false;
   }

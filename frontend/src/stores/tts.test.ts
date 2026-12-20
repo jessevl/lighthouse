@@ -55,7 +55,7 @@ describe('the end of a story', () => {
 
 describe('starting a story', () => {
   it('a story started while another plays replaces it, with the server\'s passages of the story', async () => {
-    const asked = vi.spyOn(api, 'getSpeechPassages').mockResolvedValue({ passages: ['Picked from the list.'], voice: 'af_heart', lang: 'en' });
+    const asked = vi.spyOn(api, 'getSpeechPassages').mockResolvedValue({ passages: ['Picked from the list.'], voice: 'en-alba', lang: 'en' });
     // The audio is asked for and never comes: the test drives the passages itself.
     const audio = vi.spyOn(api, 'getSpeechAudio').mockReturnValue(new Promise(() => {}));
     useTTSStore.getState().playEntry(withText('9'));
@@ -76,7 +76,7 @@ describe('starting a story', () => {
   });
 
   it('paused, its first passage waits for play; otherwise it plays at once', async () => {
-    const asked = vi.spyOn(api, 'getSpeechPassages').mockResolvedValue({ passages: ['Picked from the list.'], voice: 'af_heart', lang: 'en' });
+    const asked = vi.spyOn(api, 'getSpeechPassages').mockResolvedValue({ passages: ['Picked from the list.'], voice: 'en-alba', lang: 'en' });
     // The audio is asked for and never comes: the test drives the passages itself.
     const audio = vi.spyOn(api, 'getSpeechAudio').mockReturnValue(new Promise(() => {}));
     useTTSStore.getState().playEntry(withText('9'), { paused: true });
@@ -106,7 +106,7 @@ describe('speed', () => {
     const audio = vi.spyOn(api, 'getSpeechAudio').mockResolvedValue(new Blob(['x'], { type: 'audio/mpeg' }));
     useTTSStore.setState({
       speed: 1.5,
-      voice: 'af_heart',
+      voice: 'en-alba',
       generationStatus: 'generating',
       pendingPassages: ['Hello there.'],
       nextPassageIndex: 0,
@@ -115,7 +115,7 @@ describe('speed', () => {
       currentChunkIndex: -1,
     });
     useTTSStore.getState().requestNextPassage();
-    await vi.waitFor(() => expect(audio).toHaveBeenCalledWith('1', 0, 'af_heart'));
+    await vi.waitFor(() => expect(audio).toHaveBeenCalledWith('1', 0, 'en-alba'));
     await vi.waitFor(() => expect(useTTSStore.getState().chunks).toHaveLength(1));
     audio.mockRestore();
   });

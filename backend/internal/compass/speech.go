@@ -1,6 +1,6 @@
 // @file speech.go
 // @description The server voice: a story's spoken passages (cut here, so the device and the background work ask for the
-// same ones), each spoken by Compass (Kokoro, English only) into MP3 and kept in `DATA_DIR/cache/speech` under the hash of
+// same ones), each spoken by Compass into MP3 and kept in `DATA_DIR/cache/speech` under the hash of
 // the voice and the passage, so a passage made ahead for Up next, or asked twice, is a file read. A passage asked while
 // nothing is cached streams to the device as Compass speaks it and lands in the cache at the end.
 // Used by: routes.go (passages, passage audio, preview), worker.go (Up next made ahead).
@@ -103,7 +103,7 @@ func (s *Service) speechFile(voice, text string) string {
 }
 
 // speakToCache has Compass speak a passage into the cache, copying the audio to w as it arrives when w is not nil.
-func (s *Service) speakToCache(ctx context.Context, voice, text, priority string, w io.Writer) error {
+func (s *Service) speakToCache(ctx context.Context, voice Voice, text, priority string, w io.Writer) error {
 	if err := ensureDir(s.speechDir()); err != nil {
 		return err
 	}
@@ -131,7 +131,7 @@ func (s *Service) speakToCache(ctx context.Context, voice, text, priority string
 	if n == 0 {
 		return fmt.Errorf("speak: no audio")
 	}
-	return os.Rename(tmp.Name(), s.speechFile(voice, text))
+	return os.Rename(tmp.Name(), s.speechFile(voice.ID, text))
 }
 
 // teeWriter writes the audio to the cache file and sends each piece on to the device at once (it starts playing while

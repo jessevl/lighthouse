@@ -330,7 +330,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
     // Compass is there and offers the computer voice (Listen needs it); no stored machine text in the fixtures.
     if (path === '/ai' && method === 'GET') {
       const on = { summary: true, today: true, voice: true, related: true, translate: true, digest: true };
-      return json(route, { configured: true, can: on, show: on, hidden: [], languages: ['en', 'nl'], voice: 'af_heart', voices: [{ id: 'af_heart', name: 'Heart', lang: 'en-US', gender: 'female' }], models: { text: 'Qwen3.5-4B', voice: 'Kokoro-82M' } });
+      return json(route, { configured: true, can: on, show: on, hidden: [], languages: ['en', 'nl'], voice_by_lang: { en: 'en-alba', nl: 'nl-daan' }, voices: [{ id: 'en-alba', name: 'Alba', lang: 'en-GB', gender: 'female' }, { id: 'nl-daan', name: 'Daan', lang: 'nl-NL', gender: 'male' }], models: { text: 'Qwen3.5-4B', voice: 'Pocket TTS' } });
     }
     if (await today(route, method, path)) return;
     if (path === '/highlights' && method === 'GET') return json(route, []);

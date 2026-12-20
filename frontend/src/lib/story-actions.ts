@@ -31,7 +31,7 @@ export interface StoryActionState {
   canUseReaderView: boolean;
   hasComments: boolean;
   commentCount?: number;
-  /** The computer voice can read this story (Compass is there and the story is English). Absent means yes. */
+  /** The computer voice can read this story (Compass is there and speaks the story's language). Absent means yes. */
   canListen?: boolean;
 }
 

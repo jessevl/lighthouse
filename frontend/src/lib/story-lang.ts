@@ -1,7 +1,7 @@
 /**
  * @file story-lang.ts
  * @description A story's language for the AI features: Compass's reading when the story has a summary, else the
- * stopword guess of lib/lang on the first characters of its text. Listen (the server voice speaks English only) and
+ * stopword guess of lib/lang on the first characters of its text. Listen (offered for a language the computer voice speaks) and
  * Translate (offered for a language the person does not read) ask it.
  * Used by: components/entries/ArticleReader, ArticleContent, StoryAi.
  */

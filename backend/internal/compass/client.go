@@ -40,6 +40,24 @@ type Voice struct {
 	Gender string `json:"gender"`
 }
 
+// Language is the voice's language without its region: "en" for "en-GB".
+func (v Voice) Language() string {
+	lang, _, _ := strings.Cut(v.Lang, "-")
+	return lang
+}
+
+// voice finds one of Compass's voices.
+func (c *Caps) voice(id string) (Voice, bool) {
+	if c != nil {
+		for _, v := range c.Voices {
+			if v.ID == id {
+				return v, true
+			}
+		}
+	}
+	return Voice{}, false
+}
+
 // Caps is what GET /v1/capabilities answers.
 type Caps struct {
 	Version string            `json:"version"`
@@ -345,9 +363,10 @@ func (c *Client) Embed(ctx context.Context, texts []string, priority string) (st
 	return out.Model, out.Vectors, nil
 }
 
-// Speak returns the spoken text as MP3 (streamed sentence by sentence); the caller closes the body.
-func (c *Client) Speak(ctx context.Context, text, voice string, priority string) (io.ReadCloser, error) {
-	res, err := c.request(ctx, http.MethodPost, "/v1/speak", priority, map[string]any{"text": text, "voice": voice, "speed": 1.0, "format": "mp3"})
+// Speak returns the spoken text as MP3 (streamed as it is spoken); the caller closes the body. The language is the
+// voice's, so a passage that quotes another language is not refused.
+func (c *Client) Speak(ctx context.Context, text string, voice Voice, priority string) (io.ReadCloser, error) {
+	res, err := c.request(ctx, http.MethodPost, "/v1/speak", priority, map[string]any{"text": text, "voice": voice.ID, "lang": voice.Language(), "format": "mp3"})
 	if err != nil {
 		c.noteFailure(err)
 		return nil, err

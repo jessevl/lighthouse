@@ -441,7 +441,7 @@ export function ArticleReader({
   const shownRequestRef = useRef<typeof panelRequest>(null);
   const readerLoaded = isReaderView && !!readerContent;
   const displayedContent = (readerLoaded ? readerContent : entry.content) ?? '';
-  // Listen is drawn only where the computer voice can read the story (Compass is there, the story is English).
+  // Listen is drawn only where the computer voice can read the story (Compass is there and speaks the story's language).
   const canListen = useCanSpeak(entry, displayedContent);
   const dockedKind: PanelKind | null = settingsOpen ? 'settings' : storyOpen ? 'story' : null;
   const openKind: PanelKind | null = cardSurface ? cardKind : dockedKind;

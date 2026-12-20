@@ -67,8 +67,8 @@ func readJSON(e *core.RequestEvent, v any) error {
 }
 
 // status is what the app needs to know: which features may be used now (`can`), which stored machine text to show
-// (`show`: the admin's switch and the person's choice, whether Compass is up or not), the person's languages and voice,
-// Compass's voices and models; an admin also gets where Compass is and whether the environment sets it.
+// (`show`: the admin's switch and the person's choice, whether Compass is up or not), the person's languages and
+// voice for each language, Compass's voices and models; an admin also gets where Compass is and whether the environment sets it.
 func (s *Service) status(e *core.RequestEvent) error {
 	uid := e.Auth.Id
 	can, caps := s.Can(e.Request.Context())
@@ -79,7 +79,7 @@ func (s *Service) status(e *core.RequestEvent) error {
 	}
 	out := map[string]any{
 		"configured": s.Configured(), "can": can, "show": show, "hidden": hidden,
-		"languages": s.Languages(uid), "voice": s.VoiceFor(uid, caps), "voices": []Voice{}, "models": map[string]string{},
+		"languages": s.Languages(uid), "voice_by_lang": s.voicesFor(uid, caps), "voices": []Voice{}, "models": map[string]string{},
 	}
 	if caps != nil {
 		if caps.Voices != nil {
@@ -424,19 +424,16 @@ func (s *Service) speechPassages(e *core.RequestEvent) error {
 	if passages == nil {
 		passages = []string{}
 	}
-	return e.JSON(http.StatusOK, map[string]any{"passages": passages, "lang": lang, "voice": s.VoiceFor(e.Auth.Id, caps), "model": caps.Models["voice"]})
+	return e.JSON(http.StatusOK, map[string]any{"passages": passages, "lang": lang, "voice": s.VoiceFor(e.Auth.Id, lang, caps), "model": caps.Models["voice"]})
 }
 
-// voiceOf is the voice a request asks for when Compass has it, else the person's.
-func (s *Service) voiceOf(e *core.RequestEvent, caps *Caps) string {
-	if v := e.Request.URL.Query().Get("voice"); v != "" && caps != nil {
-		for _, voice := range caps.Voices {
-			if voice.ID == v {
-				return v
-			}
-		}
+// voiceOf is the voice a request asks for when Compass has it and it speaks the language, else the person's. lang ""
+// takes any voice.
+func (s *Service) voiceOf(e *core.RequestEvent, lang string, caps *Caps) string {
+	if v, ok := caps.voice(e.Request.URL.Query().Get("voice")); ok && (lang == "" || v.Language() == lang) {
+		return v.ID
 	}
-	return s.VoiceFor(e.Auth.Id, caps)
+	return s.VoiceFor(e.Auth.Id, lang, caps)
 }
 
 // speechAudio is one passage of a story as MP3: from the cache, else spoken now and streamed while it is written.
@@ -446,8 +443,7 @@ func (s *Service) speechAudio(e *core.RequestEvent) error {
 		return httperr.BadRequest("n must be a passage number")
 	}
 	_, caps := s.Can(e.Request.Context())
-	voice := s.voiceOf(e, caps)
-	passages, _, err := s.passages(e.Request.Context(), e.Auth.Id, e.Request.PathValue("id"), false)
+	passages, lang, err := s.passages(e.Request.Context(), e.Auth.Id, e.Request.PathValue("id"), false)
 	if err != nil {
 		return err
 	}
@@ -459,19 +455,30 @@ func (s *Service) speechAudio(e *core.RequestEvent) error {
 		// A device keeping Up next offline: Compass speaks it when it is idle.
 		priority = Later
 	}
-	return s.serveSpeech(e, voice, passages[n], caps, priority)
+	return s.serveSpeech(e, s.voiceOf(e, lang, caps), passages[n], caps, priority)
 }
 
 // previewText is what a voice says in Settings.
-const previewText = "This is how your stories will sound. The quick brown fox reads the morning paper."
+var previewText = map[string]string{
+	"en": "This is how your stories will sound. The quick brown fox reads the morning paper.",
+	"nl": "Zo klinken je verhalen straks. De snelle bruine vos leest de ochtendkrant.",
+}
 
 func (s *Service) speechPreview(e *core.RequestEvent) error {
 	_, caps := s.Can(e.Request.Context())
-	return s.serveSpeech(e, s.voiceOf(e, caps), previewText, caps, Now)
+	id := s.voiceOf(e, "", caps)
+	text := previewText["en"]
+	if v, ok := caps.voice(id); ok && previewText[v.Language()] != "" {
+		text = previewText[v.Language()]
+	}
+	return s.serveSpeech(e, id, text, caps, Now)
 }
 
 func (s *Service) serveSpeech(e *core.RequestEvent, voice, text string, caps *Caps, priority string) error {
 	if voice == "" {
+		if caps != nil && len(caps.Voices) > 0 {
+			return httperr.New(http.StatusUnprocessableEntity, "No voice speaks this language")
+		}
 		return errUnavailable
 	}
 	path := s.speechFile(voice, text)
@@ -483,13 +490,14 @@ func (s *Service) serveSpeech(e *core.RequestEvent, voice, text string, caps *Ca
 		http.ServeContent(e.Response, e.Request, "speech.mp3", info.ModTime(), f)
 		return nil
 	}
-	if caps == nil || len(caps.Voices) == 0 || !s.Switch("voice") {
+	v, ok := caps.voice(voice)
+	if !ok || !s.Switch("voice") {
 		return errUnavailable
 	}
 	e.Response.Header().Set("Content-Type", "audio/mpeg")
 	e.Response.Header().Set("Cache-Control", "no-store")
 	w := &audioOut{w: e.Response}
-	if err := s.speakToCache(e.Request.Context(), voice, text, priority, w); err != nil {
+	if err := s.speakToCache(e.Request.Context(), v, text, priority, w); err != nil {
 		if !w.started {
 			return errUnavailable
 		}

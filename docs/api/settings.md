@@ -39,7 +39,7 @@ Server settings seeded on start (the Go `Seed`, only missing keys are inserted, 
 | `cache.max_age_days`, `cache.max_size_mb` | 90, 500 | Limits of the cover cache. |
 | `crawler.max_concurrent`, `crawler.request_delay_ms`, `crawler.max_content_length_kb` | 3, 500, 512 | Limits of full-text fetching. |
 
-Not seeded: the AI keys (`compass.*` for the server, `user.ai.*` and `user.speech.voice` for a person) are listed in [ai.md](ai.md#settings); `compass.token` is a secret, masked like the NRC password.
+Not seeded: the AI keys (`compass.*` for the server, `user.ai.*` and `user.speech.voice*` for a person) are listed in [ai.md](ai.md#settings); `compass.token` is a secret, masked like the NRC password.
 
 ## Account
 

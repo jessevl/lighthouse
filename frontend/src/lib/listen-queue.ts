@@ -25,7 +25,7 @@ export function queueEntries(entries: Entry[]): number {
     if (seen.has(entry.id)) continue;
     seen.add(entry.id);
     if (tts.currentEntry?.id === entry.id || waiting.has(entry.id)) continue;
-    // Only the computer voice reads stories, and only English ones.
+    // Only the computer voice reads stories, and only in the languages it speaks.
     if (!canSpeak(entry, fullTextOf(entry))) continue;
     // The full article when the reader fetched one; when the story starts, Listen fetches it if the feed gave only a preview.
     if (prepareTextForTTS(fullTextOf(entry)).length === 0) continue;

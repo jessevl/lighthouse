@@ -241,7 +241,8 @@ export interface AiStatus {
   show: Record<AiFeature, boolean>;
   hidden: string[];
   languages: string[];
-  voice: string;
+  /** The person's voice for each language Compass speaks ("en", "nl"). */
+  voice_by_lang?: Record<string, string>;
   voices: AiVoice[];
   models: Record<string, string>;
   device?: string;

@@ -149,16 +149,16 @@ func TestHiddenAndSwitches(t *testing.T) {
 	e := setup(t, true)
 	rec := e.srv.Get("/v1/ai", e.token)
 	var st struct {
-		Can       map[string]bool `json:"can"`
-		Show      map[string]bool `json:"show"`
-		Languages []string        `json:"languages"`
-		Voice     string          `json:"voice"`
+		Can       map[string]bool   `json:"can"`
+		Show      map[string]bool   `json:"show"`
+		Languages []string          `json:"languages"`
+		Voice     map[string]string `json:"voice_by_lang"`
 		Admin     struct {
 			Managed bool `json:"managed"`
 		} `json:"admin"`
 	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &st)
-	if rec.Code != 200 || !st.Can["summary"] || !st.Can["voice"] || !st.Show["summary"] || st.Voice != "af_heart" || !st.Admin.Managed {
+	if rec.Code != 200 || !st.Can["summary"] || !st.Can["voice"] || !st.Show["summary"] || st.Voice["en"] != "en_alba" || st.Voice["nl"] != "nl_daan" || !st.Admin.Managed {
 		t.Fatalf("status %d %s", rec.Code, rec.Body)
 	}
 	if strings.Join(st.Languages, ",") != "en" {
@@ -322,17 +322,17 @@ func TestSpeechPassagesAndCache(t *testing.T) {
 		Passages []string `json:"passages"`
 		Voice    string   `json:"voice"`
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &sp); err != nil || len(sp.Passages) < 3 || sp.Voice != "af_heart" {
+	if err := json.Unmarshal(rec.Body.Bytes(), &sp); err != nil || len(sp.Passages) < 3 || sp.Voice != "en_alba" {
 		t.Fatalf("passages: %d %s", rec.Code, rec.Body)
 	}
 	if len(sp.Passages[0]) > 140 || len(sp.Passages[2]) > 320 {
 		t.Errorf("passage sizes %d %d", len(sp.Passages[0]), len(sp.Passages[2]))
 	}
-	rec = e.srv.Get("/v1/entries/long/speech/0?voice=bm_george", e.token)
-	if rec.Code != 200 || rec.Header().Get("Content-Type") != "audio/mpeg" || !strings.Contains(rec.Body.String(), "bm_george: "+sp.Passages[0]) {
+	rec = e.srv.Get("/v1/entries/long/speech/0?voice=en_george", e.token)
+	if rec.Code != 200 || rec.Header().Get("Content-Type") != "audio/mpeg" || !strings.Contains(rec.Body.String(), "en_george en: "+sp.Passages[0]) {
 		t.Fatalf("audio: %d %q", rec.Code, rec.Body)
 	}
-	rec = e.srv.Get("/v1/entries/long/speech/0?voice=bm_george", e.token)
+	rec = e.srv.Get("/v1/entries/long/speech/0?voice=en_george", e.token)
 	if rec.Code != 200 || e.fake.Count("/v1/speak") != 1 {
 		t.Errorf("second ask was not a file read: %d calls", e.fake.Count("/v1/speak"))
 	}
@@ -350,6 +350,51 @@ func TestSpeechPassagesAndCache(t *testing.T) {
 	e.ai.RunOnce(context.Background())
 	if n := e.fake.Count("/v1/speak"); n != 1+len(sp.Passages) {
 		t.Errorf("made ahead: %d speak calls, want %d", n, 1+len(sp.Passages))
+	}
+}
+
+// A story is read in its own language, by the voice the person chose for it; one no voice speaks is left alone.
+func TestSpeechInTheStorysLanguage(t *testing.T) {
+	e := setup(t, true)
+	e.seed(t, e.uid, "")
+	const nl = "<p>De rivier is een van de langste van het land, maar het water staat niet zo hoog als vorig jaar.</p>"
+	const de = "<p>Der Fluss ist einer der längsten und das Wasser steht nicht so hoch wie im letzten Jahr, aber es ist auch noch nicht vorbei.</p>"
+	e.sql(t, `UPDATE entries SET content = '`+nl+`' WHERE id = 'short'`)
+	e.sql(t, `UPDATE entries SET content = '`+de+`' WHERE id = 'twin'`)
+	voice := func(id string) string {
+		t.Helper()
+		var sp struct{ Voice, Lang string }
+		rec := e.srv.Get("/v1/entries/"+id+"/speech", e.token)
+		if err := json.Unmarshal(rec.Body.Bytes(), &sp); err != nil {
+			t.Fatalf("%s: %d %s", id, rec.Code, rec.Body)
+		}
+		return sp.Lang + " " + sp.Voice
+	}
+	if v := voice("short"); v != "nl nl_daan" {
+		t.Fatalf("Dutch story: %q", v)
+	}
+	if v := voice("twin"); v != "de " {
+		t.Errorf("German story: %q", v)
+	}
+	e.srv.Do(testutil.Request{Method: "PUT", URL: "/v1/settings", Token: e.token, Body: `{"user.speech.voice.nl":"nl_anna","user.speech.voice":"en_george"}`})
+	if v := voice("short"); v != "nl nl_anna" {
+		t.Errorf("chosen Dutch voice: %q", v)
+	}
+	// An English voice does not read a Dutch story, also when asked for.
+	if rec := e.srv.Get("/v1/entries/short/speech/0?voice=en_george", e.token); rec.Code != 200 || !strings.Contains(rec.Body.String(), "nl_anna nl: ") {
+		t.Errorf("Dutch audio: %d %q", rec.Code, rec.Body)
+	}
+	if rec := e.srv.Get("/v1/entries/twin/speech/0", e.token); rec.Code != 422 {
+		t.Errorf("German audio: %d", rec.Code)
+	}
+	if rec := e.srv.Get("/v1/speech/preview?voice=nl_daan", e.token); !strings.Contains(rec.Body.String(), "nl_daan nl: Zo klinken") {
+		t.Errorf("Dutch preview: %q", rec.Body)
+	}
+	before := e.fake.Count("/v1/speak")
+	e.sql(t, `INSERT INTO queue_items (id, user_id, queue, kind, entry_id, position) VALUES ('q1', '`+e.uid+`', 'up_next', 'story', 'twin', 1)`)
+	e.ai.RunOnce(context.Background())
+	if n := e.fake.Count("/v1/speak"); n != before {
+		t.Errorf("a German story was made ahead: %d calls", n-before)
 	}
 }
 

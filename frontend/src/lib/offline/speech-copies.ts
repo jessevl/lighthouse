@@ -59,11 +59,12 @@ export function hasSpeechCopy(entryId: string): boolean {
   return entryId in readRecords();
 }
 
-/** Keeps every passage of a story on the device in the person's voice. */
-export async function saveSpeechCopy(entryId: string, voice: string): Promise<void> {
+/** Keeps every passage of a story on the device in the person's voice for its language. */
+async function saveSpeechCopy(entryId: string): Promise<void> {
   const c = await cache();
-  if (!c || !voice) return;
-  const { passages } = await api.getSpeechPassages(entryId);
+  if (!c) return;
+  const { passages, voice } = await api.getSpeechPassages(entryId);
+  if (!voice) return;
   for (let i = 0; i < passages.length; i++) {
     const key = keyOf(entryId, voice, i);
     if (await c.match(key)) continue;
@@ -87,17 +88,20 @@ export async function removeSpeechCopy(entryId: string): Promise<void> {
   }
 }
 
-/** Keeps the first stories of Up next with their voice and drops the rest. Errors leave a story for the next sync. */
-export async function syncSpeechCopies(storyIds: string[], voice: string, allowed: boolean): Promise<void> {
+/**
+ * Keeps the first stories of Up next with their voice and drops the rest, also those in a voice the person left. Errors
+ * leave a story for the next sync.
+ */
+export async function syncSpeechCopies(storyIds: string[], voices: string[], allowed: boolean): Promise<void> {
   const wanted = new Set(storyIds.slice(0, MAX_SPOKEN_STORIES));
   for (const [id, rec] of Object.entries(readRecords())) {
-    if (!wanted.has(id) || rec.voice !== voice) await removeSpeechCopy(id);
+    if (!wanted.has(id) || !voices.includes(rec.voice)) await removeSpeechCopy(id);
   }
-  if (!allowed || !voice) return;
+  if (!allowed || voices.length === 0) return;
   for (const id of wanted) {
     if (hasSpeechCopy(id)) continue;
     try {
-      await saveSpeechCopy(id, voice);
+      await saveSpeechCopy(id);
     } catch {
       // Compass away or the story gone: tried again at the next sync.
     }

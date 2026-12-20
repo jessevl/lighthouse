@@ -116,7 +116,7 @@ func Setup(app core.App, cfg config.Config, version string, opts ...Option) *fee
 	feedSvc.Companions = append(feedSvc.Companions, ai, editions)
 	cfgSettings.OnUpdate(func(_ string, keys []string) {
 		for _, k := range keys {
-			if strings.HasPrefix(k, "compass.") || k == "speech.voice" {
+			if strings.HasPrefix(k, "compass.") || strings.HasPrefix(k, "speech.voice") {
 				ai.Client.Forget()
 				ai.Wake()
 				return

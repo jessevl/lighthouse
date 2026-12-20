@@ -47,7 +47,7 @@ export interface ReaderBarSession {
   canUseReaderView: boolean;
   hasComments: boolean;
   isListening: boolean;
-  /** The computer voice can read this story (Compass is there and the story is English); Listen is not drawn otherwise. */
+  /** The computer voice can read this story (Compass is there and speaks the story's language); Listen is not drawn otherwise. */
   canListen?: boolean;
   /** Listen was pressed and nothing plays yet (the article is fetched, the voice loads, the first words render). */
   isPreparingListen?: boolean;

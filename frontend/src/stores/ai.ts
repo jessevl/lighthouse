@@ -25,6 +25,7 @@ interface AiState {
   /** Hide (or show again) a kind of AI text for this person on every device. */
   setHidden: (kind: 'summary' | 'today' | 'digest', hidden: boolean) => Promise<void>;
   setLanguages: (langs: string[]) => Promise<void>;
+  /** Reads the voice's own language with it from now on. */
   setVoice: (voice: string) => Promise<void>;
 }
 
@@ -63,8 +64,11 @@ export const useAiStore = create<AiState>()(
       },
       setVoice: async (voice) => {
         const status = get().status;
-        if (status) set({ status: { ...status, voice } });
-        await api.updateSettings({ 'user.speech.voice': voice });
+        const picked = status?.voices.find((v) => v.id === voice);
+        if (!status || !picked) return;
+        const lang = voiceLang(picked);
+        set({ status: { ...status, voice_by_lang: { ...status.voice_by_lang, [lang]: voice } } });
+        await api.updateSettings({ [lang === 'en' ? 'user.speech.voice' : `user.speech.voice.${lang}`]: voice });
       },
     }),
     { name: KEYS.ai, partialize: (s) => ({ status: s.status }) },
@@ -81,20 +85,24 @@ export function useAiCan(feature: AiFeature): boolean {
   return useAiStore((s) => s.status?.can[feature] === true);
 }
 
-/** Voices in the order they are offered: American first, then British; within each, the order Compass gives. */
-export function orderedVoices(voices: AiVoice[]): AiVoice[] {
-  const rank = (v: AiVoice) => (v.lang === 'en-US' ? 0 : v.lang === 'en-GB' ? 1 : 2);
-  return voices.map((v, i) => ({ v, i })).sort((a, b) => rank(a.v) - rank(b.v) || a.i - b.i).map((x) => x.v);
+/** The language a voice speaks, without its region: "en" for "en-GB". */
+export function voiceLang(voice: AiVoice): string {
+  return voice.lang.split('-')[0];
+}
+
+/** The languages the computer voice speaks, in Compass's order. */
+export function voiceLangs(voices: AiVoice[]): string[] {
+  return [...new Set(voices.map(voiceLang))];
 }
 
 /**
- * Whether the computer voice can read a story: Compass offers the voice and the story is English (Kokoro speaks
- * English only). A story whose language cannot be told (too little text) counts as English.
+ * Whether the computer voice can read a story: Compass offers the voice and one speaks the story's language. A story
+ * whose language cannot be told (too little text) counts as English.
  */
 export function canSpeak(entry: Pick<Entry, 'ai' | 'title' | 'content'>, html?: string, status = useAiStore.getState().status): boolean {
   if (status?.can.voice !== true) return false;
-  const lang = storyLang(entry, html);
-  return lang === null || lang === 'en';
+  const lang = storyLang(entry, html) ?? 'en';
+  return status.voices.some((v) => voiceLang(v) === lang);
 }
 
 /** `canSpeak` as a hook: Listen is drawn only where it can play. */

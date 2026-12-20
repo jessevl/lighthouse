@@ -10,7 +10,7 @@
 
 **Listen and Watch**
 
-- Reading stories aloud without Compass, or in a language other than English.
+- Reading stories aloud without Compass, or in a language its voices do not speak (they speak English and Dutch).
 - Playing a video while the phone is locked, and choosing the video quality. YouTube's embedded player allows neither.
 - Videos of a playlist beyond the 15 that YouTube's feed carries when you follow it.
 - Live broadcasts in Firefox.

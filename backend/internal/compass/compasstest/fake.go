@@ -56,7 +56,7 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 	case r.URL.Path == "/v1/capabilities":
 		fmt.Fprint(w, `{"version":"0.1.0","device":"cpu","models":{"text":"Fake-4B","embed_text":"fake-e5","voice":"Fake-82M"},
 			"tasks":["summary","cover","section","digest","translate"],"embed":{"text":{"dims":384}},
-			"voices":[{"id":"af_heart","name":"Heart","lang":"en-US","gender":"female"},{"id":"bm_george","name":"George","lang":"en-GB","gender":"male"}],"loading":[]}`)
+			"voices":[{"id":"en_alba","name":"Alba","lang":"en-GB","gender":"female"},{"id":"en_george","name":"George","lang":"en-GB","gender":"male"},{"id":"nl_daan","name":"Daan","lang":"nl-NL","gender":"male"},{"id":"nl_anna","name":"Anna","lang":"nl-NL","gender":"female"}],"loading":[]}`)
 	case r.URL.Path == "/v1/usage":
 		f.mu.Lock()
 		usage, status := f.Usage, f.UsageStatus
@@ -82,11 +82,11 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 		kitfake.WriteJSON(w, map[string]any{"model": "fake-e5", "dims": 384, "vectors": vecs})
 	case r.URL.Path == "/v1/speak":
 		var body struct {
-			Text, Voice string
+			Text, Voice, Lang string
 		}
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		w.Header().Set("Content-Type", "audio/mpeg")
-		w.Write([]byte("\xff\xfb\x90\x00fake mp3 " + body.Voice + ": " + body.Text))
+		w.Write([]byte("\xff\xfb\x90\x00fake mp3 " + body.Voice + " " + body.Lang + ": " + body.Text))
 	case strings.HasPrefix(r.URL.Path, "/v1/text/"):
 		f.text(w, r, strings.TrimPrefix(r.URL.Path, "/v1/text/"))
 	default:
