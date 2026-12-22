@@ -172,17 +172,18 @@ func TestHiddenAndSwitches(t *testing.T) {
 	}
 }
 
-// The editor's note ships off: no "today" feature, no switch, no cover call, no note in the edition.
-func TestEditorNoteIsOff(t *testing.T) {
+// On a processor the editor's note would take many minutes: it is not offered, asked for or put in the edition.
+func TestNoEditorNoteOnAProcessor(t *testing.T) {
 	e := setup(t, true)
+	e.fake.Device = "cpu"
 	e.seed(t, e.uid, "")
 	e.sql(t, `UPDATE entries SET image_url = 'https://img.example/p.jpg'`)
-	e.srv.Do(testutil.Request{Method: "PUT", URL: "/v1/settings", Token: e.token, Body: `{"user.ai.hidden":["today"]}`})
 	e.srv.Get("/v1/today?tz=Europe/Amsterdam", e.token)
 	e.ai.RunOnce(context.Background())
+	var st struct{ Can, Show map[string]bool }
 	rec := e.srv.Get("/v1/ai", e.token)
-	if body := rec.Body.String(); strings.Contains(body, `"today"`) {
-		t.Errorf("today offered while the note is off: %s", body)
+	if json.Unmarshal(rec.Body.Bytes(), &st) != nil || st.Can["today"] || !st.Can["summary"] {
+		t.Errorf("the note offered on a processor: %s", rec.Body)
 	}
 	if e.fake.Count("/v1/text/cover") != 0 {
 		t.Error("Compass was asked for a note")
@@ -214,14 +215,7 @@ func TestWithoutCompass(t *testing.T) {
 	}
 }
 
-// noteOn turns the editor's note on for one test (it ships off).
-func noteOn(t *testing.T) {
-	compass.EditorNote = true
-	t.Cleanup(func() { compass.EditorNote = false })
-}
-
 func TestTodayLinesCiteStories(t *testing.T) {
-	noteOn(t)
 	e := setup(t, true)
 	e.seed(t, e.uid, "")
 	// Pictures put the three seeded stories in Top stories; three more short ones make a folder (no intro is written).
@@ -262,6 +256,11 @@ func TestTodayLinesCiteStories(t *testing.T) {
 	// Story 99 does not exist: only the real story stays cited. The first sentence is the first paragraph.
 	if len(ai.Note[0].IDs) != 1 || ai.Note[0].IDs[0] != "long" || ai.Note[0].Para != 0 || ai.Note[1].Para != 1 || ai.Note[2].Para != 1 {
 		t.Errorf("note: %+v", ai.Note)
+	}
+	// The other feed's report goes along as facts of the story that is asked about.
+	stories, _ := e.fake.Cover["stories"].([]any)
+	if first, _ := stories[0].(map[string]any); !strings.Contains(fmt.Sprint(first["facts"]), "Daily B: ") || first["told"] != 2.0 {
+		t.Errorf("the note's first story: %v", first)
 	}
 	for _, l := range ai.Note {
 		if slices.Contains(l.IDs, "twin") {

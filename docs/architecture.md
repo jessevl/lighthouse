@@ -153,7 +153,7 @@ The device only lays it out. `stores/edition` asks `GET /v1/today` with an ETag 
 - Everything is optional. A feature shows only when Compass offers what it needs, and nothing waits for it.
 - Machine text lives in plain tables without foreign keys, because it is a cache that the cleanup prunes. A summary is keyed by a hash of the story's text, so people who follow the same feed share it.
 - Two stories from different feeds are one story when their similarity stands out from each one's usual similarity to its neighbours. A plain threshold does not work: the embedding model scores unrelated stories almost as high.
-- Today's editor's note (`compass.EditorNote`) is off: small models write it unevenly.
+- Today's editor's note is offered only when Compass runs on a graphics card: Compass writes it, checks each sentence against its story and writes it again, which takes a processor many minutes. A story goes along with the openings of other feeds' reports of the same news, because one report can be about a detail.
 - Speech is cut into passages on the server, cached as MP3 and fetched a couple of passages ahead.
 
 ## Frontend

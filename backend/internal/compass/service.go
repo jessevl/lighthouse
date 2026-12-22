@@ -20,27 +20,13 @@ import (
 	"lighthouse/internal/settings"
 )
 
-// EditorNote turns Today's editor's note on: Compass's `cover` task writes it into each new edition. It is off
-// because small models write it unevenly. While it is off the "today" feature is not offered at all: the worker
-// never asks Compass for it, the app draws none and Settings has no switch for it. Nothing else depends on it.
-// (A variable only so the tests can keep the note's code covered.)
-var EditorNote = false
-
 // Features are the switches an admin has, each on unless switched off (`compass.<name>` = false).
 func Features() []string {
-	return withNote([]string{"summary", "today", "voice", "related", "translate", "digest"})
+	return []string{"summary", "today", "voice", "related", "translate", "digest"}
 }
 
 // Hideable are the kinds of machine text a person may hide for themselves (`user.ai.hidden`).
-func Hideable() []string { return withNote([]string{"summary", "today", "digest"}) }
-
-// withNote drops "today" from a feature list while the editor's note is off.
-func withNote(fs []string) []string {
-	if EditorNote {
-		return fs
-	}
-	return slices.DeleteFunc(fs, func(f string) bool { return f == "today" })
-}
+func Hideable() []string { return []string{"summary", "today", "digest"} }
 
 // DefaultLanguages is what a person reads until they say otherwise (`user.ai.languages`); the first is where
 // translations go.
@@ -118,7 +104,9 @@ func needs(caps *Caps, name string) bool {
 	case "summary":
 		return caps.HasTask("summary")
 	case "today":
-		return EditorNote && caps.HasTask("cover")
+		// The editor's note is written, checked and written again: seconds on a graphics card, many minutes on a
+		// processor that other work waits for.
+		return caps.HasTask("cover") && caps.Device != "cpu"
 	case "voice":
 		return len(caps.Voices) > 0
 	case "related":

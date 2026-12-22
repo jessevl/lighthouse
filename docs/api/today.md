@@ -1,6 +1,6 @@
 # Today
 
-The server binds each person's edition (`backend/internal/edition`): it picks the stories, groups them into sections, orders them, seeds the layout and, with Compass and the editor's note switched on (it is off by default), writes the cover's editor's note. There is one edition per person per period, and it is the same on every device. The app only lays it out for the screen and keeps the last answer for offline use (`lighthouse-today`).
+The server binds each person's edition (`backend/internal/edition`): it picks the stories, groups them into sections, orders them, seeds the layout and, with Compass on a graphics card, has the cover's editor's note written. There is one edition per person per period, and it is the same on every device. The app only lays it out for the screen and keeps the last answer for offline use (`lighthouse-today`).
 
 ## When an edition binds
 
@@ -37,7 +37,7 @@ Stories that arrive after a bind never reshuffle it: a bind holds what was store
 ```
 
 - `edition` is never `null`: the first request binds one, empty (`sections: []`) when there are no unread stories.
-- `ai` is `null` while the editor's note is off and without Compass. With the note on, it is `null` until the Compass worker has taken the edition; then it holds the editor's note (its sentences in reading order, `para` the paragraph from 0, `ids` the stories each cites) and `done` is `true`. For a person who hides Today's AI text the worker writes none: `ai` is `{"note": [], "done": true}` (a note written before it was hidden stays, and the app does not show it). The app asks again while `ai` is `null` or not `done` and the note is offered.
+- `ai` is `null` when no editor's note is offered (without Compass, with the admin's switch off, or with Compass on a processor). Otherwise it is `null` until the Compass worker has taken the edition; then it holds the editor's note (its sentences in reading order, `para` the paragraph from 0, `ids` the stories each cites) and `done` is `true`. For a person who hides Today's AI text the worker writes none: `ai` is `{"note": [], "done": true}` (a note written before it was hidden stays, and the app does not show it). The app asks again while `ai` is `null` or not `done` and the note is offered.
 - `cards` holds what the layout needs for each story in the sections. Read status and bodies come from the entries, as in every other view.
 - `finishedFeeds` lists the feeds whose stories the person usually finishes (three or more started, 60 % finished). They feed the tile menu's "Why this story".
 

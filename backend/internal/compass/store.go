@@ -154,7 +154,7 @@ type story struct {
 	Published string
 	Lang      string
 	// Facts are the summary's points, else the words after the opening; Told is how many feeds told the story (its
-	// group's feeds, at least 1). Both are material for the editor's note.
+	// group's feeds, at least 1). Both are material for the editor's note, which adds other feeds' openings (reports).
 	Facts []string
 	Told  int
 	Grp   string // the story's group of reports of the same news ("" alone)
@@ -215,6 +215,47 @@ func (s *Service) stories(userID string, ids []string) ([]story, error) {
 		if st, ok := byID[id]; ok {
 			out = append(out, st)
 		}
+	}
+	return out, nil
+}
+
+// maxReports is how many other feeds' reports of the same news go with a story to the editor's note.
+const maxReports = 2
+
+// reports are the openings of other feeds' reports of a story's news, newest first, one per feed, each after its feed's
+// name. One feed's report can be about a detail; together they say what happened.
+func (s *Service) reports(userID string, st story) ([]string, error) {
+	if st.Grp == "" {
+		return nil, nil
+	}
+	var ids []struct {
+		ID string `db:"id"`
+	}
+	err := s.App.DB().NewQuery(`SELECT e.id FROM entry_ai a JOIN entries e ON e.id = a.entry_id
+		WHERE a.user_id = {:u} AND a.grp = {:g} AND a.grp != '' AND e.id != {:id} AND e.status != 'removed'
+		ORDER BY e.published_at DESC LIMIT 10`).Bind(dbx.Params{"g": st.Grp, "u": userID, "id": st.ID}).All(&ids)
+	if err != nil {
+		return nil, err
+	}
+	list := make([]string, len(ids))
+	for i, r := range ids {
+		list[i] = r.ID
+	}
+	others, err := s.stories(userID, list)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{st.Source: true}
+	var out []string
+	for _, o := range others {
+		if len(out) == maxReports {
+			break
+		}
+		if seen[o.Source] || o.Dek == "" {
+			continue
+		}
+		seen[o.Source] = true
+		out = append(out, o.Source+": "+o.Dek)
 	}
 	return out, nil
 }

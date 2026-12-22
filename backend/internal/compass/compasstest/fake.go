@@ -31,6 +31,10 @@ type Fake struct {
 	Usage string
 	// UsageStatus, when set, is the status GET /v1/usage answers instead (a failing Compass).
 	UsageStatus int
+	// Device is what the models run on; empty is a graphics card.
+	Device string
+	// Cover is the input of the last `cover` call.
+	Cover map[string]any
 }
 
 // New starts a fake Compass that accepts token.
@@ -42,8 +46,11 @@ func New(token string) *Fake {
 
 func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
-	poison := f.Poison
+	poison, device := f.Poison, f.Device
 	f.mu.Unlock()
+	if device == "" {
+		device = "cuda"
+	}
 	if poison != "" {
 		b, _ := io.ReadAll(r.Body)
 		if bytes.Contains(b, []byte(poison)) {
@@ -54,7 +61,7 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case r.URL.Path == "/v1/capabilities":
-		fmt.Fprint(w, `{"version":"0.1.0","device":"cpu","models":{"text":"Fake-4B","embed_text":"fake-e5","voice":"Fake-82M"},
+		fmt.Fprint(w, `{"version":"0.1.0","device":"`+device+`","models":{"text":"Fake-4B","embed_text":"fake-e5","voice":"Fake-82M"},
 			"tasks":["summary","cover","section","digest","translate"],"embed":{"text":{"dims":384}},
 			"voices":[{"id":"en_alba","name":"Alba","lang":"en-GB","gender":"female"},{"id":"en_george","name":"George","lang":"en-GB","gender":"male"},{"id":"nl_daan","name":"Daan","lang":"nl-NL","gender":"male"},{"id":"nl_anna","name":"Anna","lang":"nl-NL","gender":"female"}],"loading":[]}`)
 	case r.URL.Path == "/v1/usage":
@@ -113,6 +120,9 @@ func (f *Fake) text(w http.ResponseWriter, r *http.Request, task string) {
 	case "cover":
 		// The editor's note: two paragraphs, a sentence per story; story 99 does not exist. Every story says how many
 		// feeds told it.
+		f.mu.Lock()
+		f.Cover = in
+		f.mu.Unlock()
 		stories, _ := in["stories"].([]any)
 		for _, s := range stories {
 			if told, _ := s.(map[string]any)["told"].(float64); told < 1 {

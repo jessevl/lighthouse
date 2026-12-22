@@ -62,8 +62,7 @@ type Editions interface {
 	SaveLines(userID string, boundAt int64, t TodayText) error
 }
 
-// maxCoverStories is how many stories the note is chosen from: the model mentions about five, and on a CPU every
-// story read costs about two seconds before it writes a word.
+// maxCoverStories is how many stories the note is chosen from; it mentions about five.
 const maxCoverStories = 16
 
 // coverStories ranks the stories the cover may cite: Top stories in their order (at most ten), then the first two of
@@ -215,7 +214,11 @@ func (s *Service) composeCover(ctx context.Context, userID, date string, section
 	in := make([]map[string]any, len(sts))
 	ids := make([]string, len(sts))
 	for i, st := range sts {
-		in[i] = map[string]any{"n": i + 1, "title": st.Title, "dek": st.Dek, "source": st.Source, "facts": st.Facts, "told": st.Told}
+		more, err := s.reports(userID, st)
+		if err != nil {
+			return []Line{}, "", err
+		}
+		in[i] = map[string]any{"n": i + 1, "title": st.Title, "dek": st.Dek, "source": st.Source, "facts": slices.Concat(st.Facts, more), "told": st.Told}
 		ids[i] = st.ID
 	}
 	res, err := s.Client.Text(ctx, "cover", map[string]any{"date": date, "stories": in}, priority)
