@@ -1,10 +1,11 @@
 /**
  * @file templates.ts
- * @description The eight page templates of Today on the desktop (the phone's pages are phone.ts's): what each needs from the stories, how many it holds on a grid, where its slots go, and how well it suits a window of stories. Pure. A template never places a slot outside the grid; the text of every slot is fitted by fit.ts, and a story whose title cannot fit makes `place` return null so the binder tries something else.
+ * @description The eight page templates of Today: what each needs from the stories, how many it holds on a grid, where its slots go, and how well it suits a window of stories. Pure. A template never places a slot outside the grid; the text of every slot is fitted by fit.ts, and a story whose title cannot fit makes `place` return null so the binder tries something else.
  * Used by: binder.ts, components/edition.
  */
-import { fitSlot } from './fit';
+import { fitSlot, maxLinesOf, maxPxOf } from './fit';
 import { spanPx } from './grid';
+import { evenTake, listFits, listHeight, LIST_TITLE_LINES } from './list';
 import type { Grid, Slot, SlotFit, SlotRole, StoryCard, TemplateId } from './types';
 
 /** The id of the "N more sections" row on the cover; choosing it opens the section menu. */
@@ -68,7 +69,8 @@ export interface TemplateSpec {
 // ---------------------------------------------------------------- layouts
 
 interface Rect { col: number; row: number; colSpan: number; rowSpan: number }
-interface Cell { role: SlotRole; rect: Rect }
+/** A cell; `fitCols` is the width its text is fitted to when that differs from its rect (the phone's Briefing list, whose rows run the page's full width). */
+interface Cell { role: SlotRole; rect: Rect; fitCols?: number }
 const rect = (col: number, row: number, colSpan: number, rowSpan: number): Rect => ({ col, row, colSpan, rowSpan });
 
 /** `total` cells in `parts` sizes; the extra cells go to the last parts. */
@@ -109,7 +111,7 @@ function layoutLead3(c: number, R: number, k: number): Cell[] | null {
     }
     return cells;
   }
-  // A narrow grid stacks the sides under the lead, one to a row under 4 columns, else two to a row and two rows tall.
+  // A narrow grid stacks the sides under the lead, one row each on the phone (two to a row, two rows tall, from 4 columns), so a tall phone page holds four or five stories.
   // Every side row is equally tall; the lead keeps at least 3 rows and takes what is left.
   if (R < 4) return null;
   const perRow = c >= 4 ? 2 : 1;
@@ -134,7 +136,20 @@ function layoutLead3(c: number, R: number, k: number): Cell[] | null {
   return cells;
 }
 
-function layoutMosaic(c: number, R: number): Cell[] | null {
+function layoutMosaic(c: number, R: number, phone = false): Cell[] | null {
+  // The phone: the lead across the top and the four tiles two by two under it, each two rows tall, so every picture is big enough to carry its headline.
+  if (phone && c < 4) {
+    if (R < 6) return null;
+    const lr = R - 4;
+    const [w0, w1] = split(c, 2);
+    return [
+      { role: 'lead', rect: rect(0, 0, c, lr) },
+      { role: 'tile', rect: rect(0, lr, w0, 2) },
+      { role: 'tile', rect: rect(w0, lr, w1, 2) },
+      { role: 'tile', rect: rect(0, lr + 2, w0, 2) },
+      { role: 'tile', rect: rect(w0, lr + 2, w1, 2) },
+    ];
+  }
   if (c < 4 || R < 3) return null;
   const bc = c >= 6 ? Math.ceil(c / 2) : Math.floor(c / 2);
   const [c0, c1] = split(c - bc, 2);
@@ -162,14 +177,41 @@ function layoutDuo(c: number, R: number): Cell[] | null {
 const layoutSingle = (role: SlotRole, c: number, R: number): Cell[] | null => (R < 3 ? null : [{ role, rect: rect(0, 0, c, R) }]);
 
 const briefingCols = (c: number) => (c >= 6 ? 3 : c >= 4 ? 2 : 1);
-const briefingMax = (c: number, R: number) => Math.min(9, briefingCols(c) * R);
-/** The fewest stories a Briefing page lists; fewer fill the page as tiles. */
-const briefingMin = (c: number, R: number) => Math.min(c >= 4 ? 5 : 3, briefingMax(c, R));
+/** The phone's Briefing is one list of short rows (headline and a meta line), about one and a half to a grid row. */
+const phoneList = (c: number, phone: boolean) => phone && c < 4;
+/** A phone's list holds a line per cell at most (how many fill the page is the list's own rule, lib/edition/list). */
+const briefingMax = (c: number, R: number, phone = false) => (phoneList(c, phone) ? c * R : Math.min(9, briefingCols(c) * R));
+/** The fewest stories a Briefing page lists; fewer fill the page as tiles. A phone's list starts at a grid row's worth of rows, so a short list never leaves half the page empty. */
+const briefingMin = (c: number, R: number, phone = false) => Math.min(phoneList(c, phone) ? R : c >= 4 ? 5 : 3, briefingMax(c, R, phone));
 
-function layoutBriefing(c: number, R: number, k: number): Cell[] | null {
-  if (R < 3 || k < 1 || k > briefingMax(c, R)) return null;
+function layoutBriefing(c: number, R: number, k: number, phone = false, pairs = true, listAll = false): Cell[] | null {
+  if (R < 3 || k < 1 || k > briefingMax(c, R, phone)) return null;
+  // The phone's list: PageView draws the items as one column in order; their cells only number them and keep them apart, row by row across the columns. Stories without pictures are a list however few they are: as tiles they would be empty boxes.
+  if (phoneList(c, phone) && (k >= briefingMin(c, R, phone) || listAll)) {
+    return Array.from({ length: k }, (_, i) => ({ role: 'item' as const, rect: rect(i % c, Math.floor(i / c), 1, 1), fitCols: c }));
+  }
   // Fewer stories than a Briefing page holds (a section's last few): each is a picture tile filling its tall cell, never a line at the top of an empty one.
-  const role: SlotRole = k < briefingMin(c, R) ? 'side' : 'item';
+  const role: SlotRole = k < briefingMin(c, R, phone) ? 'side' : 'item';
+  // The phone's last three to five: picture cards two by two (small tiles), a full-width tile over them for three and under them for five.
+  if (pairs && phoneList(c, phone) && role === 'side' && k >= 3 && k <= 5 && c >= 2) {
+    const [w0, w1] = split(c, 2);
+    const pairRows = k === 4 ? split(R, 2) : [2, 2];
+    const wide = R - pairRows[0] - pairRows[1];
+    if (k === 4 || wide >= 1) {
+      const top = k === 3 ? wide : 0;
+      const cells: Cell[] = [];
+      if (k === 3) cells.push({ role, rect: rect(0, 0, c, wide) });
+      const pairs = k === 3 ? 1 : 2;
+      let y = top;
+      for (let p = 0; p < pairs; p++) {
+        const hRows = k === 3 ? R - wide : pairRows[p];
+        cells.push({ role: 'tile', rect: rect(0, y, w0, hRows) }, { role: 'tile', rect: rect(w0, y, w1, hRows) });
+        y += hRows;
+      }
+      if (k === 5) cells.push({ role, rect: rect(0, y, c, R - y) });
+      return cells;
+    }
+  }
   const ncols = Math.min(briefingCols(c), k);
   const widths = split(c, ncols);
   const cells: Cell[] = [];
@@ -186,15 +228,34 @@ function layoutBriefing(c: number, R: number, k: number): Cell[] | null {
   return cells;
 }
 
-/** How many of a section's first stories its Opener sets as tiles: three, two on a short two-column grid. */
-export const openerTake = (grid: Grid): number => (grid.cols >= 3 || grid.rows >= 6 ? 3 : 2);
-/** The head's rows: about 40 % of the page, one row on a tall narrow grid, where the name needs no more and the tiles take the rest. */
+/** Three tiles, two on a short two-column grid. */
+const openerTeasers = (c: number, R: number) => (c >= 3 || R >= 6 ? 3 : 2);
+/** The phone's Opener sets a mostly text section as a list under its band (lib/edition/list), instead of three tiles with room for pictures they do not have: this many grid rows under the head. */
+const openerRows = (grid: Grid) => (grid.phone && grid.cols < 3 && grid.rows >= 6 ? grid.rows - openerHeadRows(grid.cols, grid.rows) : 0);
+const fewPictures = (window: readonly StoryCard[], n: number) => window.slice(0, n).filter((c) => c.picture).length < 2;
+
+/** Whether the phone's Opener lists these stories (the section's first few are mostly without pictures). */
+const openerLists = (grid: Grid, window: readonly StoryCard[]) => openerRows(grid) > 0 && fewPictures(window, openerRows(grid));
+
+/** How many of a section's stories (`window`: all that are left of it, in order) its Opener takes: on the phone a mostly text section's list, as many lines as fill the page under the band and shared evenly with the section's later pages; else its tiles. */
+export function openerTake(grid: Grid, window: readonly StoryCard[]): number {
+  if (!openerLists(grid, window)) return openerTeasers(grid.cols, grid.rows);
+  const fit = listFits(grid, window.map((c) => c.title), listHeight(grid, true), openerRows(grid) * grid.cols);
+  return evenTake(fit, window.length);
+}
+/** The head's rows: about 40 % of the page, one row on a tall narrow grid (the phone), where the name needs no more and the tiles take the rest. */
 const openerHeadRows = (c: number, R: number) => (c < 3 && R >= 6 ? 1 : Math.max(1, Math.min(Math.round(R * 0.4), R - 2)));
 
-function layoutOpener(c: number, R: number, k: number): Cell[] | null {
+function layoutOpener(c: number, R: number, k: number, list = false): Cell[] | null {
   if (R < 3 || k < 1) return null;
   const hr = openerHeadRows(c, R);
   const cells: Cell[] = [{ role: 'section', rect: rect(0, 0, c, hr) }];
+  // The phone's list under the band: as the Briefing's, the cells only number the lines.
+  if (list) {
+    if (k > (R - hr) * c) return null;
+    for (let i = 0; i < k; i++) cells.push({ role: 'item', rect: rect(i % c, hr + Math.floor(i / c), 1, 1), fitCols: c });
+    return cells;
+  }
   const area = R - hr;
   if (c >= 3) {
     let x = 0;
@@ -239,9 +300,9 @@ const PAD: Record<SlotRole, number> = { lead: 16, side: 12, tile: 10, item: 8, t
 interface Fill { cell: Cell; card?: StoryCard; text?: string; dek?: string; sectionId?: string }
 
 function fitOf(grid: Grid, cell: Cell, title: string, dek: string): SlotFit & { ok: boolean } {
-  const { w, h } = spanPx(grid, cell.rect.colSpan, cell.rect.rowSpan);
+  const { w, h } = spanPx(grid, cell.fitCols ?? cell.rect.colSpan, cell.rect.rowSpan);
   const pad = PAD[cell.role] * 2;
-  const r = fitSlot({ widthPx: w - pad, heightPx: h - pad, title, dek, role: cell.role });
+  const r = fitSlot({ widthPx: w - pad, heightPx: h - pad, title, dek, role: cell.role, maxPx: maxPxOf(cell.role, !!grid.phone), maxLines: cell.fitCols ? LIST_TITLE_LINES : maxLinesOf(cell.role, !!grid.phone) });
   return { ok: r.ok, titlePx: r.titlePx, titleLines: r.titleLines, dekLines: r.dekLines };
 }
 
@@ -335,11 +396,15 @@ const opener: TemplateSpec = {
   pictureHeavy: false,
   consumes: true,
   minCells: { cols: 2, rows: 3 },
-  capacity: openerTake,
-  minCapacity: openerTake,
-  pick: (w, ctx) => (w.length ? w.slice(0, openerTake(ctx.grid)) : null),
+  capacity: (g) => Math.max(openerTeasers(g.cols, g.rows), openerRows(g) * g.cols),
+  minCapacity: (g) => openerTeasers(g.cols, g.rows),
+  pick(w, ctx) {
+    if (!w.length) return null;
+    return w.slice(0, openerTake(ctx.grid, w));
+  },
   place(grid, picks, opts) {
-    const cells = layoutOpener(grid.cols, grid.rows, Math.min(picks.length, openerTake(grid)));
+    const list = openerLists(grid, picks);
+    const cells = layoutOpener(grid.cols, grid.rows, list ? picks.length : Math.min(picks.length, openerTeasers(grid.cols, grid.rows)), list);
     if (!cells) return null;
     const out: Fill[] = cells.map((cell, i) =>
       i === 0 ? { cell, sectionId: opts.sectionId, text: opts.sectionTitle ?? '' } : { cell, card: picks[i - 1], sectionId: opts.sectionId },
@@ -379,9 +444,10 @@ const mosaic: TemplateSpec = {
   id: 'mosaic',
   pictureHeavy: true,
   consumes: true,
+  // 4 x 3, or 2 x 6 on the phone.
   minCells: { cols: 4, rows: 3 },
-  capacity: (g, band = false) => (layoutMosaic(g.cols, at(g, band)) ? 5 : 0),
-  minCapacity: (g, band = false) => (layoutMosaic(g.cols, at(g, band)) ? 5 : 0),
+  capacity: (g, band = false) => (layoutMosaic(g.cols, at(g, band), g.phone) ? 5 : 0),
+  minCapacity: (g, band = false) => (layoutMosaic(g.cols, at(g, band), g.phone) ? 5 : 0),
   pick(window, ctx) {
     if (mosaic.capacity(ctx.grid, ctx.band) === 0) return null;
     const pictured = window.filter((c) => c.picture);
@@ -397,7 +463,7 @@ const mosaic: TemplateSpec = {
     return [big, ...five.filter((c) => c !== big)];
   },
   place(grid, picks, opts) {
-    const cells = layoutMosaic(grid.cols, rowsOf(grid, opts.band));
+    const cells = layoutMosaic(grid.cols, rowsOf(grid, opts.band), grid.phone);
     return cells && picks.length === 5 ? build(grid, opts.band, fills(cells, picks), opts.force) : null;
   },
   score: (picks) => 1.2 + (picks.every((c) => c.strongPicture) ? 0.1 : 0),
@@ -452,7 +518,7 @@ const duo: TemplateSpec = {
     const cells = layoutDuo(grid.cols, rowsOf(grid, opts.band));
     return cells && picks.length === 2 ? build(grid, opts.band, fills(cells, picks), opts.force) : null;
   },
-  // On a narrow grid a Duo is a whole page for two stories: a text-heavy window goes to a Briefing there, unless the two belong together.
+  // On a narrow grid (the phone) a Duo is a whole page for two stories: a text-heavy window goes to a Briefing there, unless the two belong together.
   score: (picks, ctx) => 0.7 + (picks.length === 2 && titleOverlap(picks[0].title, picks[1].title) >= 0.2 ? 0.5 : 0) + (ctx.grid.cols >= 4 ? littleText(ctx) : 0),
 };
 
@@ -489,24 +555,35 @@ const briefing: TemplateSpec = {
   pictureHeavy: false,
   consumes: true,
   minCells: { cols: 2, rows: 3 },
-  capacity: (g, band = false) => (at(g, band) >= 3 ? briefingMax(g.cols, at(g, band)) : 0),
-  minCapacity: (g, band = false) => (at(g, band) >= 3 ? briefingMin(g.cols, at(g, band)) : 0),
+  capacity: (g, band = false) => (at(g, band) >= 3 ? briefingMax(g.cols, at(g, band), g.phone) : 0),
+  minCapacity: (g, band = false) => (at(g, band) >= 3 ? briefingMin(g.cols, at(g, band), g.phone) : 0),
   pick(window, ctx) {
     const cap = briefing.capacity(ctx.grid, ctx.band);
     if (cap === 0 || window.length === 0) return null;
-    const n = Math.min(cap, window.length);
+    let n = Math.min(cap, window.length);
     const lead = ctx.start != null ? window[0] : undefined;
     const rest = window.filter((c) => c !== lead);
     // Short ones and picture-less ones first; the rest follow in order.
     const short = rest.filter((c) => c.minutes < 3 || !c.picture);
     const others = rest.filter((c) => !(c.minutes < 3 || !c.picture));
     const ordered = [...(lead ? [lead] : []), ...short, ...others];
+    // The phone's list takes as many lines as fill the page, shared evenly with the section's later list pages when this window is the section's end.
+    if (phoneList(ctx.grid.cols, !!ctx.grid.phone)) {
+      const fit = listFits(ctx.grid, ordered.map((c) => c.title), listHeight(ctx.grid, ctx.band), cap);
+      n = ctx.tail ? evenTake(fit, ordered.length) : fit;
+    }
     if (n < briefing.minCapacity(ctx.grid, ctx.band) && !ctx.tail) return null;
     return ordered.slice(0, n);
   },
   place(grid, picks, opts) {
-    const cells = layoutBriefing(grid.cols, rowsOf(grid, opts.band), picks.length);
-    return cells ? build(grid, opts.band, fills(cells, picks), opts.force) : null;
+    const R = rowsOf(grid, opts.band);
+    const listAll = !!grid.phone && picks.filter((c) => c.picture).length < 2;
+    const cells = layoutBriefing(grid.cols, R, picks.length, grid.phone, true, listAll);
+    // A headline too long for a half-width card on the phone puts the last few in full-width tiles instead.
+    const paired = cells ? build(grid, opts.band, fills(cells, picks), false) : null;
+    if (paired) return paired;
+    const single = layoutBriefing(grid.cols, R, picks.length, grid.phone, false, listAll);
+    return single ? build(grid, opts.band, fills(single, picks), opts.force) : null;
   },
   score(picks, ctx) {
     const cap = Math.max(1, briefing.capacity(ctx.grid, ctx.band));

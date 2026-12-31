@@ -37,9 +37,11 @@ interface OpenerArtProps {
   /** The edition's sections, for what the section's own pages show; the page's own stories when the edition is not in the store. */
   sections: readonly EditionSection[];
   width: number;
+  /** No fill of its own: it sits on a band that already has the section's fill (templates/Band). */
+  bare?: boolean;
 }
 
-export function OpenerArt({ section, page, cards, sections, width }: OpenerArtProps) {
+export function OpenerArt({ section, page, cards, sections, width, bare = false }: OpenerArtProps) {
   const hue = useFolderHue(section.folderId ?? '');
   const [object, setObject] = useState<StoryObject | null>(null);
   useEffect(() => {
@@ -52,7 +54,7 @@ export function OpenerArt({ section, page, cards, sections, width }: OpenerArtPr
     };
   }, [sections, cards, section.id, page]);
   return (
-    <span aria-hidden="true" className="ed-opener-art" data-testid="opener-art" style={{ width, background: hueVar(hue, 'fill') }}>
+    <span aria-hidden="true" className="ed-opener-art" data-testid="opener-art" style={{ width, background: bare ? undefined : hueVar(hue, 'fill') }}>
       {object && <StoryPicture story={{ id: section.folderId ?? '', title: section.title, feedId: section.folderId ?? '' }} hue={hue} object={object} />}
     </span>
   );

@@ -1,134 +1,14 @@
 /*
  * @file phonePages.css
- * @description Today on the phone: the page (PhonePage), the row under it with Contents and the page number (EditionFoot), the Contents sheet (ContentsSheet) and the last page (PhoneEndPage). One column on the canvas with one 12 px edge, hairlines between stories, no cards.
- * The heights here are the ones lib/edition/phone counts with: change both together.
- * E-ink: hairlines and text are black (the tokens), pictures grey, buttons outlined.
+ * @description What surrounds Today's pages on the phone: the date in the header, the row under the page with Contents and the page number (EditionFoot), the Contents sheet (ContentsSheet) and the last page (PhoneEndPage). The pages themselves are the same templates as on the desktop, on the phone's grid (pages.css).
  */
-/* The frame a page turns in, and the page in it: the canvas shows through, so text on the 12 px edge meets no box. */
-.ed-root[data-phone='true'] .ed-page,
-.ed-page.ed-phone {
-  background: transparent;
-}
-.ed-page.ed-phone {
-  display: flex;
-  flex-direction: column;
-}
-
-.ed-ph {
-  flex: none;
-  margin-bottom: 16px;
-}
-.ed-ph h2 {
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 30px;
-  line-height: 36px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.ed-ph-sub {
-  margin: 2px 0 0;
-  white-space: nowrap;
-  font-size: 14px;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-}
-/* A link in the line: its target reaches past the line, up into the title and down into the gap. */
-.ed-ph-sub button {
-  all: unset;
-  position: relative;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--coral-ink);
-}
-.ed-ph-sub button::after {
-  content: '';
-  position: absolute;
-  inset: -12px -12px;
-}
-
-/* ---------- a story: the lead, a front page headline, a list row ---------- */
-.ed-ps {
-  position: relative;
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line-2);
-}
-.ed-ps-text {
-  flex: 1;
+/* The edition's date, quiet, in the header before Search. */
+.ed-head-date {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-}
-.ed-ps .ed-hl {
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
-}
-.ed-ps-meta {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 13px;
-  line-height: 18px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-}
-.ed-ps-thumb {
-  flex: none;
-  width: 68px;
-  height: 68px;
-  border-radius: var(--radius-thumb);
-  object-fit: cover;
-  object-position: center 30%;
-  background: var(--paper-3);
-}
-.ed-ps[data-role='side'] {
-  padding: 13px 0;
-}
-.ed-ps[data-role='side'] .ed-ps-text {
-  gap: 4px;
-}
-.ed-ps[data-role='lead'] {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 0 0 16px;
-  border-top: 0;
-}
-.ed-ps[data-role='lead'] .ed-ps-text {
-  flex: none;
-  gap: 7px;
-}
-.ed-ps[data-role='lead'] .ed-hl {
-  font-size: 25px;
-  line-height: 29px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
-.ed-ps[data-role='lead'] .ed-hl[data-size='21'] {
-  font-size: 21px;
-  line-height: 25px;
-}
-.ed-ps-pic {
-  position: relative;
-  flex: none;
-  overflow: hidden;
-  border-radius: var(--radius-list);
-  background: var(--paper-3);
-}
-.ed-ps[data-read] .ed-hl {
   color: var(--ink-2);
 }
 
@@ -276,7 +156,7 @@
   color: var(--coral-ink);
 }
 
-:is(.ed-ph-sub, .ed-foot-row, .ed-ct, .ed-pe) button:focus-visible {
+:is(.ed-foot-row, .ed-ct, .ed-pe) button:focus-visible {
   outline: 2px solid var(--coral);
   outline-offset: -2px;
 }
@@ -302,12 +182,7 @@
 }
 
 /* ---------- e-ink ---------- */
-html.theme-eink .ed-ps-pic,
-html.theme-eink .ed-ps-thumb {
-  outline: 1.5px solid var(--ink);
-  outline-offset: -1.5px;
-}
-html.theme-eink :is(.ed-ph-sub button, .ed-pe-back) {
+html.theme-eink .ed-pe-back {
   text-decoration: underline;
 }
 html.theme-eink .ed-pe .ed-pe-mark {

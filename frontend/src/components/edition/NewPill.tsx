@@ -1,7 +1,7 @@
 /**
  * @file NewPill.tsx
  * @description The pill in the edition bar: "6 new" appends the stories that arrived since the bind as a last section (its title and label say "6 new since 06:00 · Add them"); when a new edition came due while Today is on screen it reads "A new Today is ready · Open it" instead and binds it. New stories never reshuffle the edition on their own.
- * Used by: EditionBar.
+ * Used by: EditionBar, EditionFoot.
  */
 import { timeLabel } from '@/lib/edition/schedule';
 import { useEditionStore } from '@/stores/edition';

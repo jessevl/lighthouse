@@ -1,17 +1,15 @@
 /**
  * @file binder.ts
- * @description Turns a binding into pages for a grid. Greedy: for each section, the next page is the best-scoring template that fits (never the one before it, never two picture-heavy pages in a row), preferring the section's rhythm (opening, lead, something to sit with, a close). When nothing fits it relaxes the picture-heavy rule, then the same-template rule, then falls back to a Briefing, so no story is ever left unplaced. Deterministic for a binding and a grid. Every story is laid out: read ones stay on their pages until the next bind (they only show the Read chip).
- * The phone has two kinds of page only, a front page and lists (lib/edition/phone), so none of the above chooses there; the front page's stories are also in their section's list. Pure.
+ * @description Turns a binding into pages for a grid. Greedy: for each section, the next page is the best-scoring template that fits (never the one before it, never two picture-heavy pages in a row), preferring the section's rhythm (opening, lead, something to sit with, a close). When nothing fits it relaxes the picture-heavy rule, then the same-template rule, then falls back to a Briefing, so no story is ever left unplaced. Deterministic for a binding and a grid. Every story is laid out: read ones stay on their pages until the next bind (they only show the Read chip). Pure.
  * Used by: stores/edition, components/edition.
  */
-import { phoneCoverSlots, phoneListSlots, planPhoneSection } from './phone';
 import { rng } from './seed';
 import { wantsShelfQuote } from './shelf';
 import { firstStoryOfSlots, openerTake, PAGE_TEMPLATES, RHYTHM_PHASE, shelfQuoteSlots, TEMPLATES, type PickCtx, type TileInfo } from './templates';
 import type { CachedPage, EditionBinding, EditionPage, EditionSection, Grid, SectionSummary, ShelfQuote, StoryCard, TemplateId } from './types';
 
 /** Bump when the binder's choices change; it drops every stored page plan. */
-export const BINDER_VERSION = 5;
+export const BINDER_VERSION = 6;
 /** Stories a page is chosen from. */
 export const WINDOW = 12;
 
@@ -60,8 +58,8 @@ function planSection(binding: EditionBinding, grid: Grid, live: Live, queue: str
 
   const hasOpener = !briefingOnly && total >= 5 && q.length > 0;
   if (hasOpener) {
-    // The Opener's tiles are the section's first stories, placed there and on no later page. A resize anchor inside them ends them early, so it starts the next page.
-    const cap = openerTake(grid);
+    // The Opener's tiles are the section's first stories, placed there and on no later page (on the phone a text section's list, sized against the whole section so its pages share it evenly). A resize anchor inside them ends them early, so it starts the next page.
+    const cap = openerTake(grid, q.map((id) => binding.cards[id]));
     const ai = anchor != null ? q.indexOf(anchor) : -1;
     const take = ai > 0 && ai < cap ? ai : cap;
     plans.push({ sectionId: section.id, template: 'opener', ids: q.slice(0, take), band: false });
@@ -205,17 +203,12 @@ function bestTitleOf(binding: EditionBinding, section: EditionSection, read: Rea
 
 /**
  * The pages of an edition for a grid: the cover, each section's pages (an Opener, whose tiles are the section's first stories, when the section has 5 or more, otherwise a one-row band on its first page), and the end page. Read stories stay (the Read chip marks them).
- * With `anchor`, the anchor story starts a page. Without it, the stored `pageCache` for the grid is used when it is still consistent; not on the phone, whose pages follow the stage's exact height, which the cache does not know.
+ * With `anchor`, the anchor story starts a page. Without it, the stored `pageCache` for the grid is used when it is still consistent.
  * Store the result with `cachePages`.
  */
 export function bindPages(binding: EditionBinding, grid: Grid, { read, anchor = null }: BindOptions): EditionPage[] {
   const live = liveSections(binding);
   const leadId = live[0]?.ids[0] ?? null;
-  if (grid.phone) {
-    // A section that is only the lead has no page of its own: the front page already shows all of it.
-    const plans = live.filter((l) => l.ids.some((id) => id !== leadId)).flatMap((l) => planPhoneSection(grid, l.section, binding.cards, l.ids, anchor));
-    return assemble(binding, grid, live, leadId, plans, read);
-  }
   let plans = anchor == null ? fromCache(binding, grid, live, leadId) : null;
   if (!plans) {
     const hasStoryQuote = Object.values(binding.cards).some((c) => !!c.quote);
@@ -242,7 +235,7 @@ function assemble(binding: EditionBinding, grid: Grid, live: Live[], leadId: str
     left: l.ids.filter((id) => !read.has(id)).length,
   }));
   const pages: EditionPage[] = [];
-  const coverSlots = grid.phone ? phoneCoverSlots(grid, live.flatMap((l) => l.ids.map((id) => binding.cards[id]))) : TEMPLATES.cover.place(grid, leadId != null ? [binding.cards[leadId]] : [], { band: false, tiles, force: true }) ?? [];
+  const coverSlots = TEMPLATES.cover.place(grid, leadId != null ? [binding.cards[leadId]] : [], { band: false, tiles, force: true }) ?? [];
   pages.push({ index: 0, kind: 'cover', template: 'cover', sectionId: null, sectionPage: 0, sectionPages: 0, band: false, slots: coverSlots, next: null });
 
   const bySection = new Map<string, number>();
@@ -252,7 +245,7 @@ function assemble(binding: EditionBinding, grid: Grid, live: Live[], leadId: str
   for (const p of plans) {
     const spec = TEMPLATES[p.template];
     const picks = p.ids.map((id) => binding.cards[id]);
-    const slots = grid.phone ? phoneListSlots(grid, picks) : (p.shelf && binding.shelfQuote ? shelfQuoteSlots(grid, binding.shelfQuote.text, { band: p.band, force: true }) : spec.place(grid, picks, { band: p.band, sectionId: p.sectionId, sectionTitle: titleOf.get(p.sectionId), force: true })) ?? [];
+    const slots = (p.shelf && binding.shelfQuote ? shelfQuoteSlots(grid, binding.shelfQuote.text, { band: p.band, force: true }) : spec.place(grid, picks, { band: p.band, sectionId: p.sectionId, sectionTitle: titleOf.get(p.sectionId), force: true })) ?? [];
     const n = (counter.get(p.sectionId) ?? 0) + 1;
     counter.set(p.sectionId, n);
     const total = bySection.get(p.sectionId) ?? 1;

@@ -2,7 +2,7 @@
  * @file EditionBar.tsx
  * @description Today's bar, in the shared bar's skin: the edition glyph, "Today" and the meta "Saturday 14 March · bound at 06:00"; on the right the section pill (dot, name, "n/N" inside a section, chevron; it opens the section menu), "N new" when new stories wait, and the page pill ‹ 3 / 12 ›. No chip strip: the sections live in the pill's menu and in the foot line's map. After the date come the "This week" and "What's new" pills. A narrow stage drops This week first, then What's new, then the meta, then the pill's arrows (container queries in edition.css and todayPills.css).
  * While the edition is bound the bar reads "Binding today's edition…"; an empty or offline edition keeps just the title and the new-stories pill.
- * The phone has no bar: its header says "Today" and the row under the page (EditionFoot) holds Contents and the page number.
+ * The phone has no bar: its header says "Today" and the date, and the row under the page (EditionFoot) holds Contents and the page number.
  * The date in the meta is the button of the Issues menu; while a past issue is shown the meta reads "Friday 13 March · past issue" and a "Back to today" pill is first on the right.
  * Today draws this in place of DockedBar (there is no View menu here).
  * Used by: EditionView.

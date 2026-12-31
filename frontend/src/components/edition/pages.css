@@ -1,7 +1,7 @@
 /**
- * Today's pages on the desktop. The phone's are phonePages.css.
+ * Today's pages. Page geometry for the desktop and the phone.
  * A page is exactly the page box's content and never scrolls. Two typefaces, Geist and Literata, and no mono: headlines Geist 650, the Opener's name Geist 700, excerpts Literata roman, figures Geist tabular.
- * A tile is radius var(--ed-r) (16) on paper-2 with a 1px hairline and the picture flush with its edge. A section's hue shows only as a dot (--ed-dot) or the Opener's rule (--ed-dot too: coral for Top stories); no wall of colour sits behind text.
+ * A tile is radius var(--ed-r) (16, 14 on the phone) on paper-2 with a 1px hairline and the picture flush with its edge; on the phone the page has no paper of its own and lies on the canvas, its tiles on paper. A section's hue shows only as a dot (--ed-dot) or the Opener's rule (--ed-dot too: coral for Top stories); no wall of colour sits behind text.
  * Dark: headlines stay full ink, excerpts ink-2, pictures dim 6%. E-ink: no gradient, shadow or blur; text over a picture sits in a solid paper box with a 1.5px outline; pictures are grayscale; the page turns instantly.
  */
 .ed-page {
@@ -177,7 +177,7 @@
 .ed-page[data-keys='true'] .ed-num {
   display: inline-grid;
 }
-/* A text-only tile has no picture to put the badge on, so its first line (kicker or headline) starts to the right of it. */
+/* On the phone a text-only tile has no picture to put the badge on, so its first line (kicker or headline) starts to the right of it. */
 .ed-page[data-keys='true'] .ed-story[data-pic='no']:not([data-feature='true']) .ed-body > :first-child {
   text-indent: 30px;
 }
@@ -235,7 +235,7 @@
   color: var(--ed-on-pic);
   opacity: 0.88;
 }
-/* A clay object is pale, so a scrim and white text would not be legible on it. Where the text would take most of the tile the object has its own band at the top (the box's height is set inline) and the headline is set in ink on paper below it: nothing overlaps the text. */
+/* A clay object is pale, so a scrim and white text would not be legible on it. Where the text would take most of the tile (a phone's lead) the object has its own band at the top (the box's height is set inline) and the headline is set in ink on paper below it: nothing overlaps the text. */
 .ed-story[data-layout='overlay'][data-art='tight'] {
   background: var(--paper-2);
 }
@@ -602,6 +602,57 @@ html.dark .ed-story[data-layout='overlay'][data-pic='yes'][data-art='tight'] .ed
   color: var(--ink-2);
 }
 
+/* The phone's section band (templates/Band, SectionBand): the section's fill, the name as a kicker over one summary line, a folder's object at the right end. */
+.ed-sband {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: var(--ed-r, 14px);
+  border: 1px solid var(--line);
+  background: var(--ed-fill, var(--paper-3));
+  color: var(--ink);
+}
+.ed-sband[data-art='true'] {
+  padding-right: 100px;
+}
+.ed-sband .ed-src {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.ed-sband .ed-dot {
+  width: 7px;
+  height: 7px;
+}
+.ed-sband-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+/* The object is drawn a little bigger than its box and runs off the band's right edge, as a picture through a window; the box clips it, so nothing leaves the band. */
+.ed-sband .ed-opener-art {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+}
+.ed-sband .ed-opener-art > * {
+  transform: scale(1.25);
+  transform-origin: 35% 50%;
+}
+
 /* ---------------------------------------------------------------- lead and three, duo */
 .ed-duo .ed-body {
   margin-top: auto;
@@ -872,15 +923,125 @@ html.dark .ed-page :is(.ed-pic, .ed-quote-thumb) {
   filter: brightness(0.94);
 }
 
+/* ---------------------------------------------------------------- the phone */
+/* The phone's Today sits on the canvas, like the sister apps' phone screens: the page has no paper of its own (a white box with grey cards in it, edge to edge), and its cards are paper. */
+.ed-root[data-phone='true'] .ed-page {
+  background: transparent;
+}
+.ed-root[data-phone='true'] :is(.ed-story, .ed-edition, .ed-band) {
+  background: var(--paper);
+}
+.ed-root[data-phone='true'] .ed-shelf-tile {
+  background: var(--paper-2);
+}
+/* A one-row tile is a row: the text beside a square thumbnail (StoryPanel's PhoneRow). */
+.ed-story[data-layout='row'] {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--ed-pad, 9px) var(--ed-pad, 9px) var(--ed-pad, 9px) calc(var(--ed-pad, 9px) + 3px);
+}
+.ed-story[data-layout='row'] .ed-body {
+  flex: 1 1 auto;
+  gap: 3px;
+  padding: 0;
+}
+/* The row's headline is set like a list's: semibold, its lines a little apart, so two lines and an excerpt fit beside the thumbnail. A half-width picture card (data-card) is set the same way. */
+.ed-story[data-layout='row'] .ed-hl,
+.ed-story[data-card='true'] .ed-hl,
+.ed-list .ed-hl {
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+.ed-story[data-layout='row'] .ed-src {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.ed-story[data-layout='row'] .ed-dek {
+  line-height: 1.4;
+}
+.ed-thumb {
+  position: relative;
+  flex: none;
+  width: var(--ed-thumb, 68px);
+  height: var(--ed-thumb, 68px);
+  overflow: hidden;
+  border-radius: calc(var(--ed-r, 14px) - 4px);
+  background: var(--paper-3);
+}
+.ed-page[data-keys='true'] .ed-story[data-layout='row'] .ed-body > :first-child {
+  text-indent: 30px;
+}
+/* A filled strip (a Lead and three page's one-row side on a filled page): its text covers most of the picture, so the scrim is laid twice (the same token), as on the cover's lead. */
+.ed-strip.ed-story[data-layout='overlay'][data-pic='yes'] .ed-pic-box::after {
+  background: var(--ed-scrim), var(--ed-scrim);
+}
+.ed-strip.ed-story[data-layout='overlay'][data-pic='yes'] .ed-src {
+  opacity: 1;
+}
+/* The Briefing's list: one paper card filling the page, its rows split by hairlines and sharing the height. */
+.ed-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ed-r, 14px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ed-list .ed-item {
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: 8px 12px;
+  border-radius: 0;
+}
+/* A line's text sits in the middle of its share of the list; the number keeps to the headline's first line. */
+.ed-item-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.ed-list .ed-item-in .ed-item-n {
+  min-width: 16px;
+  padding-top: 2px;
+}
+.ed-list .ed-item:first-child {
+  border-top: 0;
+}
+.ed-list .ed-meta {
+  font-size: 11.5px;
+}
+.ed-list .ed-item-n {
+  color: var(--ink-2);
+}
+
 /* ---------------------------------------------------------------- E-ink */
 html.theme-eink .ed-story,
 html.theme-eink .ed-edition,
 html.theme-eink .ed-band,
+html.theme-eink .ed-sband,
 html.theme-eink .ed-next {
   box-shadow: none;
   background: var(--paper);
   border: 1.5px solid var(--ink);
   color: var(--ink);
+}
+html.theme-eink .ed-sband .ed-opener-art {
+  display: none;
+}
+html.theme-eink .ed-sband[data-art='true'] {
+  padding-right: 14px;
+}
+html.theme-eink .ed-list {
+  border: 1.5px solid var(--ink);
+}
+html.theme-eink .ed-thumb {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
 }
 html.theme-eink .ed-item {
   border: 0;

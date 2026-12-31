@@ -1,6 +1,6 @@
 /*
  * @file edition.css
- * @description The frame of Today's edition: the bar in the shared `lh-dock` skin with its section pill, "N new" pill and page pill, the page box with its 20 px inset (12 px on the phone) and the turn motion, the edge arrows, the section map in the foot line, the binding placeholder and the end page. The pages themselves are drawn by components/edition/PageView (pages.css); the phone's own parts are in phonePages.css.
+ * @description The frame of Today's edition: the bar in the shared `lh-dock` skin with its section pill, "N new" pill and page pill, the page box with its 20 px inset (12 px on the phone) and the turn motion, the edge arrows, the section map in the foot line, the binding placeholder and the end page. The pages themselves are drawn by components/edition/PageView (pages.css); what surrounds them on the phone is in phonePages.css.
  * Colors come from the theme tokens and the folder hues; nothing here is a hex except the e-ink greys. A narrow stage (container `ed`) drops the bar's meta first, then the page pill's arrows, and the map keeps only the current label.
  * E-ink: turns are instant, hairlines and pills are black, the map is black (here), #888 (past) and #BBB (ahead) with every label shown, no edge arrows.
  * Used by: EditionView and its parts.

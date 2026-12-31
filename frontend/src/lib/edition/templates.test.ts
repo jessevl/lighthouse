@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gridOf } from './grid';
-import { firstStoryOfSlots, MORE_TILE_ID, PAGE_TEMPLATES, TEMPLATES, titleOverlap, type PickCtx, type TileInfo } from './templates';
+import { gridFor, gridOf } from './grid';
+import { firstStoryOfSlots, MORE_TILE_ID, openerTake, PAGE_TEMPLATES, TEMPLATES, titleOverlap, type PickCtx, type TileInfo } from './templates';
 import { makeBinding } from './test-fixtures';
 import type { Grid, Slot, StoryCard, TemplateId } from './types';
 
@@ -242,3 +242,78 @@ function defined<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error('expected a value');
   return value;
 }
+
+describe('phone layouts (2 x 6)', () => {
+  // A 390 px phone's page: two columns of 178 px, six rows.
+  const phone = gridFor(366, 626, { phone: true });
+  const short = cards.filter((c) => c.title.length < 50);
+  const roles = (slots: Slot[]) => slots.filter((s) => s.storyId !== null).map((s) => s.role);
+
+  it('is the 2 x 6 grid', () => {
+    expect([phone.cols, phone.rows, phone.phone]).toEqual([2, 6, true]);
+  });
+
+  it('sets a Mosaic as a full-width lead over two by two tiles', () => {
+    expect(TEMPLATES.mosaic.capacity(phone)).toBe(5);
+    const slots = defined(TEMPLATES.mosaic.place(phone, pictured.filter((c) => c.title.length < 50).slice(0, 5), { band: false, force: true }));
+    inside(slots, phone);
+    noOverlap(slots);
+    expect(slots.find((s) => s.role === 'lead')).toMatchObject({ row: 0, col: 0, colSpan: 2, rowSpan: 2 });
+    expect(slots.filter((s) => s.role !== 'lead').map((s) => [s.colSpan, s.rowSpan])).toEqual([[1, 2], [1, 2], [1, 2], [1, 2]]);
+  });
+
+  it('lists six stories or more, one per line across the page, as many as fill it', () => {
+    expect(TEMPLATES.briefing.capacity(phone)).toBe(12);
+    expect(TEMPLATES.briefing.minCapacity(phone)).toBe(6);
+    const slots = defined(TEMPLATES.briefing.place(phone, short.slice(0, 9), { band: false, force: true }));
+    expect(roles(slots)).toEqual(Array(9).fill('item'));
+    // Short headlines: more lines fill the page than long ones.
+    const window = (len: number) => cards.slice(0, 30).map((c, i) => ({ ...c, id: `${len}-${i}`, picture: null, title: 'A headline that runs on '.repeat(8).slice(0, len) }));
+    const ctx = ctxFor(phone);
+    const shortPicks = defined(TEMPLATES.briefing.pick(window(30), ctx)).length;
+    const longPicks = defined(TEMPLATES.briefing.pick(window(110), ctx)).length;
+    expect(shortPicks).toBeGreaterThan(longPicks);
+    expect(longPicks).toBeGreaterThanOrEqual(6);
+  });
+
+  it('shares a section\'s last list stories evenly between its pages', () => {
+    const text = cards.filter((c) => !c.picture && c.title.length < 50);
+    const picks = defined(TEMPLATES.briefing.pick(text.slice(0, 14), ctxFor(phone, { tail: true })));
+    // Fourteen do not fit one page: two pages of seven, never a full page and a few lines.
+    expect(picks.length).toBe(7);
+  });
+
+  it('lists a few stories without pictures instead of drawing them as empty tiles', () => {
+    const text = cards.filter((c) => !c.picture && c.title.length < 50);
+    const slots = defined(TEMPLATES.briefing.place(phone, text.slice(0, 3), { band: false, force: true }));
+    expect(roles(slots)).toEqual(['item', 'item', 'item']);
+  });
+
+  it('sets a section\'s last four as two by two picture cards, even under a long headline', () => {
+    // Five lines at a card's small size: four, the tile's own limit, would put the page back in full-width rows.
+    const long = { ...pictured[0], title: 'Trump FCC repeal of TV ownership cap to take effect as court denies stay request' };
+    const slots = defined(TEMPLATES.briefing.place(phone, [long, ...pictured.filter((c) => c.title.length < 50).slice(0, 3)], { band: false, force: false }));
+    noOverlap(slots);
+    expect(slots.map((s) => [s.role, s.colSpan, s.rowSpan])).toEqual([['tile', 1, 3], ['tile', 1, 3], ['tile', 1, 3], ['tile', 1, 3]]);
+  });
+
+  it('puts a full-width tile over the pair for three and under the two pairs for five', () => {
+    const three = defined(TEMPLATES.briefing.place(phone, short.slice(0, 3), { band: false, force: true }));
+    expect(three.map((s) => [s.role, s.colSpan])).toEqual([['side', 2], ['tile', 1], ['tile', 1]]);
+    const five = defined(TEMPLATES.briefing.place(phone, short.slice(0, 5), { band: false, force: true }));
+    inside(five, phone);
+    expect(five.map((s) => s.role)).toEqual(['tile', 'tile', 'tile', 'tile', 'side']);
+    expect(five[4]).toMatchObject({ colSpan: 2, row: 4 });
+  });
+
+  it('opens a mostly text section with a list under the band, a pictured one with its tiles', () => {
+    const text = cards.filter((c) => !c.picture && c.title.length < 50);
+    expect(openerTake(phone, text.slice(0, 5))).toBe(5);
+    // Twelve shared with the section's next page: six and six.
+    expect(openerTake(phone, text.slice(0, 12))).toBe(6);
+    expect(openerTake(phone, pictured.slice(0, 5))).toBe(3);
+    expect(openerTake(gridOf(7, 6), text.slice(0, 5))).toBe(3);
+    const slots = defined(TEMPLATES.opener.place(phone, text.slice(0, 6), { band: false, sectionId: 's', sectionTitle: 'Developers' }));
+    expect(slots.map((s) => s.role)).toEqual(['section', 'item', 'item', 'item', 'item', 'item', 'item']);
+  });
+});

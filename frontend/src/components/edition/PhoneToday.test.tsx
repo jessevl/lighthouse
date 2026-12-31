@@ -1,7 +1,7 @@
 /**
  * @file PhoneToday.test.tsx
  * @vitest-environment jsdom
- * @description Today on the phone: the front page and a list page (PhonePage), the foot row, Contents, the last page and the rows Today adds to More.
+ * @description Today on the phone: the pages on the phone's grid, the foot row, Contents, the last page and the rows Today adds to More.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,63 +54,22 @@ afterEach(() => {
   useEditionStore.getState().reset();
 });
 
-describe('the front page', () => {
-  it('has the date, what is in the edition, the lead with its picture and the next headlines without one', () => {
-    const { container, page } = draw(0);
-    expect(screen.getByRole('heading', { name: 'Thursday 31 December' })).toBeTruthy();
-    expect(container.querySelector('.ed-ph-sub')?.textContent).toMatch(new RegExp(`^${total} stories, about \\d+ (h|min)`));
-    const stories = container.querySelectorAll('[data-slot]');
-    expect(stories).toHaveLength(page.slots.length);
-    expect(stories.length).toBeGreaterThan(1);
-    expect(container.querySelectorAll('img')).toHaveLength(1);
-    expect(stories[0].querySelector('img')).not.toBeNull();
+describe('the pages', () => {
+  it('are the edition\'s templates, not one list after another', () => {
+    const pages = put();
+    expect(pages[0].template).toBe('cover');
+    expect(new Set(pages.map((p) => p.template)).size).toBeGreaterThan(3);
+    const { container } = draw(0);
+    expect(container.querySelector('.ed-cover-lead')).not.toBeNull();
+    expect(container.querySelectorAll('.ed-edition .ed-row').length).toBeGreaterThan(0);
   });
 
-  it('shows the topic\'s object where the lead has no photo', () => {
-    const plain = { ...binding, cards: Object.fromEntries(Object.entries(binding.cards).map(([id, c]) => [id, { ...c, picture: null }])) };
-    const { container } = draw(0, { from: plain });
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('.ed-ps-pic [aria-hidden="true"]')).not.toBeNull();
-  });
-
-  it('offers a new edition that came meanwhile, and the way back from a past one', () => {
-    const bindNow = vi.fn();
-    const backToToday = vi.fn();
-    put(NONE, { dueWhileShown: true, bindNow, backToToday });
-    const due = draw(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Open it' }));
-    expect(bindNow).toHaveBeenCalledOnce();
-    due.unmount();
-    act(() => useEditionStore.setState({ issue: '1' }));
-    draw(0);
-    expect(screen.queryByRole('button', { name: 'Open it' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to today' }));
-    expect(backToToday).toHaveBeenCalledOnce();
-  });
-});
-
-describe('a list page', () => {
-  it('has the section\'s name and count, and opens a story from its headline once', () => {
-    const { container, page, onOpen } = draw(1);
-    const section = binding.sections[0];
-    expect(screen.getByRole('heading', { name: section.title })).toBeTruthy();
-    expect(container.querySelector('.ed-ph-sub')?.textContent).toMatch(new RegExp(`^${section.storyIds.length} stories, `));
-    for (const slot of page.slots) {
-      const row = container.querySelector(`[data-story-id="${slot.storyId}"]`) as HTMLElement;
-      expect(within(row).getAllByRole('button')).toHaveLength(1);
-      fireEvent.click(within(row).getByRole('button'));
-      expect(onOpen).toHaveBeenLastCalledWith(slot.storyId);
-    }
-    expect(onOpen).toHaveBeenCalledTimes(page.slots.length);
-  });
-
-  it('says a read story is read in words', () => {
-    const [first, second] = binding.sections[0].storyIds;
-    const { container } = draw(1, { read: new Set([first]) });
-    const row = (id: string) => container.querySelector(`[data-story-id="${id}"]`);
-    expect(row(first)?.getAttribute('data-read')).toBe('true');
-    expect(row(first)?.querySelector('.ed-ps-meta')?.textContent).toMatch(/ · Read$/);
-    expect(row(second)?.querySelector('.ed-ps-meta')?.textContent).not.toContain('Read');
+  it('take more columns on a wide phone, such as an unfolded one', () => {
+    const wide = gridFor(726, 640, { phone: true });
+    expect(wide.cols).toBe(4);
+    const cover = bindPages(binding, wide, { read: NONE })[0];
+    // The lead and the contents sit side by side.
+    expect(new Set(cover.slots.map((s) => s.col)).size).toBe(2);
   });
 });
 
@@ -125,6 +84,21 @@ describe('the foot row', () => {
     expect(useEditionMenuStore.getState().open).toBe(true);
     act(() => useEditionStore.getState().end());
     expect(screen.getByRole('button', { name: `Page ${pages.length} of ${pages.length}` }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('offers a new edition that came meanwhile, and the way back from a past one', () => {
+    const bindNow = vi.fn();
+    const backToToday = vi.fn();
+    put(NONE, { bindNow, backToToday });
+    render(<EditionFoot state="ready" />);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    act(() => useEditionStore.setState({ dueWhileShown: true }));
+    fireEvent.click(screen.getByRole('button', { name: /^New edition/ }));
+    expect(bindNow).toHaveBeenCalledOnce();
+    act(() => useEditionStore.setState({ issue: '1' }));
+    expect(screen.queryByRole('button', { name: /^New edition/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to today' }));
+    expect(backToToday).toHaveBeenCalledOnce();
   });
 
   it('says that the edition is being bound', () => {

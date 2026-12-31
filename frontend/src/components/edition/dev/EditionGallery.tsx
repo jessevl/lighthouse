@@ -1,6 +1,6 @@
 /**
  * @file EditionGallery.tsx
- * @description Dev-only gallery of Today's pages (route /dev/icons?edition): every template at the four reference grids (7x6, 6x4, 4x6, 2x5) with fixture stories, in Light, Dark and E-ink (`&mode=dark` or `&mode=eink` opens in one), with or without pictures, and with some stories marked read (the "Read" chip). Each frame has the page box's inset (20 px, 12 on the phone) around the grid, as the Today stage does. `?edition=fit` draws every template, and a whole bound edition, at the size of the window instead, which is what the Playwright spec measures. At a phone's size that is the whole edition alone: the phone has no templates (PhonePage).
+ * @description Dev-only gallery of Today's pages (route /dev/icons?edition): every template at the four reference grids (7x6, 6x4, 4x6, 2x5) with fixture stories, in Light, Dark and E-ink (`&mode=dark` or `&mode=eink` opens in one), with or without pictures, and with some stories marked read (the "Read" chip). Each frame has the page box's inset (20 px, 12 on the phone grid) around the grid, as the Today stage does. `?edition=fit` draws every template, and a whole bound edition, at the size of the window instead, which is what the Playwright spec measures.
  * Pictures are data URIs made here, so the gallery needs no network.
  * Used by: routes/dev.icons.tsx.
  */
@@ -174,7 +174,7 @@ export default function EditionGallery() {
         </a>
       </header>
 
-      {(fit && fitGrid.phone ? [] : IDS).map((id) => (
+      {IDS.map((id) => (
         <section key={id} data-template-section={id} style={{ marginBottom: 36 }}>
           <h2 style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 650 }}>{NAMES[id]}</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>

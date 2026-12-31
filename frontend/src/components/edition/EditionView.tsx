@@ -2,7 +2,7 @@
  * @file EditionView.tsx
  * @description Today's stage: the bar, one page of the edition exactly as big as the page box's content box (the page sits 20 px inside), the foot line with the section map, and edge arrows over the page. Nothing scrolls: the content box is measured, the grid comes from it and a resize re-flows from the first story of the current page. Sizes seen while a story is open or the shell's frame is easing (`isFrameMoving`) are held, and the last one is applied when that settles, so the pages re-flow once.
  * While the edition binds, the page box shows the bundle forming (BindingScene, after 400 ms) and the map is one grey line; the bar says what is happening. When it cannot bind offline, the empty state draws yesterday's bundle beside a dashed place for today's.
- * On the phone the header and one row under the page (EditionFoot: Contents and the page number) take the place of the bar and the foot line, the page keeps a 12 px edge, and Contents is a sheet (ContentsSheet).
+ * On the phone the header (with the date) and one row under the page (EditionFoot: Contents and the page number) take the place of the bar and the foot line, the page keeps a 12 px edge, and Contents is a sheet (ContentsSheet). The pages are the same templates on a smaller grid: a wider phone, such as an unfolded one, gets more columns.
  * It binds on mount (and on schedule: when the tab comes back, and at the next bind time), turns pages, jumps sections, hands a chosen story to `onOpen`, and ends on the end page. Pages are drawn by PageView.
  * Under e-ink it registers the paged surface and publishes "n / N", and turns instantly.
  * Used by: routes/_app (the list slot for mediaType 'today').
@@ -14,7 +14,7 @@ import { isFrameMoving, useFrameMoving } from '@/components/shell/frameMotion';
 import { useIsMobile } from '@frameer/shell/useShellMode';
 import { gridFor } from '@/lib/edition/grid';
 import { MORE_TILE_ID } from '@/lib/edition/templates';
-import { editionName } from '@/lib/edition/schedule';
+import { dateLabel, editionName } from '@/lib/edition/schedule';
 import { nextBindTime, useEditionStore } from '@/stores/edition';
 import { useEditionMenuStore } from '@/stores/editionMenu';
 import { useEinkPagesStore } from '@/stores/einkPages';
@@ -168,8 +168,9 @@ export function EditionView({ onOpen, onOpenAll }: EditionViewProps) {
 
   const here = pages[page];
   const ready = status === 'ready' && !!binding && pages.length > 0;
-  // The phone header says "Today" with no large title under it: the page has a title of its own.
-  usePhoneHeader({ title: editionName(binding?.kind), compact: true }, phone);
+  // The phone header says "Today" and the edition's date, with no large title under it: the page gets that room.
+  const date = ready ? dateLabel(binding.date) : '';
+  usePhoneHeader({ title: editionName(binding?.kind), compact: true, actions: date ? <span className="ed-head-date" data-testid="edition-date">{date}</span> : undefined, actionsKey: date }, phone);
 
   // E-ink: "n / N" for the desktop's bar. The phone has the number in the row under the page.
   useEffect(() => {

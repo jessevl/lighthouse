@@ -1,6 +1,6 @@
 /**
  * @file grid.ts
- * @description The grid a page is set on, made from the stage's size: one column per 150 px (2 to 8) and one row per 120 px (100 px on the phone; 3 to 7). The phone's pages are one column and take only the stage's size and a key from it (phone.ts). Pure.
+ * @description The grid a page is set on, made from the stage's size: one column per 150 px (2 to 8) and one row per 120 px (100 px on the phone, whose stage is short and narrow; 3 to 7). Pure.
  * Used by: binder.ts, templates.ts, components/edition.
  */
 import type { Grid } from './types';

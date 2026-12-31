@@ -1,8 +1,8 @@
 /**
  * @file IssuesMenu.tsx
  * @description The Issues list: "New edition now" first (`edition-new`; binds the unread stories into a fresh edition on top of the day's, disabled offline, hint "From your N unread stories"), then "Today · Saturday 14 March", then the earlier issues the server keeps (14), each with "41 stories", fetched when the list opens. Issues are told apart by id (the bind time), so a date can have several: then, and for a manual edition, the label adds the time ("Saturday 14 March · 14:30"). Picking Today goes back to the current edition; picking an issue shows it in the paper's pages (`openIssue`).
- * Desktop: `IssuesButton` is the date in Today's bar (test id `edition-issues`), opening the app's context menu under it; each item is `edition-issue` with `data-date` and `data-issue` (the id). Phone: `IssuesSheet` lists the issues in a PhoneSheet, opened from Contents; "New edition now" is in More there (TodayMore). `BackToToday` is the pill that sits first on the right of the bar while a past issue is shown.
- * Used by: EditionBar, ContentsSheet, TodayMore.
+ * Desktop: `IssuesButton` is the date in Today's bar (test id `edition-issues`), opening the app's context menu under it; each item is `edition-issue` with `data-date` and `data-issue` (the id). Phone: `IssuesSheet` lists the issues in a PhoneSheet, opened from Contents; "New edition now" is in More there (TodayMore). `BackToToday` is the pill that shows while a past issue does: first on the right of the bar, or in the phone's foot row.
+ * Used by: EditionBar, EditionFoot, ContentsSheet, TodayMore.
  */
 /* eslint-disable react-refresh/only-export-components -- the issue-row hooks and hint helper are shared with other Today surfaces and live with the menu they feed (hot reload falls back to a full reload) */
 import { useEffect, useMemo, useState } from 'react';

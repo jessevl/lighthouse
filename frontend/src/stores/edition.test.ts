@@ -222,19 +222,6 @@ describe('the edition store', () => {
     expect(state().pageOf(id)).toBe(page);
   });
 
-  it('on the phone, a story of the first section stays on the page it was opened from: the front page repeats it', async () => {
-    await state().ensureBound();
-    await state().layout(gridOf(2, 6, { phone: true }));
-    const lead = defined(state().binding).sections[0].storyIds[0];
-    expect(state().pageOf(lead)).toBe(0);
-    state().goTo(1);
-    expect(firstStoryOn(state().pages[1])).toBe(lead);
-    expect(state().pageOf(lead)).toBe(1);
-    // A reload, or a new height, comes back to the section's page and not to the front page.
-    await state().layout(gridOf(2, 5, { phone: true }));
-    expect(state().page).toBe(1);
-  });
-
   it('an opened story stays on its page while the edition changes elsewhere, and a change is laid out again', async () => {
     await state().ensureBound();
     await state().layout(gridOf(6, 4));

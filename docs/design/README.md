@@ -87,7 +87,7 @@ The phone layout is used below 768 px.
 - **Tab bar:** Today, Feeds, Listen, Watch and Books. The current tab is coral; a tap on it scrolls to the top.
 - **Segments** replace the pane in Listen and Watch.
 - **Capsules** hold the player above the tab bar and the reader's actions across the top.
-- **Today** is one column on the canvas with a 12 px edge: a page title, then stories between hairlines, no cards. One row under the page holds Contents and the page number. Anything that is not a story goes in Contents or More.
+- **Today** has the same page templates as the desktop, on a smaller grid: two columns, and more on a wide phone such as an unfolded one. The header holds the date, and one row under the page holds Contents and the page number. Anything else that is not part of a page goes in Contents or More.
 - **Sheets** hold view actions, reading settings and story details. Rows swipe.
 
 ## E-ink

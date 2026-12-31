@@ -345,16 +345,16 @@ test.describe('phone', () => {
   test.use(PHONE);
   test.setTimeout(120_000);
 
-  test('the Today tab shows the front page with Contents and the page number under it, and nothing scrolls', async ({ page }) => {
+  test('the Today tab shows the cover with Contents and the page number under it, and nothing scrolls', async ({ page }) => {
     await setupApp(page, { theme: 'light' });
     await page.goto('/');
     const tabs = page.getByTestId('phone-tabs');
     await expect(tabs).toBeVisible({ timeout: 20_000 });
-    // The phone starts on the Today tab, whose front page is titled with the date.
+    // The phone starts on the Today tab; its header has the date.
     await expect(edition(page)).toBeVisible();
     await expect(frame(page)).toBeVisible();
-    await expect(page.getByTestId('edition-page').getByRole('heading', { level: 2 })).toHaveText(/^[A-Z][a-z]+day [0-9]+ [A-Z][a-z]+$/);
-    await expect(page.getByText(/^[0-9]+ stories, about /)).toBeVisible();
+    await expect(frame(page)).toHaveAttribute('data-template', 'cover');
+    await expect(page.getByTestId('phone-header').getByTestId('edition-date')).toHaveText(/^[A-Z][a-z]+day [0-9]+ [A-Z][a-z]+$/);
     // The desktop's bar and foot line are not here.
     for (const id of ['edition-bar', 'edition-strip', 'edition-map', 'edition-chip', 'edition-week-pill']) await expect(page.getByTestId(id)).toHaveCount(0);
     await expect(pagenum(page)).toHaveText(/^1 of [0-9]+$/);
@@ -365,7 +365,8 @@ test.describe('phone', () => {
     const name = await section.locator('.lb').innerText();
     await section.click();
     await expect(sheet).toHaveCount(0);
-    await expect(page.getByTestId('edition-page').getByRole('heading', { level: 2 })).toHaveText(name);
+    await expect(frame(page)).toHaveAttribute('data-template', 'opener');
+    await expect(frame(page)).toContainText(name);
     await expectNoScroll(page);
   });
 
@@ -389,6 +390,23 @@ test.describe('phone', () => {
     await expect(page.getByTestId('reading-week-card')).toHaveCount(0);
     await page.getByRole('button', { name: 'Back to the front page' }).click();
     await expect(pagenum(page)).toHaveText(`1 of ${total}`);
+  });
+
+  test('unfolding the phone lays the pages out in more columns, or brings the desktop shell from 768 px, and folding goes back', async ({ page }) => {
+    await setupApp(page, { theme: 'light' });
+    await page.goto('/');
+    await expect(frame(page)).toHaveAttribute('data-grid', /^2x/, { timeout: 20_000 });
+    await page.setViewportSize({ width: 750, height: 832 });
+    await expect(frame(page)).toHaveAttribute('data-grid', /^4x/);
+    await expect(page.getByTestId('phone-tabs')).toBeVisible();
+    await expectNoScroll(page);
+    await page.setViewportSize({ width: 841, height: 701 });
+    await expect(page.getByTestId('desktop-shell')).toBeVisible();
+    await expect(page.getByTestId('edition-bar')).toBeVisible();
+    await expect(frame(page)).toHaveAttribute('data-grid', /^[45]x/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByTestId('phone-tabs')).toBeVisible();
+    await expect(frame(page)).toHaveAttribute('data-grid', /^2x/);
   });
 
   test('More makes a new edition, and Contents opens the past editions', async ({ page }) => {
