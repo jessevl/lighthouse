@@ -1,7 +1,8 @@
 /**
  * @file EditionView.tsx
- * @description Today's stage: the bar, one page of the edition exactly as big as the page box's content box (the page sits 20 px inside, 12 px on the phone), the foot line with the section map, and edge arrows over the page. Nothing scrolls: the content box is measured, the grid comes from it and a resize re-flows from the first story of the current page. Sizes seen while a story is open or the shell's frame is easing (`isFrameMoving`) are held, and the last one is applied when that settles, so the pages re-flow once.
+ * @description Today's stage: the bar, one page of the edition exactly as big as the page box's content box (the page sits 20 px inside), the foot line with the section map, and edge arrows over the page. Nothing scrolls: the content box is measured, the grid comes from it and a resize re-flows from the first story of the current page. Sizes seen while a story is open or the shell's frame is easing (`isFrameMoving`) are held, and the last one is applied when that settles, so the pages re-flow once.
  * While the edition binds, the page box shows the bundle forming (BindingScene, after 400 ms) and the map is one grey line; the bar says what is happening. When it cannot bind offline, the empty state draws yesterday's bundle beside a dashed place for today's.
+ * On the phone the header and one row under the page (EditionFoot: Contents and the page number) take the place of the bar and the foot line, the page keeps a 12 px edge, and Contents is a sheet (ContentsSheet).
  * It binds on mount (and on schedule: when the tab comes back, and at the next bind time), turns pages, jumps sections, hands a chosen story to `onOpen`, and ends on the end page. Pages are drawn by PageView.
  * Under e-ink it registers the paged surface and publishes "n / N", and turns instantly.
  * Used by: routes/_app (the list slot for mediaType 'today').
@@ -22,13 +23,16 @@ import { useSettingsStore } from '@/stores/settings';
 import { BindingScene } from './BindingScene';
 import { usePhoneHeader } from '@/components/shell/mobile/usePhoneHeader';
 import { EditionBar } from './EditionBar';
-import { EditionSectionPill } from './EditionSectionPill';
+import { ContentsSheet } from './ContentsSheet';
+import { EditionFoot } from './EditionFoot';
 import { EditionStrip } from './EditionStrip';
 import { EndPage } from './EndPage';
 import { PageView } from './PageView';
+import { PhoneEndPage } from './PhoneEndPage';
 import { pageGap, useEditionDrag } from './useEditionDrag';
 import { useEditionKeys } from './useEditionKeys';
 import './edition.css';
+import './phonePages.css';
 
 /** A resize is re-flowed this long after the last change. */
 const RESIZE_DEBOUNCE_MS = 150;
@@ -164,15 +168,15 @@ export function EditionView({ onOpen, onOpenAll }: EditionViewProps) {
 
   const here = pages[page];
   const ready = status === 'ready' && !!binding && pages.length > 0;
-  // The phone header says "Today" with no large title under it, and carries the section pill: the page gets the rows a title and a control row took.
-  usePhoneHeader({ title: editionName(binding?.kind), compact: true, actions: ready ? <EditionSectionPill phone /> : undefined, actionsKey: ready ? 'sections' : '' }, phone);
+  // The phone header says "Today" with no large title under it: the page has a title of its own.
+  usePhoneHeader({ title: editionName(binding?.kind), compact: true }, phone);
 
-  // E-ink: "n / N" for the bars.
+  // E-ink: "n / N" for the desktop's bar. The phone has the number in the row under the page.
   useEffect(() => {
-    if (!eink || !ready) return;
+    if (!eink || !ready || phone) return;
     useEinkPagesStore.getState().publish(page + 1, pages.length);
     return () => useEinkPagesStore.getState().clear();
-  }, [eink, ready, page, pages.length]);
+  }, [eink, ready, phone, page, pages.length]);
 
   const onOpenStory = useCallback((id: string) => onOpen(id), [onOpen]);
   const onJumpSection = useCallback((id: string) => {
@@ -217,8 +221,8 @@ export function EditionView({ onOpen, onOpenAll }: EditionViewProps) {
     <div className="ed-root" data-testid="edition" data-phone={phone ? 'true' : undefined} data-keys={showNumbers ? 'true' : undefined} data-page={page} data-pages={pages.length}>
       {/* The compact phone header draws no large title, so the screen's heading is here for assistive tech. */}
       {phone ? <h1 className="sr-only">{editionName(binding?.kind)}</h1> : null}
-      <EditionBar phone={phone} state={barState} />
-      {/* The page box is always there: its content box (inside the 20 px inset) is what the grid is made from. */}
+      {phone ? null : <EditionBar state={barState} />}
+      {/* The page box is always there: its content box (inside its padding) is what the grid is made from. */}
       <div ref={boxRef} className="ed-pagebox" data-testid="edition-pagebox" onClick={onBoxClick}>
         {offlineEmpty ? (
           <div className="ed-empty" data-testid="edition-offline">
@@ -252,7 +256,7 @@ export function EditionView({ onOpen, onOpenAll }: EditionViewProps) {
               return (
                 <div key={p.index} className="ed-page" data-testid="edition-page-frame" data-turn={turn === 0 ? undefined : turn > 0 ? 'next' : 'back'} data-kind={p.kind}>
                   {p.kind === 'end' ? (
-                    <EndPage onOpenAll={onOpenAll} />
+                    phone ? <PhoneEndPage /> : <EndPage onOpenAll={onOpenAll} />
                   ) : (
                     <PageView page={p} cards={binding.cards} grid={grid} sections={sections} readIds={readIds} showNumbers={showNumbers} onOpen={onOpenStory} onJumpSection={onJumpSection} />
                   )}
@@ -275,7 +279,8 @@ export function EditionView({ onOpen, onOpenAll }: EditionViewProps) {
           </button>
         ) : null}
       </div>
-      {ready ? <EditionStrip phone={phone} /> : barState === 'binding' ? <EditionStrip phone={phone} loading /> : null}
+      {phone ? <EditionFoot state={barState} /> : ready ? <EditionStrip /> : barState === 'binding' ? <EditionStrip loading /> : null}
+      {phone ? <ContentsSheet onOpen={onOpenStory} /> : null}
     </div>
   );
 }

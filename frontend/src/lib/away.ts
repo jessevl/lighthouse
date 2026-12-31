@@ -4,7 +4,7 @@
  * an AI digest of what they missed (Compass, on demand). The time is read once per app start (the visit before this
  * one) and the store then says "seen now"; the offer is gone once its digest was opened, or for good on this device
  * for that absence. Stored per device in KEYS.aiDigest.
- * Used by: components/edition/TodayPills.
+ * Used by: hooks/useAway, components/edition/AwayCard, TodayMore.
  */
 import { KEYS } from './storage-keys';
 

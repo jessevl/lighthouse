@@ -1,6 +1,6 @@
 /**
  * @file ViewSheet.tsx
- * @description What the header's ⋮ (More) opens on the phone: a sheet of view actions, Mark all read, the Layout (List, Cards) and Open stories (Scroll, Pages) of this view, Settings, Go offline / Back online, and the other installed suite apps (Frameer's SuiteAppsList, only when Yard lists another). Mark all read shows on article lists only (lib/mark-view-read: the feed, the folder, else the loaded stories, each with its Undo), not on Today.
+ * @description What the header's ⋮ (More) opens on the phone: a sheet of view actions, Mark all read, the Layout (List, Cards) and Open stories (Scroll, Pages) of this view, Settings, Go offline / Back online, and the other installed suite apps (Frameer's SuiteAppsList, only when Yard lists another). Mark all read shows on article lists only (lib/mark-view-read: the feed, the folder, else the loaded stories, each with its Undo), not on Today. Today adds its own rows first (edition/TodayMore); a card one of them opens takes the sheet's place, as Account does.
  * Used by: PhoneShell.
  */
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import { useResolvedView, useViewScope } from '@/lib/view-scope';
 import { PhoneSheet, SheetRow } from './PhoneSheet';
 import { AccountSheet } from '../AccountMenu';
 import { useEntriesStore } from '@/stores/entries';
+import { TodayMoreRows, TodayMoreSheet, type TodayCard } from '@/components/edition/TodayMore';
 import { canToggleUnread, markAround, toggleUnreadOnly } from '@/lib/triage';
 
 interface ViewSheetProps {
@@ -56,13 +57,14 @@ export function ViewSheet({ open, onClose, listing, onMarkAllRead, onFollowSite,
   const unreadOnly = useEntriesStore((st) => st.status === 'unread');
   const hasOpen = useEntriesStore((st) => st.selectedEntry !== null);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [todayCard, setTodayCard] = useState<TodayCard | null>(null);
   const done = (action: () => void) => () => {
     onClose();
     action();
   };
   return (
     <>
-    <PhoneSheet open={open && !accountOpen} onClose={onClose} label="View actions">
+    <PhoneSheet open={open && !accountOpen && todayCard === null} onClose={onClose} label="View actions">
       <div className="lh-sheet-head">
         <h2>More</h2>
       </div>
@@ -100,6 +102,7 @@ export function ViewSheet({ open, onClose, listing, onMarkAllRead, onFollowSite,
         </>
       ) : null}
       <div className="lh-lis">
+        {listing && mediaType === 'today' ? <TodayMoreRows onDone={onClose} onShow={setTodayCard} /> : null}
         {listing && canToggleUnread(mediaType) ? <SheetRow icon={<LineIcon name="unread" size={18} aria-hidden="true" />} label={unreadOnly ? 'Show every story' : 'Show unread only'} onClick={done(toggleUnreadOnly)} /> : null}
         {listing && hasOpen ? <SheetRow icon={<LineIcon name="markallread" size={18} aria-hidden="true" />} label="Mark above read" onClick={done(() => markAround('above'))} /> : null}
         {listing && hasOpen ? <SheetRow icon={<LineIcon name="markallread" size={18} aria-hidden="true" />} label="Mark below read" onClick={done(() => markAround('below'))} /> : null}
@@ -115,6 +118,13 @@ export function ViewSheet({ open, onClose, listing, onMarkAllRead, onFollowSite,
       open={open && accountOpen}
       onClose={() => {
         setAccountOpen(false);
+        onClose();
+      }}
+    />
+    <TodayMoreSheet
+      card={open ? todayCard : null}
+      onClose={() => {
+        setTodayCard(null);
         onClose();
       }}
     />

@@ -345,22 +345,63 @@ test.describe('phone', () => {
   test.use(PHONE);
   test.setTimeout(120_000);
 
-  test('the Today tab shows the edition with the thin map, the section menu and no foot line, and nothing scrolls', async ({ page }) => {
+  test('the Today tab shows the front page with Contents and the page number under it, and nothing scrolls', async ({ page }) => {
     await setupApp(page, { theme: 'light' });
     await page.goto('/');
     const tabs = page.getByTestId('phone-tabs');
     await expect(tabs).toBeVisible({ timeout: 20_000 });
-    // The phone starts on the Today tab; its header reads when the edition was bound and how many stories are left.
+    // The phone starts on the Today tab, whose front page is titled with the date.
     await expect(edition(page)).toBeVisible();
-    await expect(page.getByText(/[A-Z][a-z]+ [0-9]+ [A-Z][a-z]+ · [0-9]+ left/).first()).toBeAttached();
     await expect(frame(page)).toBeVisible();
-    await expect(page.getByTestId('edition-map')).toBeVisible();
-    await expect(page.getByTestId('edition-strip')).toHaveCount(0);
-    await expect(page.getByTestId('edition-chip')).toHaveCount(0);
+    await expect(page.getByTestId('edition-page').getByRole('heading', { level: 2 })).toHaveText(/^[A-Z][a-z]+day [0-9]+ [A-Z][a-z]+$/);
+    await expect(page.getByText(/^[0-9]+ stories, about /)).toBeVisible();
+    // The desktop's bar and foot line are not here.
+    for (const id of ['edition-bar', 'edition-strip', 'edition-map', 'edition-chip', 'edition-week-pill']) await expect(page.getByTestId(id)).toHaveCount(0);
+    await expect(pagenum(page)).toHaveText(/^1 of [0-9]+$/);
     await page.getByTestId('edition-section-menu').click();
-    await expect(page.getByTestId('edition-section-sheet')).toBeVisible();
-    await page.getByTestId('edition-section-sheet').getByRole('button').nth(1).click();
-    await expect(page.getByTestId('edition-section-sheet')).toHaveCount(0);
+    const sheet = page.getByTestId('edition-section-sheet');
+    await expect(sheet).toBeVisible();
+    const section = sheet.getByRole('button').nth(1);
+    const name = await section.locator('.lb').innerText();
+    await section.click();
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByTestId('edition-page').getByRole('heading', { level: 2 })).toHaveText(name);
     await expectNoScroll(page);
+  });
+
+  test('the next page button walks to the last page, and nothing scrolls or is cut on the way', async ({ page }) => {
+    await setupApp(page, { theme: 'light' });
+    await page.goto('/');
+    await expect(frame(page)).toBeVisible({ timeout: 20_000 });
+    const total = Number((await pagenum(page).innerText()).split(' of ')[1]);
+    for (let i = 1; i < total; i++) {
+      await expectNoScroll(page);
+      // Every story ends above the foot row.
+      const foot = must(await page.getByTestId('edition-foot').boundingBox());
+      for (const story of await page.getByTestId('edition-page').locator('[data-slot]').all()) {
+        const box = must(await story.boundingBox());
+        expect(box.y + box.height).toBeLessThanOrEqual(foot.y + 1);
+      }
+      await page.getByRole('button', { name: /Next page$/ }).click();
+      await expect(pagenum(page)).toHaveText(`${i + 1} of ${total}`);
+    }
+    await expect(page.getByTestId('edition-end')).toBeVisible();
+    await expect(page.getByTestId('reading-week-card')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back to the front page' }).click();
+    await expect(pagenum(page)).toHaveText(`1 of ${total}`);
+  });
+
+  test('More makes a new edition, and Contents opens the past editions', async ({ page }) => {
+    await setupApp(page, { theme: 'light' });
+    await page.goto('/');
+    await expect(frame(page)).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'View actions' }).getByRole('button', { name: /^New edition now/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'View actions' })).toHaveCount(0);
+    await page.getByTestId('edition-section-menu').click();
+    await page.getByRole('button', { name: 'Past editions' }).click();
+    await expect(page.getByTestId('edition-issues-sheet').getByTestId('edition-issue').first()).toBeVisible();
+    await expect(page.getByTestId('edition-section-sheet')).toHaveCount(0);
   });
 });

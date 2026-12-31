@@ -58,10 +58,10 @@ test.describe('Today', () => {
     test(`Today with the tab bar, ${theme}`, async ({ page }) => {
       await open(page, theme);
       await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
-      // No large title on Today: the header holds the section pill, and one slim row reads the date and how many stories are left.
+      // No large title on Today: the page is titled with its date, and Contents sits under it.
       await expect(page.getByTestId('large-title')).toHaveCount(0);
-      await expect(page.getByTestId('phone-header').getByTestId('edition-section-menu')).toBeVisible();
-      await expect(page.getByTestId('edition-issues')).toContainText(/[A-Z][a-z]+day [0-9]+ [A-Z][a-z]+ · [0-9]+ left/);
+      await expect(page.getByTestId('edition-page').getByRole('heading', { level: 2 })).toHaveText(/^[A-Z][a-z]+day [0-9]+ [A-Z][a-z]+$/);
+      await expect(page.getByTestId('edition-foot').getByRole('button', { name: 'Contents' })).toBeVisible();
     });
   }
 

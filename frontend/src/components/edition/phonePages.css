@@ -1,0 +1,319 @@
+/*
+ * @file phonePages.css
+ * @description Today on the phone: the page (PhonePage), the row under it with Contents and the page number (EditionFoot), the Contents sheet (ContentsSheet) and the last page (PhoneEndPage). One column on the canvas with one 12 px edge, hairlines between stories, no cards.
+ * The heights here are the ones lib/edition/phone counts with: change both together.
+ * E-ink: hairlines and text are black (the tokens), pictures grey, buttons outlined.
+ */
+/* The frame a page turns in, and the page in it: the canvas shows through, so text on the 12 px edge meets no box. */
+.ed-root[data-phone='true'] .ed-page,
+.ed-page.ed-phone {
+  background: transparent;
+}
+.ed-page.ed-phone {
+  display: flex;
+  flex-direction: column;
+}
+
+.ed-ph {
+  flex: none;
+  margin-bottom: 16px;
+}
+.ed-ph h2 {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.ed-ph-sub {
+  margin: 2px 0 0;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+/* A link in the line: its target reaches past the line, up into the title and down into the gap. */
+.ed-ph-sub button {
+  all: unset;
+  position: relative;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--coral-ink);
+}
+.ed-ph-sub button::after {
+  content: '';
+  position: absolute;
+  inset: -12px -12px;
+}
+
+/* ---------- a story: the lead, a front page headline, a list row ---------- */
+.ed-ps {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line-2);
+}
+.ed-ps-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.ed-ps .ed-hl {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.ed-ps-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.ed-ps-thumb {
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-thumb);
+  object-fit: cover;
+  object-position: center 30%;
+  background: var(--paper-3);
+}
+.ed-ps[data-role='side'] {
+  padding: 13px 0;
+}
+.ed-ps[data-role='side'] .ed-ps-text {
+  gap: 4px;
+}
+.ed-ps[data-role='lead'] {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 0 16px;
+  border-top: 0;
+}
+.ed-ps[data-role='lead'] .ed-ps-text {
+  flex: none;
+  gap: 7px;
+}
+.ed-ps[data-role='lead'] .ed-hl {
+  font-size: 25px;
+  line-height: 29px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.ed-ps[data-role='lead'] .ed-hl[data-size='21'] {
+  font-size: 21px;
+  line-height: 25px;
+}
+.ed-ps-pic {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-list);
+  background: var(--paper-3);
+}
+.ed-ps[data-read] .ed-hl {
+  color: var(--ink-2);
+}
+
+/* ---------- the foot row ---------- */
+.ed-foot-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  box-sizing: border-box;
+  /* The buttons' text sits on the page's 12 px edge; their targets reach past it. */
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.ed-foot-row > :is(button, span) {
+  padding: 0 8px;
+}
+.ed-foot-row > button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ed-foot-row > button:disabled {
+  cursor: default;
+}
+.ed-foot-row .ed-pagenum {
+  padding: 0;
+  font-size: inherit;
+}
+.ed-foot-row > .ed-pill {
+  color: var(--coral-ink);
+}
+
+/* ---------- Contents ---------- */
+.ed-ct-title {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ed-ct {
+  display: flex;
+  flex-direction: column;
+}
+.ed-ct button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 4px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.ed-ct button:first-child {
+  border-top: 0;
+}
+.ed-ct .lb {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ed-ct .vl {
+  flex: none;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.ed-ct svg {
+  color: var(--ink-2);
+}
+.ed-ct button[aria-current],
+.ed-ct .ed-ct-back {
+  color: var(--coral-ink);
+}
+
+/* ---------- the last page ---------- */
+.ed-pe {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  color: var(--ink);
+}
+.ed-pe-coast {
+  position: relative;
+  flex: 0 1 312px;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-list);
+}
+.ed-pe h2 {
+  flex: none;
+  margin: 20px 0 0;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.ed-pe p {
+  flex: none;
+  margin: 6px 0 20px;
+  font: 400 17px/26px Literata, Georgia, serif;
+  color: var(--ink-2);
+}
+.ed-pe button {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ed-pe .ed-pe-mark {
+  height: 50px;
+  background: var(--coral-strong);
+  color: white;
+}
+.ed-pe .ed-pe-back {
+  height: 46px;
+  color: var(--coral-ink);
+}
+
+:is(.ed-ph-sub, .ed-foot-row, .ed-ct, .ed-pe) button:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: -2px;
+}
+
+/* The cards of While you were away and What's new, in a sheet: the sheet is their frame. */
+.lh-sheet-body .tp-news-card {
+  padding: 0 4px 6px;
+  border: 0;
+}
+.lh-sheet-body .tp-news-card h2 {
+  margin-bottom: 14px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lh-sheet-body .tp-news-card li {
+  font-size: 15px;
+}
+.lh-sheet-body .tp-away-card {
+  max-width: none;
+  padding: 0;
+}
+
+/* ---------- e-ink ---------- */
+html.theme-eink .ed-ps-pic,
+html.theme-eink .ed-ps-thumb {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+html.theme-eink :is(.ed-ph-sub button, .ed-pe-back) {
+  text-decoration: underline;
+}
+html.theme-eink .ed-pe .ed-pe-mark {
+  background: var(--ink);
+  color: var(--paper);
+}
+html.theme-eink .ed-ct button[aria-current] .lb {
+  font-weight: 700;
+}

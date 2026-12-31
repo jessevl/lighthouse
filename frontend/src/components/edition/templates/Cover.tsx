@@ -1,6 +1,6 @@
 /**
  * @file Cover.tsx
- * @description Page one: the lead story on the left as a tile (picture with its headline over a scrim), and "In today's edition" ("In this edition" on a past issue) on the right as rows: a dot, the section's name, the count of its stories, and 1 to 3 of its first headlines (read ones dimmed; every section with pages is listed, read stories included), one Literata line each (never the lead again; how many fit is `lib/edition/coverRows`). On the phone the rows sit under the lead.
+ * @description Page one: the lead story on the left as a tile (picture with its headline over a scrim), and "In today's edition" ("In this edition" on a past issue) on the right as rows: a dot, the section's name, the count of its stories, and 1 to 3 of its first headlines (read ones dimmed; every section with pages is listed, read stories included), one Literata line each (never the lead again; how many fit is `lib/edition/coverRows`). On a narrow grid the rows sit under the lead.
  * The binder places the rows as one slot (a block with no story); the rows share its height. When the sections do not all fit, the last row reads "N more sections" and opens the section menu (it jumps to `MORE_TILE_ID`). A row jumps to its section.
  * Under the rows sits "From your shelf": at most 3 tiles: the book you are reading (its real cover, "Reading · author · 42 %", then the title), On air, On screen (the show's artwork or the video's thumbnail, else the feed's pattern tile). It is dropped when the block is too short to keep its rows.
  * Above the rows, when Compass wrote it, the editor's note (components/edition/EditionAi): one or two short paragraphs about what is newsworthy today, each sentence followed by pills for the stories it cites. It comes before the shelf for room; when the whole note would leave the rows less than half their least (and never less than one bare row and "N more sections") it keeps its lead paragraph, then that paragraph's first whole sentences, with "Read on" after them, and when not even one fits it is left out (`lib/edition/note`). "Read on" opens the whole note in the block (it scrolls there; the rows and the shelf wait under "Show less"), so a note is never cut mid-thought.
@@ -133,8 +133,7 @@ export function Cover({ page, cards, grid, sections, readIds, onOpen, onJumpSect
       }
     }
     const chosen = coverRows(live, room);
-    // Two-line headlines are for the desktop cover; the phone's rows stay one line.
-    shown = grid.phone ? chosen.rows.map((r) => ({ ...r, wrap: false })) : chosen.rows;
+    shown = chosen.rows;
     more = chosen.more;
   }
   return (

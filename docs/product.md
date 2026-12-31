@@ -18,11 +18,12 @@ Today is a daily edition of your unread stories, made once and laid out in pages
 
 - The server makes the edition at 06:00 in your time zone, and it is the same on every device. An optional evening edition comes at 17:00, and an optional weekend edition on Saturday collects the week's long reads.
 - It opens with a cover and Top stories, then one section per folder, Long reads and a Briefing. It holds at most 60 stories.
-- New stories never change an edition. "N new since 06:00 · Add them" appends them as a last section. "New edition now" in the date menu makes a fresh one from what is unread. The last 14 earlier issues stay readable.
+- New stories never change an edition. "N new since 06:00 · Add them" appends them as a last section. "New edition now", in the date menu or in More on the phone, makes a fresh one from what is unread. The last 14 earlier issues stay readable.
 - Turning a page does not mark anything read; opening a story does. The end page offers "Mark the other N read" or "Leave them".
 - A story's menu says why it is there and offers Read later, Lead with this, Hold for tomorrow and Fewer like this. Top stories are ranked by how recent they are, how often you finish a feed, and your "Fewer like this" choices.
-- With Compass on a graphics card, the cover opens with a short **editor's note, by AI**: what matters today and why, each sentence with the stories it is about. Everyone can hide it.
-- The cover shows the book, episode and video you are in the middle of. A page can quote one of your own highlights.
+- With Compass on a graphics card, the edition has a short **editor's note, by AI**: what matters today and why, each sentence with the stories it is about. It opens the cover; on the phone it is in Contents. Everyone can hide it.
+- On a wide window the cover shows the book, episode and video you are in the middle of, and a page can quote one of your own highlights.
+- On the phone every page is one column: the front page has the date, the lead story and the next headlines, and the pages after it list one section each. Under the page are Contents (the sections and the past editions) and the page number. More holds the new stories, "New edition now", "While you were away" and "What's new".
 - A feed or folder can be left out of Today.
 
 ## Feeds

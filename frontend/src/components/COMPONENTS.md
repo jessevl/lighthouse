@@ -37,6 +37,8 @@ Always mounted: PlayerHost, ListenEngine (speech audio), VideoHost (the YouTube 
 
 - `EditionView` the stage; `EditionBar` its bar, with `EditionSectionPill`, `SectionMenu`, `NewPill`, `TodayPills` and `IssuesMenu`; `EditionStrip` the foot line with the section map.
 - `PageView` draws a bound page from `templates/*`; `PageObjects` shares the clay objects out over a page; `OpenerArt`, `BindingScene` pictures.
+- On the phone: `PhonePage` the front page and the section lists, `EditionFoot` the row under them, `ContentsSheet` the sections and past editions, `PhoneEndPage` the last page, `TodayMore` the rows Today adds to `ViewSheet`, `WhatsNewCard` the release notes.
+- `useTally` what was read of the edition, for both last pages.
 - `TileMenu` a story's menu; `useShelf` the cover's shelf; `EndPage` the last page; `useEditionKeys` the keys.
 - `EditionAi` the editor's note, drawn only when the server sends one; `AwayCard` the "While you were away" digest.
 - `dev/EditionGallery` the template gallery at `/dev/icons?edition`.

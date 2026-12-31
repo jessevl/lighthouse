@@ -157,21 +157,6 @@
     display: none;
   }
 }
-/* The phone: after the date line in Today's one slim row; it gives way first when the row is short of room. */
-.ed-root[data-phone='true'] .tp-row {
-  flex: 0 1 auto;
-  margin-left: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.ed-root[data-phone='true'] .tp-pill {
-  height: 28px;
-}
-.ed-root[data-phone='true'] .tp-news-count,
-.ed-root[data-phone='true'] .tp-ver {
-  display: none;
-}
-
 html.theme-eink .tp-pill {
   border: 1.5px solid #000;
   color: #000;

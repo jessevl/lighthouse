@@ -1,6 +1,6 @@
 /**
  * @file TodayPills.tsx
- * @description Two pills after the date in Today's bar. "This week · 2 h 58 m" shows seven small bars (today's in coral; none while nothing was read this week, so no dotted line stands in for them) and opens the reading week in a popover. "What's new in 0.2 · 3 changes · Open" wears a clay parcel and shows only while this build's notes have not been opened on this device; Open lists the notes, and the pill is gone once the popover closes. Narrow stages drop This week first, then What's new (container queries in todayPills.css). On the phone the two sit in a row under the large title.
+ * @description Two pills after the date in Today's bar. "This week · 2 h 58 m" shows seven small bars (today's in coral; none while nothing was read this week, so no dotted line stands in for them) and opens the reading week in a popover. "What's new in 0.2 · 3 changes · Open" wears a clay parcel and shows only while this build's notes have not been opened on this device; Open lists the notes, and the pill is gone once the popover closes. Narrow stages drop This week first, then What's new (container queries in todayPills.css). The phone has these in its More sheet (TodayMore), without the week.
  *
  * First, after three days or more away, "While you were away" (AwayCard): its card streams an AI digest of what came in.
  * Used by: EditionBar.
@@ -13,6 +13,7 @@ import { formatActive, useReadingWeek } from '@/lib/reading-week';
 import { bundledWhatsNew } from '@/lib/whatsNew';
 import { useAway } from '@/hooks/useAway';
 import { AwayCard, AwayPillLabel } from './AwayCard';
+import { WhatsNewCard } from './WhatsNewCard';
 import './todayPills.css';
 
 /** A card under its pill: closes on Escape and on a press outside, and gives focus back to the pill. */
@@ -103,17 +104,7 @@ function NewsPill() {
       </button>
       {open ? (
         <Popover anchor={button} label={`What's new in ${release.version}`} onClose={close}>
-          <section className="tp-news-card" data-testid="whats-new-card">
-            <h2>What&apos;s new in {release.version}</h2>
-            <ul>
-              {release.notes.map((note, i) => (
-                <li key={i}>
-                  <span className="tp-kind">{note.kind}</span>
-                  {note.text}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <WhatsNewCard release={release} />
         </Popover>
       ) : null}
     </>

@@ -6,7 +6,7 @@
  * stories it cites as pills (the feed's name; a tap opens the story). Shown only when the person sees AI digests and
  * Compass offers them now; once the card was opened, the offer is gone. A failed digest says nothing: the card closes
  * to its plain words.
- * Used by: components/edition/TodayPills.
+ * Used by: components/edition/TodayPills, TodayMore.
  */
 import { useEffect, useRef, useState } from 'react';
 import { AiBlock, AiCite, AiSpark, AiStreamingText } from '@frameer/components/ui/ai';

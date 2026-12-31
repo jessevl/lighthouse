@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitSlot, maxLinesOf, maxPxOf, ROLE_FIT, wrapLines } from './fit';
+import { fitSlot, ROLE_FIT, wrapLines } from './fit';
 import type { SlotRole } from './types';
 
 const ROLES = Object.keys(ROLE_FIT) as SlotRole[];
@@ -73,23 +73,5 @@ describe('fitSlot', () => {
       expect(r.titleLines * r.titlePx * 1.05).toBeLessThanOrEqual(heightPx + 1e-6);
       expect(r.dekLines).toBeLessThanOrEqual(ROLE_FIT[role].maxDekLines);
     }
-  });
-});
-
-describe('the phone caps', () => {
-  it('keeps headlines small on the phone and lets a half-width card take a fifth line', () => {
-    expect(maxPxOf('lead', true)).toBe(24);
-    expect(maxPxOf('lead', false)).toBe(ROLE_FIT.lead.max);
-    expect(maxPxOf('item', true)).toBe(14.5);
-    expect(maxLinesOf('tile', true)).toBe(5);
-    expect(maxLinesOf('tile', false)).toBe(ROLE_FIT.tile.maxLines);
-  });
-  it('fits a title in up to maxLines lines', () => {
-    const title = 'myQ revises terms of service after seeking irrevocable rights to users footage';
-    const input = { widthPx: 150, heightPx: 400, title, role: 'tile' as const, maxPx: 14 };
-    expect(fitSlot(input).ok).toBe(false);
-    const five = fitSlot({ ...input, maxLines: 5 });
-    expect(five.ok).toBe(true);
-    expect(five.titleLines).toBe(5);
   });
 });

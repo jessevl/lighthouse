@@ -2,7 +2,7 @@
  * @file useEditorNote.ts
  * @description The cover's editor's note as the edition bound it, when the person sees Today's AI text; else null (the
  * cover is as it always was).
- * Used by: components/edition/templates/Cover.
+ * Used by: components/edition/templates/Cover, ContentsSheet.
  */
 import type { EditionAiLine } from '@/lib/edition/types';
 import { useAiShow } from '@/stores/ai';

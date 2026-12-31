@@ -1,6 +1,6 @@
 /*
  * @file edition.css
- * @description The frame of Today's edition: the bar in the shared `lh-dock` skin with its section pill, "N new" pill and page pill, the page box with its 20 px inset (12 px on the phone) and the turn motion, the edge arrows, the section map in the foot line (a thin segmented line on the phone), the binding placeholder and the end page. The pages themselves are drawn by components/edition/PageView (pages.css).
+ * @description The frame of Today's edition: the bar in the shared `lh-dock` skin with its section pill, "N new" pill and page pill, the page box with its 20 px inset (12 px on the phone) and the turn motion, the edge arrows, the section map in the foot line, the binding placeholder and the end page. The pages themselves are drawn by components/edition/PageView (pages.css); the phone's own parts are in phonePages.css.
  * Colors come from the theme tokens and the folder hues; nothing here is a hex except the e-ink greys. A narrow stage (container `ed`) drops the bar's meta first, then the page pill's arrows, and the map keeps only the current label.
  * E-ink: turns are instant, hairlines and pills are black, the map is black (here), #888 (past) and #BBB (ahead) with every label shown, no edge arrows.
  * Used by: EditionView and its parts.
@@ -8,7 +8,6 @@
 
 .ed-root {
   --ed-inset: 20px;
-  --ed-tile-gap: 14px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -24,8 +23,8 @@
 }
 /* The phone header sits above (no large title on Today), and the tab bar floats over the bottom. */
 .ed-root[data-phone='true'] {
-  --ed-inset: 12px;
-  --ed-tile-gap: 10px;
+  /* The foot row under the page has its own height, so the page needs no edge there. */
+  --ed-inset: 14px 12px 0;
   padding-top: var(--app-header-offset, 0px);
   padding-bottom: var(--phone-bottom-chrome, 0px);
   background: var(--canvas);
@@ -103,29 +102,6 @@
 .ed-back {
   font-weight: 500;
 }
-/* The phone: one slim row under the header (which has the title and the section pill): the date line and This week on the left, "3 / 18" on the right. */
-.ed-root[data-phone='true'] .ed-bar {
-  flex-wrap: nowrap;
-  min-height: 36px;
-  padding: 0 16px;
-  gap: 8px;
-}
-.ed-root[data-phone='true'] .ed-issues {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-.ed-root[data-phone='true'] .ed-issues > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ed-root[data-phone='true'] .ed-pg {
-  flex: none;
-}
-.ed-root[data-phone='true'] .ed-pill {
-  flex: none;
-}
-
 /* The pills share one style: 34 px, hairline, paper. */
 .ed-pl,
 .ed-pg,
@@ -245,20 +221,6 @@
   padding: 0 6px;
   white-space: nowrap;
 }
-/* On the phone it is just "3 / 18", no pill and no arrows. */
-.ed-root[data-phone='true'] .ed-pg {
-  height: auto;
-  border: 0;
-  background: none;
-  padding: 0;
-}
-.ed-root[data-phone='true'] .ed-pagenum {
-  font-size: 13px;
-  padding: 0;
-}
-.ed-root[data-phone='true'] .ed-pl {
-  height: 36px;
-}
 
 /* A narrow stage: the meta goes first, then the page pill's arrows. */
 @container ed (max-width: 999px) {
@@ -358,7 +320,7 @@
   opacity: 1;
 }
 
-/* ---------- the foot map and its phone line ---------- */
+/* ---------- the foot map ---------- */
 .ed-map {
   flex: 1;
   min-width: 0;
@@ -407,26 +369,6 @@
     visibility: hidden;
   }
 }
-/* Phone: a thin segmented line at the page's foot, above the tab bar, no labels. */
-.ed-map[data-phone='true'] {
-  flex: none;
-  gap: 3px;
-  padding: 8px 16px 10px;
-  box-sizing: border-box;
-}
-.ed-map[data-phone='true'] .ed-mp {
-  height: 3px;
-  padding: 0;
-  border-radius: 2px;
-  background: var(--line-2);
-}
-.ed-map[data-phone='true'] .ed-mp[data-state='past'] {
-  background: var(--ink-3);
-}
-.ed-map[data-phone='true'] .ed-mp[data-state='current'] {
-  background: var(--ink);
-}
-
 /* ---------- binding: the cover's shape in quiet blocks, the map one grey line ---------- */
 .ed-binding {
   position: absolute;
@@ -458,9 +400,6 @@
   height: 4px;
   border-radius: 2px;
   background: var(--line-2);
-}
-.ed-map[data-phone='true'] .ed-map-skel {
-  height: 3px;
 }
 
 /* ---------- the end page (Moves "The last page") ---------- */
@@ -699,23 +638,17 @@ html.theme-eink .ed-btn[data-primary='true'] {
 html.theme-eink .ed-bar {
   border-bottom: 1.5px solid #000;
 }
-html.theme-eink .ed-root[data-phone='true'] .ed-bar {
-  border-bottom: 0;
-}
 html.theme-eink .ed-pg-btn {
   color: #000;
 }
 /* The map: black is where you are, grey the rest, and every label shows. */
-html.theme-eink .ed-mp .bt,
-html.theme-eink .ed-map[data-phone='true'] .ed-mp {
+html.theme-eink .ed-mp .bt {
   background: #bbb;
 }
-html.theme-eink .ed-mp[data-state='past'] .bt,
-html.theme-eink .ed-map[data-phone='true'] .ed-mp[data-state='past'] {
+html.theme-eink .ed-mp[data-state='past'] .bt {
   background: #888;
 }
-html.theme-eink .ed-mp[data-state='current'] .bt,
-html.theme-eink .ed-map[data-phone='true'] .ed-mp[data-state='current'] {
+html.theme-eink .ed-mp[data-state='current'] .bt {
   background: #000;
 }
 html.theme-eink .ed-mp .lb {

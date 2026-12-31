@@ -1,23 +1,22 @@
 /**
  * @file EndPage.tsx
- * @description The last page of Today, its colophon: the coast on the left (on a phone, on top) and the words on the right. The coast is the app's lighthouse on its island, lit for the edition; its beam follows the pointer, clouds drift, a gull crosses now and then, and each story held for tomorrow waits as a boat at the jetty (components/pictures/scenes/coast). Then a title line in Literata ("Tuesday 27 October · Morning edition"), the line under it (stories and feeds, what you read, the next edition; lib/edition/colophon), then "Mark the other N read" (one PUT, with Undo) or "Leave them" (back to the cover), a quiet "Make a new edition" (`edition-new-end`, on today's edition only; it binds the unread stories now on top of the day's), tomorrow's bind time, and the reading week as seven stacks of paper. On a past issue it tallies that issue and names its date. An ending, not a wall.
+ * @description The last page of Today, its colophon: the coast on the left (narrow, on top) and the words on the right. The coast is the app's lighthouse on its island, lit for the edition; its beam follows the pointer, clouds drift, a gull crosses now and then, and each story held for tomorrow waits as a boat at the jetty (components/pictures/scenes/coast). Then a title line in Literata ("Tuesday 27 October · Morning edition"), the line under it (stories and feeds, what you read, the next edition; lib/edition/colophon), then "Mark the other N read" (one PUT, with Undo) or "Leave them" (back to the cover), a quiet "Make a new edition" (`edition-new-end`, on today's edition only; it binds the unread stories now on top of the day's), tomorrow's bind time, and the reading week as seven stacks of paper. On a past issue it tallies that issue and names its date. An ending, not a wall.
  * The pictures are decoration: what they show is said in the words beside them (the held count is in the note).
  * Turning pages never marked anything read: only opening a story did, and that is what is tallied here.
+ * The phone has its own, simpler last page (PhoneEndPage).
  * Used by: EditionView.
  */
 import { useMemo } from 'react';
 import { useEffectiveOfflineState } from '@/hooks/useEffectiveOfflineState';
 import { CoastPicture, WeekPicture } from '@/components/pictures/LazyPictures';
 import { colophonLine, colophonTitle } from '@/lib/edition/colophon';
-import { heldBoats } from '@/lib/pictures/coastBoats';
 import { weekStacks } from '@/lib/pictures/weekStacks';
 import { formatActive, formatCounts, useReadingWeek } from '@/lib/reading-week';
 import { nextBindTime, useEditionStore } from '@/stores/edition';
-import { defaultHue, useHuesStore } from '@/stores/hues';
+import { useTally } from './useTally';
 
 export function EndPage({ onOpenAll }: { onOpenAll?: () => void }) {
   const binding = useEditionStore((s) => s.binding);
-  const readIds = useEditionStore((s) => s.readIds);
   const newCount = useEditionStore((s) => s.newCount);
   const markRest = useEditionStore((s) => s.markRest);
   const home = useEditionStore((s) => s.home);
@@ -25,25 +24,14 @@ export function EndPage({ onOpenAll }: { onOpenAll?: () => void }) {
   const bindManual = useEditionStore((s) => s.bindManual);
   const { effectiveOffline } = useEffectiveOfflineState();
   const week = useReadingWeek();
-  const feedHues = useHuesStore((s) => s.feedHues);
-
-  // Stories held for tomorrow (today's edition only) wait as boats, in their feed's hue.
-  const heldForTomorrow = useEditionStore((s) => s.meta?.heldForTomorrow);
-  const held = useMemo(() => {
-    if (issue || !binding || !heldForTomorrow) return [];
-    return heldBoats(heldForTomorrow, (feed) => feedHues[feed] ?? defaultHue(feed));
-  }, [issue, binding, heldForTomorrow, feedHues]);
+  const { total, opened, rest, held } = useTally();
   const stacks = useMemo(() => weekStacks(week.bars), [week.bars]);
 
-  const ids = binding ? Object.keys(binding.cards) : [];
-  const total = ids.length;
-  const opened = new Set(binding?.opened ?? []);
-  const rest = ids.filter((id) => !opened.has(id) && !readIds.has(id)).length;
   const today = week.bars.find((b) => b.isToday)?.ms ?? 0;
   const minutes = !issue && today > 0 ? Math.max(1, Math.round(today / 60_000)) : 0;
 
   const feeds = new Set(binding ? Object.values(binding.cards).map((c) => c.feedId) : []).size;
-  const line = colophonLine({ stories: total, feeds, read: opened.size, minutes, next: issue ? null : nextBindTime() });
+  const line = colophonLine({ stories: total, feeds, read: opened, minutes, next: issue ? null : nextBindTime() });
 
   return (
     <div className="ed-end" data-testid="edition-end">

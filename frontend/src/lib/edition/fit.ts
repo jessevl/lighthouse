@@ -1,7 +1,7 @@
 /**
  * @file fit.ts
- * @description Fitting text to a slot. The largest size in the role's range (on the phone capped by PHONE_MAX, so a headline never crowds out its picture) whose estimated title lines fit wins; the dek gets the lines that are left, else none. A title is never clamped: if it cannot fit at the smallest size, the slot is not ok and the binder tries something else. Pure; widths are estimated at 0.55 em per character of Geist 650 to 700 (a little wide, so a title never overflows). Headlines run about 14 to 40 px, the lead up to 44.
- * Used by: templates.ts, components/edition.
+ * @description Fitting text to a slot. The largest size in the role's range whose estimated title lines fit wins; the dek gets the lines that are left, else none. A title is never clamped: if it cannot fit at the smallest size, the slot is not ok and the binder tries something else. Pure; widths are estimated at 0.55 em per character of Geist 650 to 700 (a little wide, so a title never overflows). Headlines run about 14 to 40 px, the lead up to 44.
+ * Used by: templates.ts, phone.ts, components/edition.
  */
 import type { SlotRole } from './types';
 
@@ -27,22 +27,6 @@ export const ROLE_FIT: Record<SlotRole, RoleFit> = {
   section: { min: 14, max: 26, maxLines: 4, maxDekLines: 0, dekPx: 13 },
 };
 
-/** The phone's largest headline size by role: a tile on a 2-column grid shows its picture and an excerpt before its headline grows. Never below the role's `min`. */
-export const PHONE_MAX: Partial<Record<SlotRole, number>> = { lead: 24, side: 18, tile: 16, teaser: 18, item: 14.5 };
-
-/** The phone's most headline lines by role: a half-width card takes a fifth line at its small size rather than give up its picture. */
-export const PHONE_MAX_LINES: Partial<Record<SlotRole, number>> = { tile: 5 };
-
-/** The most headline lines for `role`, on the phone or not. */
-export const maxLinesOf = (role: SlotRole, phone: boolean): number => (phone ? PHONE_MAX_LINES[role] : undefined) ?? ROLE_FIT[role].maxLines;
-
-/** The largest headline size for `role`, on the phone or not. */
-export const maxPxOf = (role: SlotRole, phone: boolean): number => {
-  const r = ROLE_FIT[role];
-  const cap = phone ? PHONE_MAX[role] : undefined;
-  return cap !== undefined ? Math.max(r.min, Math.min(r.max, cap)) : r.max;
-};
-
 /** Em per character used to estimate a line's width. */
 export const EM_PER_CHAR = 0.55;
 export const TITLE_LINE_HEIGHT = 1.05;
@@ -57,10 +41,6 @@ export interface FitInput {
   title: string;
   dek?: string;
   role: SlotRole;
-  /** A largest size below the role's own (the phone's, from `maxPxOf`). */
-  maxPx?: number;
-  /** More lines than the role's own (the phone's, from `maxLinesOf`). */
-  maxLines?: number;
 }
 
 export interface FitResult {
@@ -99,14 +79,13 @@ export function wrapLines(text: string, widthPx: number, px: number): number {
  * Picks the title size and the dek lines for a slot. `ok` is false when the title does not fit at the role's smallest size, or needs more lines than the role allows; the result then holds the smallest size.
  * `widthPx` and `heightPx` are the room for text (the slot without its padding).
  */
-export function fitSlot({ widthPx, heightPx, title, dek = '', role, maxPx, maxLines }: FitInput): FitResult {
+export function fitSlot({ widthPx, heightPx, title, dek = '', role }: FitInput): FitResult {
   const r = ROLE_FIT[role];
-  const top = maxPx !== undefined ? Math.max(r.min, Math.min(r.max, maxPx)) : r.max;
   const clean = title.trim();
   if (widthPx <= 0 || heightPx <= 0) return { ok: false, titlePx: r.min, titleLines: wrapLines(clean, Math.max(widthPx, 1), r.min), dekLines: 0 };
-  for (let px = top; px >= r.min - 1e-9; px -= SIZE_STEP) {
+  for (let px = r.max; px >= r.min - 1e-9; px -= SIZE_STEP) {
     const lines = wrapLines(clean, widthPx, px);
-    if (lines > (maxLines ?? r.maxLines)) continue;
+    if (lines > r.maxLines) continue;
     const used = lines * px * TITLE_LINE_HEIGHT;
     if (used > heightPx + 1e-6) continue;
     return { ok: true, titlePx: px, titleLines: lines, dekLines: dekLinesFor(dek, widthPx, heightPx - used - TITLE_DEK_GAP, r) };

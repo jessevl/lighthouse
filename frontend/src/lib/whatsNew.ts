@@ -1,7 +1,7 @@
 /**
  * @file whatsNew.ts
  * @description What's new for this build: Frameer's `createWhatsNew` fed with the release's notes, bundled into the build. The release workflow writes the new features and fixes since the last release (their commit subjects) into the image's build as base64 (`VITE_WHATS_NEW`, with the version in `VITE_APP_VERSION`), so the notes work offline and need no call to GitHub. The parsing, the seen state and their tests are Frameer's (`lib/whatsNew`); a build without notes (a dev build) has none to show.
- * Used by: components/edition/TodayPills.
+ * Used by: components/edition/TodayPills, TodayMore.
  */
 import { createWhatsNew } from '@frameer/lib/whatsNew';
 import { KEYS } from './storage-keys';

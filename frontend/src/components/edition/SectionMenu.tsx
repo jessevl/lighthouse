@@ -1,8 +1,8 @@
 /**
  * @file SectionMenu.tsx
- * @description The section pill and its menu: a dot, the section's name, "n/N" inside a section and a chevron. It opens the app's context menu under the pill (Cover, every section with its count and best headline, The end); on the phone it opens a PhoneSheet (which registers the back gesture).
+ * @description The section pill and its menu: a dot, the section's name, "n/N" inside a section and a chevron. It opens the app's context menu under the pill (Cover, every section with its count and best headline, The end). The phone lists the sections in its Contents sheet (ContentsSheet).
  * Also home of `useEditionWhere` (where the reader is in the edition, shared by the bar and the foot map) and of the one place a section gets its color: a folder uses its hue, Top stories the coral, the rest the neutral ink.
- * Used by: EditionBar, EditionStrip, EditionView (the cover's "+N more" tile asks for it through the bar).
+ * Used by: EditionSectionPill, EditionStrip, ContentsSheet (the cover's "+N more" tile asks for the menu through the bar).
  */
 /* eslint-disable react-refresh/only-export-components -- tone and place helpers are shared with the cover and other bars and live with the menu (hot reload falls back to a full reload) */
 import { useCallback, useMemo, useState } from 'react';
@@ -10,7 +10,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { LineIcon } from '@/icons/LineIcon';
 import { hueVar, type HueName } from '@frameer/lib/hues';
 import { Menu, type MenuNode } from '@/components/ui/Menu';
-import { PhoneSheet, SheetRow } from '@/components/shell/mobile/PhoneSheet';
 import { defaultHue, useHuesStore } from '@/stores/hues';
 import { useEditionStore } from '@/stores/edition';
 import type { EditionPage, SectionSummary } from '@/lib/edition/types';
@@ -101,14 +100,13 @@ interface SectionMenuProps {
   /** "2/4" inside a section. */
   progress: string | null;
   tone: SectionTone;
-  phone: boolean;
   onPick: (id: string) => void;
   /** Opened from elsewhere (the cover's "+N more" tile). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
-export function SectionMenu({ places, current, label, progress, tone, phone, onPick, open: controlled, onOpenChange }: SectionMenuProps) {
+export function SectionMenu({ places, current, label, progress, tone, onPick, open: controlled, onOpenChange }: SectionMenuProps) {
   const [inner, setInner] = useState(false);
   const open = controlled ?? inner;
   const setOpen = (value: boolean) => {
@@ -138,7 +136,7 @@ export function SectionMenu({ places, current, label, progress, tone, phone, onP
         type="button"
         className="ed-pl"
         data-testid="edition-section-menu"
-        aria-haspopup={phone ? 'dialog' : 'menu'}
+        aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Sections: ${label}${progress ? ` ${progress}` : ''}`}
         onClick={() => setOpen(!open)}
@@ -148,25 +146,7 @@ export function SectionMenu({ places, current, label, progress, tone, phone, onP
         {progress ? <span className="m">{progress}</span> : null}
         <LineIcon name="chevdown" size={14} />
       </button>
-      {phone ? (
-        <PhoneSheet open={open} onClose={() => setOpen(false)} label="Sections">
-          <div className="lh-sheet-list" data-testid="edition-section-sheet">
-            {places.map((p) => (
-              <SheetRow
-                key={p.id}
-                icon={p.id === 'cover' || p.id === 'end' ? <LineIcon name="edition" size={18} /> : <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 3, background: p.tone.dot }} />}
-                label={p.title}
-                value={p.count == null ? undefined : p.count}
-                on={p.id === current}
-                onClick={() => {
-                  onPick(p.id);
-                  setOpen(false);
-                }}
-              />
-            ))}
-          </div>
-        </PhoneSheet>
-      ) : open && rect ? (
+      {open && rect ? (
         <Menu nodes={nodes} ariaLabel="Sections" x={rect.left} y={rect.bottom + 6} onClose={() => setOpen(false)} restoreFocus={anchor} toggleAnchor={anchor} />
       ) : null}
     </>

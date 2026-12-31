@@ -1,7 +1,7 @@
 /**
  * @file EditionStrip.tsx
  * @description Where you are in the edition. Desktop: a FootLine, "<b>Top stories</b> · page 3 of 12" on the left, "29 left · about 3 h" on the right and the section map in the middle. The map has one button per place (the cover, each section with pages, the end), each as wide as its pages, with a 4 px bar and a 10.5 px label under it: the current one in ink, past ones grey, the rest light. Under 900 px of stage only the current label shows (the others keep a title for hover). A button jumps (`edition-chip`, `data-section`, `aria-current`).
- * Phone: the same map as a thin 3 px segmented line, no labels, no buttons, above the tab bar.
+ * The phone has EditionFoot instead.
  * While the edition is bound (`loading`) the map is one quiet grey line.
  * E-ink: black, #888 and #BBB, every label shown (edition.css).
  * Used by: EditionView.
@@ -15,14 +15,13 @@ import { readingTotal } from './templates/parts';
 /** "about 3 h" / "about 40 min" for the minutes left: the Cover's wording. */
 const aboutLabel = readingTotal;
 
-function MapLine({ where, phone }: { where: EditionWhere; phone: boolean }) {
+function MapLine({ where }: { where: EditionWhere }) {
   const jump = useJump();
   return (
-    <nav className="ed-map" data-testid="edition-map" data-phone={phone ? 'true' : undefined} aria-label="Edition sections" aria-hidden={phone ? 'true' : undefined}>
+    <nav className="ed-map" data-testid="edition-map" aria-label="Edition sections">
       {where.places.map((p, i) => {
         const state = i === where.currentIndex ? 'current' : i < where.currentIndex ? 'past' : 'ahead';
         const style = { flex: `${p.pages} 1 0` } as CSSProperties;
-        if (phone) return <span key={p.id} className="ed-mp" data-section={p.id} data-state={state} style={style} />;
         return (
           <button
             key={p.id}
@@ -53,7 +52,7 @@ function useJump() {
   return (id: string) => (id === 'cover' ? home() : id === 'end' ? end() : jumpSection(id));
 }
 
-export function EditionStrip({ phone, loading = false }: { phone: boolean; loading?: boolean }) {
+export function EditionStrip({ loading = false }: { loading?: boolean }) {
   const where = useEditionWhere();
   const binding = useEditionStore((s) => s.binding);
   const readIds = useEditionStore((s) => s.readIds);
@@ -69,12 +68,8 @@ export function EditionStrip({ phone, loading = false }: { phone: boolean; loadi
     return sum;
   }, [binding, readIds]);
 
-  if (loading) {
-    const line = <span className="ed-map-skel" aria-hidden="true" />;
-    return phone ? <div className="ed-map" data-phone="true">{line}</div> : <FootLine data-testid="edition-strip" middle={line} />;
-  }
+  if (loading) return <FootLine data-testid="edition-strip" middle={<span className="ed-map-skel" aria-hidden="true" />} />;
   if (!where.here) return null;
-  if (phone) return <MapLine where={where} phone />;
 
   return (
     <FootLine
@@ -86,7 +81,7 @@ export function EditionStrip({ phone, loading = false }: { phone: boolean; loadi
           <span>· page {page + 1} of {pageCount}</span>
         </>
       }
-      middle={<MapLine where={where} phone={false} />}
+      middle={<MapLine where={where} />}
       right={left > 0 ? `${left.toLocaleString('en-GB')} left · ${aboutLabel(minutes)}` : 'All read'}
     />
   );

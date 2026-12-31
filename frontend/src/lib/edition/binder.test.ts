@@ -99,6 +99,8 @@ describe('bindPages: invariants over editions and grids', () => {
             expect(s.row + s.rowSpan).toBeLessThanOrEqual(grid.rows);
           }
         }
+        // The phone's pages are all lists: these rules are about the desktop's templates.
+        if (grid.phone) continue;
         for (let i = 1; i < pages.length; i++) {
           const a = pages[i - 1];
           const c = pages[i];
@@ -150,15 +152,37 @@ describe('bindPages: invariants over editions and grids', () => {
     expect(seeds.size).toBe(10);
   });
 
-  // The phone's pages are dense (rows with thumbnails, the Briefing as a list), so it may need fewer pages than a desktop; it never crams: at most nine stories a page, one story a grid row on any page but a list.
-  it('keeps a phone page to what its rows hold', () => {
+  it('binds the phone to a front page and lists: every section lists all its stories in order, the front page repeats the first ones', () => {
     const b = makeBinding({ count: 80 });
-    const grid = gridFor(390, 700, { phone: true });
-    for (const page of bindPages(b, grid, { read: NONE })) {
-      const stories = page.slots.filter((s) => s.storyId !== null).length;
-      expect(stories).toBeLessThanOrEqual(9);
-      if (page.template !== 'briefing') expect(stories).toBeLessThanOrEqual(grid.rows);
+    const grid = gridFor(366, 622, { phone: true });
+    const pages = bindPages(b, grid, { read: NONE });
+    const order = b.sections.flatMap((s) => s.storyIds);
+    const shown = pages[0].slots.map((s) => s.storyId);
+    expect(shown.length).toBeGreaterThan(1);
+    expect(shown).toEqual(order.slice(0, shown.length));
+    for (const page of contentPages(pages)) {
+      expect(page.template).toBe('briefing');
+      expect(page.slots.length).toBeLessThanOrEqual(9);
     }
+    for (const s of b.sections) expect(contentPages(pages).filter((p) => p.sectionId === s.id).flatMap((p) => p.slots.map((x) => x.storyId))).toEqual(s.storyIds);
+    expect(storyOrder(pages)).toEqual(order);
+  });
+
+  it('gives a section that is only the lead no page of its own on the phone', () => {
+    const b = makeBinding({ count: 40 });
+    const [first, ...rest] = b.sections;
+    const lead = { ...first, id: 'top', storyIds: first.storyIds.slice(0, 1) };
+    const pages = bindPages({ ...b, sections: [lead, ...rest] }, gridFor(366, 622, { phone: true }), { read: NONE });
+    expect(contentPages(pages).some((p) => p.sectionId === 'top')).toBe(false);
+  });
+
+  it('follows the height of the phone, not the plan stored for the same grid', () => {
+    const b = makeBinding({ count: 80 });
+    const tall = gridFor(366, 690, { phone: true });
+    const short = gridFor(366, 604, { phone: true });
+    expect(short.key).toBe(tall.key);
+    const cached = cachePages(b, tall, bindPages(b, tall, { read: NONE }));
+    expect(bindPages(cached, short, { read: NONE })).toEqual(bindPages(b, short, { read: NONE }));
   });
 });
 

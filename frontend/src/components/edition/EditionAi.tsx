@@ -7,7 +7,8 @@
  * when the person sees Today's AI text (`useAiShow('today')`); its sheet offers "Hide Today's editor's note". A cover
  * short on room shows the lead paragraph (or its first sentences) with "Read on" after it, which opens the whole note;
  * "Show less" folds it again.
- * Used by: components/edition/templates/Cover.
+ * The phone shows the whole note in its Contents sheet.
+ * Used by: components/edition/templates/Cover, ContentsSheet.
  */
 import { AiBlock, AiCite } from '@frameer/components/ui/ai';
 import { LineIcon } from '@/icons/LineIcon';

@@ -144,7 +144,7 @@ Queue positions are real numbers: first is the head minus 1, next is between the
 
 `internal/edition` binds one edition per person and period: the stories, sections, order and a seed. A tick binds ahead at 06:00 in the person's time zone, or the first request after that does. The server decides because the edition must be the same on every device; nothing is chosen again later, since a page that changes under you is not an edition.
 
-The device only lays it out. `stores/edition` asks `GET /v1/today` with an ETag and keeps the answer for offline. `lib/edition` is pure: it derives a grid from the stage, fits text to slots and puts stories on page templates. The seed makes a layout repeatable. A resize flows the pages again but never picks other stories.
+The device only lays it out. `stores/edition` asks `GET /v1/today` with an ETag and keeps the answer for offline. `lib/edition` is pure: it derives a grid from the stage, fits text to slots and puts stories on page templates. The seed makes a layout repeatable. A resize flows the pages again but never picks other stories. The phone has no templates: `lib/edition/phone` counts how many stories fit in one column, with the same heights as `phonePages.css`.
 
 ## Compass
 

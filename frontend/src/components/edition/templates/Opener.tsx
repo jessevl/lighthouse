@@ -1,7 +1,6 @@
 /**
  * @file Opener.tsx
  * @description A section's first page when it has five stories or more: a short rule in the section's hue, "Section k of N" as a kicker, the name in Geist 700 ink (40 to 72 px by fit), one Literata line directly under the name ("5 stories, about 34 minutes, from A, B, C and 2 more"), then the section's first stories as ordinary tiles. The head clips (`overflow: hidden`) so text can never reach the tiles; the name's size is fitted to the box really available (measured, shrinking to a 24 px floor) and the summary line is clamped to 2 lines. The head is sized to its content and the height it leaves spare is shared evenly between the tile rows under it (each row reaches up and grows by the same amount, so no tile is taller than the next). The teasers are the stories the next pages do not repeat. No tinted wall, no mono.
- * On the phone (two columns) the head is the section band instead (templates/Band, SectionBand): a display-size name has no room there. The band is shorter than its row, and the tile rows share what it leaves; a mostly text section's stories are the phone's list under it (templates/PhoneList), reaching up into that room.
  * When none of the stories placed on the page has a photo, a folder's section shows its object large in the head, on the section's hue, to the right of the name; the head then keeps its whole box and the name is fitted to the width left of the object. Every other opener is as it was.
  * Used by: components/edition/PageView.
  */
@@ -12,8 +11,6 @@ import { wrapLines } from '@/lib/edition/fit';
 import type { EditionSection, SectionSummary } from '@/lib/edition/types';
 import { useEditionStore } from '@/stores/edition';
 import { OPENER_ART_GAP, OpenerArt, openerArtWidth, wantsOpenerArt } from '../OpenerArt';
-import { SECTION_BAND_PX, SectionBand } from './Band';
-import { PhoneList } from './PhoneList';
 import { placement, StoryPanel, useSectionVars, type TemplateProps } from './parts';
 
 /** The biggest size, in px, at which `text` fits the box with no word broken (the name is display type, so it may exceed the headline range). */
@@ -89,10 +86,7 @@ export function Opener({ page, cards, grid, sections, readIds, onOpen }: Templat
   useEffect(() => {
     void document.fonts?.ready.then(() => measure());
   }, [size, fitKey]);
-  const banded = !!grid.phone && grid.cols < 3;
-  // A mostly text section's stories are a list under the band (lib/edition/templates, openerTake).
-  const listed = banded && teasers.length > 0 && teasers.every((s) => s.role === 'item');
-  const spare = box && banded ? Math.max(0, Math.floor(box.h - SECTION_BAND_PX)) : box && used !== null && !withArt ? Math.max(0, Math.floor(box.h - used)) : 0;
+  const spare = box && used !== null && !withArt ? Math.max(0, Math.floor(box.h - used)) : 0;
   const headH = box ? box.h - spare : undefined;
   // The tile rows under the head share the height it does not use: row r of n reaches up by spare * (n - r) / n and ends spare * (n - r - 1) / n higher, so every row grows by spare / n.
   const tileRows = [...new Set(teasers.map((s) => s.row))].sort((a, b) => a - b);
@@ -100,9 +94,7 @@ export function Opener({ page, cards, grid, sections, readIds, onOpen }: Templat
   const reach = (r: number) => Math.round((spare * (n - r)) / n);
   return (
     <>
-      {head && banded && <SectionBand summary={summary} page={page} cards={cards} style={{ ...placement(head), ...vars, alignSelf: 'start' }} as="head" />}
-      {listed && <PhoneList page={page} cards={cards} grid={grid} readIds={readIds} onOpen={onOpen} fromRow={(head?.rowSpan ?? 1) + 1} lift={spare} />}
-      {head && !banded && (
+      {head && (
         <div ref={headRef} className="ed-opener-head" data-slot data-section-id={page.sectionId ?? undefined} style={{ ...placement(head), ...vars, alignSelf: 'start', height: headH, paddingRight: withArt ? artW + OPENER_ART_GAP : undefined }}>
           {/* First, so the measured last child stays the summary line. */}
           {withArt && summary && <OpenerArt section={summary} page={page} cards={cards} sections={ownSections(storeSections, summary, teasers)} width={artW} />}
@@ -114,9 +106,9 @@ export function Opener({ page, cards, grid, sections, readIds, onOpen }: Templat
           <p className="ed-opener-line">{line}</p>
         </div>
       )}
-      {!listed && teasers.map((slot) => {
+      {teasers.map((slot) => {
         const card = cards[slot.storyId as string];
-        return card ? <StoryPanel key={slot.storyId} slot={slot} card={card} grid={grid} read={readIds.has(card.id)} onOpen={onOpen} layout="stack" dek={!!grid.phone} lift={reach(tileRows.indexOf(slot.row))} trim={reach(tileRows.indexOf(slot.row) + 1)} /> : null;
+        return card ? <StoryPanel key={slot.storyId} slot={slot} card={card} grid={grid} read={readIds.has(card.id)} onOpen={onOpen} layout="stack" dek={false} lift={reach(tileRows.indexOf(slot.row))} trim={reach(tileRows.indexOf(slot.row) + 1)} /> : null;
       })}
     </>
   );

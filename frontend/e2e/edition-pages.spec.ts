@@ -36,9 +36,11 @@ async function measure(page: Page): Promise<{ pages: number; templates: string[]
 }
 
 const SIZES = [
-  { name: '1440x900', width: 1440, height: 900, screen: { width: 1920, height: 1080 } },
-  { name: '820x1180', width: 820, height: 1180, screen: { width: 1920, height: 1080 } },
-  { name: '390x844', width: 390, height: 844, screen: { width: 390, height: 844 } },
+  { name: '1440x900', width: 1440, height: 900, screen: { width: 1920, height: 1080 }, templates: ['cover', 'opener', 'briefing'] },
+  { name: '820x1180', width: 820, height: 1180, screen: { width: 1920, height: 1080 }, templates: ['cover', 'opener', 'briefing'] },
+  // The phone has a front page and lists only.
+  { name: '390x844', width: 390, height: 844, screen: { width: 390, height: 844 }, templates: ['cover', 'briefing'] },
+  { name: '320x568', width: 320, height: 568, screen: { width: 320, height: 568 }, templates: ['cover', 'briefing'] },
 ] as const;
 
 for (const size of SIZES) {
@@ -51,7 +53,7 @@ for (const size of SIZES) {
       await page.evaluate(() => document.fonts.ready);
       const result = await measure(page);
       expect(result.pages).toBeGreaterThanOrEqual(8);
-      expect(result.templates).toEqual(expect.arrayContaining(['cover', 'opener', 'briefing']));
+      expect(result.templates).toEqual(expect.arrayContaining([...size.templates]));
       expect(result.offenders).toEqual([]);
     });
   });

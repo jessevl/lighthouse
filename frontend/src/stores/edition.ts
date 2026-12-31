@@ -82,7 +82,7 @@ interface EditionState {
   setOptions: (options: { evening: boolean; weekend: boolean }) => Promise<void>;
   /** Forgets every feed's weight (Settings, Reading). */
   resetWeights: () => Promise<void>;
-  /** The page of a story in the current layout, or -1. */
+  /** The page of a story in the current layout, or -1. The page on show wins: the phone's front page repeats stories of the first section. */
   pageOf: (id: string) => number;
   reset: () => void;
 }
@@ -173,8 +173,8 @@ function pageForAnchor(pages: readonly EditionPage[], anchor: string | null, bin
     const at = pages.findIndex((p) => p.template === 'opener' && p.sectionId === sectionId);
     return at < 0 ? 0 : at;
   }
-  // An Opener teases the stories that follow it, so it never counts as the page an anchor starts.
-  let i = pages.findIndex((p) => p.template !== 'opener' && firstStoryOn(p) === anchor);
+  // An Opener teases the stories that follow it, and the phone's front page shows stories that are also in their section's list: neither counts as the page an anchor starts.
+  let i = pages.findIndex((p) => p.kind === 'page' && p.template !== 'opener' && firstStoryOn(p) === anchor);
   if (i < 0) i = pageOfStory(pages, anchor);
   return i < 0 ? 0 : i;
 }
@@ -404,7 +404,7 @@ export const useEditionStore = create<EditionState>()((set, get) => {
       const storyAnchor = live != null && !live.startsWith(OPENER_ANCHOR) ? live : null;
       let pages = bindPages(binding, grid, { read });
       let anchored = false;
-      if (storyAnchor != null && (before.pages.length > 0 || anchor !== undefined || !pages.some((p) => p.template !== 'opener' && firstStoryOn(p) === storyAnchor))) {
+      if (storyAnchor != null && (before.pages.length > 0 || anchor !== undefined || !pages.some((p) => p.kind === 'page' && p.template !== 'opener' && firstStoryOn(p) === storyAnchor))) {
         pages = bindPages(binding, grid, { read, anchor: storyAnchor });
         anchored = true;
       }
@@ -479,7 +479,10 @@ export const useEditionStore = create<EditionState>()((set, get) => {
     },
 
     order: () => storyOrder(get().pages),
-    pageOf: (id) => pageOfStory(get().pages, id),
+    pageOf: (id) => {
+      const { pages, page } = get();
+      return pages[page]?.slots.some((s) => s.storyId === id) ? page : pageOfStory(pages, id);
+    },
 
     refreshNew: () => sync({ underReader: true }),
 

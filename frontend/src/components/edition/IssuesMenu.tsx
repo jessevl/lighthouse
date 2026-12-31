@@ -1,8 +1,8 @@
 /**
  * @file IssuesMenu.tsx
  * @description The Issues list: "New edition now" first (`edition-new`; binds the unread stories into a fresh edition on top of the day's, disabled offline, hint "From your N unread stories"), then "Today · Saturday 14 March", then the earlier issues the server keeps (14), each with "41 stories", fetched when the list opens. Issues are told apart by id (the bind time), so a date can have several: then, and for a manual edition, the label adds the time ("Saturday 14 March · 14:30"). Picking Today goes back to the current edition; picking an issue shows it in the paper's pages (`openIssue`).
- * Desktop: `IssuesButton` is the date in Today's bar (test id `edition-issues`), opening the app's context menu under it; each item is `edition-issue` with `data-date` and `data-issue` (the id). Phone: `IssuesSheet` is the same list as a PhoneSheet, opened by `IssuesPhoneButton`, the date line in Today's bar. `BackToToday` is the pill that sits first on the right of the bar while a past issue is shown.
- * Used by: EditionBar.
+ * Desktop: `IssuesButton` is the date in Today's bar (test id `edition-issues`), opening the app's context menu under it; each item is `edition-issue` with `data-date` and `data-issue` (the id). Phone: `IssuesSheet` lists the issues in a PhoneSheet, opened from Contents; "New edition now" is in More there (TodayMore). `BackToToday` is the pill that sits first on the right of the bar while a past issue is shown.
+ * Used by: EditionBar, ContentsSheet, TodayMore.
  */
 /* eslint-disable react-refresh/only-export-components -- the issue-row hooks and hint helper are shared with other Today surfaces and live with the menu they feed (hot reload falls back to a full reload) */
 import { useEffect, useMemo, useState } from 'react';
@@ -46,7 +46,7 @@ export function useUnreadTotal(): number | null {
 }
 
 /** "From your 41 unread stories", or without the number while it is not known. */
-export const newEditionHint = (unread: number | null): string => (unread != null && unread > 0 ? `From your ${count(unread, 'unread story', 'unread stories')}` : 'From your unread stories');
+const newEditionHint = (unread: number | null): string => (unread != null && unread > 0 ? `From your ${count(unread, 'unread story', 'unread stories')}` : 'From your unread stories');
 
 /** The earlier issues, asked of the server each time `open` turns true (none offline). */
 function useEarlierIssues(open: boolean): IssueInfo[] {
@@ -154,44 +154,13 @@ export function IssuesButton({ date, suffix }: { date: string; suffix: string })
   );
 }
 
-/** The phone's date line in Today's bar ("Thursday 10 December · 60 left"): it opens the Issues sheet. */
-export function IssuesPhoneButton({ date, tail }: { date: string; tail: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="ed-issues" data-testid="edition-issues" aria-haspopup="dialog" aria-expanded={open} aria-label={`Issues: ${date} · ${tail}`} onClick={() => setOpen(true)}>
-        <span>{date}</span>{' '}
-        <span className="ed-meta-tail">· {tail}</span>
-        <LineIcon name="chevdown" size={12} />
-      </button>
-      <IssuesSheet open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
-/** The phone's list: a sheet with the same rows. */
+/** The phone's list of issues. */
 export function IssuesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const rows = useIssueRows(open);
-  const unread = useUnreadTotal();
-  const { effectiveOffline } = useEffectiveOfflineState();
   return (
-    <PhoneSheet open={open} onClose={onClose} label="Issues">
+    <PhoneSheet open={open} onClose={onClose} label="Past editions">
+      <h2 className="ed-ct-title">Past editions</h2>
       <div className="lh-sheet-list" data-testid="edition-issues-sheet">
-        <button
-          type="button"
-          className="lh-li"
-          data-testid="edition-new"
-          disabled={effectiveOffline}
-          aria-label="New edition now"
-          onClick={() => {
-            void useEditionStore.getState().bindManual();
-            onClose();
-          }}
-        >
-          <LineIcon name="edition" size={18} />
-          <span className="lb">New edition now</span>
-          <span className="vl">{newEditionHint(unread)}</span>
-        </button>
         {rows.map((row) => (
           <button
             key={row.id}
