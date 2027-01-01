@@ -21,7 +21,7 @@ Today is a daily edition of your unread stories, made once and laid out in pages
 - New stories never change an edition. "N new since 06:00 · Add them" appends them as a last section. "New edition now", in the date menu or in More on the phone, makes a fresh one from what is unread. The last 14 earlier issues stay readable.
 - Turning a page does not mark anything read; opening a story does. The end page offers "Mark the other N read" or "Leave them".
 - A story's menu says why it is there and offers Read later, Lead with this, Hold for tomorrow and Fewer like this. Top stories are ranked by how recent they are, how often you finish a feed, and your "Fewer like this" choices.
-- With Compass on a graphics card, the edition has a short **editor's note, by AI**: what matters today and why, each sentence with the stories it is about. It opens the cover; on the phone it is in Contents too. Everyone can hide it.
+- With Compass on a graphics card, the edition has a short **editor's note, by AI**: what matters today and why, each sentence with the stories it is about. It opens the cover; on the phone it is in Contents instead. Everyone can hide it.
 - The cover shows the book, episode and video you are in the middle of. A page can quote one of your own highlights.
 - The phone has the same pages on a smaller grid, and an unfolded phone gets more columns. Under the page are Contents (the sections and the past editions) and the page number. More holds the new stories, "New edition now", "While you were away" and "What's new".
 - A feed or folder can be left out of Today.

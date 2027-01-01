@@ -64,6 +64,17 @@ describe('the pages', () => {
     expect(container.querySelectorAll('.ed-edition .ed-row').length).toBeGreaterThan(0);
   });
 
+  it('leave the editor\'s note to Contents; the desktop\'s cover has it', () => {
+    note.value = { lines: [{ text: 'The harbour opened again.', ids: [binding.sections[0].storyIds[0]], para: 0 }], model: 'm' };
+    const phone = draw(0);
+    expect(screen.queryByTestId('edition-note')).toBeNull();
+    phone.unmount();
+    const wide = gridFor(1200, 760);
+    const pages = bindPages(binding, wide, { read: NONE });
+    render(<PageView page={pages[0]} cards={binding.cards} grid={wide} sections={sectionSummaries(binding, pages, NONE)} readIds={NONE} showNumbers={false} onOpen={() => {}} onJumpSection={() => {}} />);
+    expect(screen.getByTestId('edition-note')).toBeTruthy();
+  });
+
   it('take more columns on a wide phone, such as an unfolded one', () => {
     const wide = gridFor(726, 640, { phone: true });
     expect(wide.cols).toBe(4);
